@@ -81,8 +81,8 @@
       },
       "Medo.Uuid7": {
         "type": "Transitive",
-        "resolved": "3.3.1",
-        "contentHash": "3yVZM9L3z5HcF0auUXYqx54Gh+B0R1CMS4aCVRH1zMavkgsOSTbzVNfBCKsFvGtk96v0a6PpBwr7rRtGp8h9YQ=="
+        "resolved": "3.4.0",
+        "contentHash": "SdR/OeqFtFWIlTeyLtfsb2gzhB3UWQMMa1OIybzL6iGzxm2K+jELkInXzL1xiYSaf0Ub/CfUio6yoDZQ4dOaeA=="
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
@@ -559,7 +559,7 @@
         "type": "Project",
         "dependencies": {
           "MediatR.Contracts": "[2.0.1, )",
-          "Medo.Uuid7": "[3.3.1, )"
+          "Medo.Uuid7": "[3.4.0, )"
         }
       },
       "digdir.library.entity.entityframeworkcore": {

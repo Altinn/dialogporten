@@ -22,7 +22,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
     public async Task Returns_Empty_When_No_Authorizations()
     {
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .Do(_ => ConfigureAuthorizedResources(new()))
             .SearchAuthorizedServiceResources()
             .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items.Should().BeEmpty());
@@ -32,7 +31,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
     public async Task Returns_Union_Of_Authorized_Resources_Across_Parties()
     {
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog(ReferencedResource(PartyA, ResourceA), seed: 1)
             .CreateSimpleDialog(ReferencedResource(PartyB, ResourceB), seed: 2)
             .Do(_ => ConfigureAuthorizedResources(new()
@@ -50,7 +48,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
     public async Task Party_Filter_Narrows_Result()
     {
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog(ReferencedResource(PartyA, ResourceA), seed: 1)
             .CreateSimpleDialog(ReferencedResource(PartyB, ResourceB), seed: 2)
             .Do(_ => ConfigureAuthorizedResources(new()
@@ -67,7 +64,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
     public async Task Unknown_Party_Filter_Is_Silently_Dropped()
     {
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog(ReferencedResource(PartyA, ResourceA), seed: 1)
             .Do(_ => ConfigureAuthorizedResources(new()
             {
@@ -83,7 +79,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         // No dialog seeded for ResourceA, so it is not in the referenced catalogue. Even though the caller is
         // authorized for a single resource (well below the pruning threshold), it must be pruned away.
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .Do(_ => ConfigureAuthorizedResources(new()
             {
                 [PartyA] = [ResourceA]
@@ -102,7 +97,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         // Seed a dialog for PartyA so the resource is referenced in the partyresource schema (and thus survives
         // pruning), plus its subject mappings.
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog(ReferencedResource(PartyA, serviceResource), seed: 1)
             .Do(async _ =>
             {

@@ -23,7 +23,6 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
         await SetupDatabase(serviceResource, roleSubject, accessPackageSubject);
 
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
             .ExecuteAsync();
 
@@ -51,7 +50,6 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
         await SetupDatabase(serviceResource, roleSubject, accessPackageSubject);
 
         await FlowBuilder.For(Application)
-            .EnableCaching()
             .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
             .Do(async (_, _) =>
             {

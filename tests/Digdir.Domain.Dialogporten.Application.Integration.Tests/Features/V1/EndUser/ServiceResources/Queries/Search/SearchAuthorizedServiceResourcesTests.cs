@@ -135,11 +135,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             });
     }
 
-    /// <summary>
-    /// Makes the created dialog reference <paramref name="resource"/> for <paramref name="party"/> (via the
-    /// partyresource trigger). Use distinct seeds when creating multiple dialogs in one flow to avoid faker
-    /// collisions.
-    /// </summary>
     private static Action<CreateDialogCommand, FlowContext> ReferencedResource(string party, string resource) =>
         (x, _) =>
         {

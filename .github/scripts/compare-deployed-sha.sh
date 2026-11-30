@@ -8,6 +8,7 @@
 #   REPOSITORY    owner/repo
 #   APP_COMMIT    full commit of the release that was rolled out
 #   STORE         when "true", write APP_COMMIT to the watermark if it moves it forward
+#   LABELLED_FROM with STORE: the watermark the labels were made from, empty when nothing was labelled
 # Outputs (GITHUB_OUTPUT, when set):
 #   advance       true when APP_COMMIT is ahead of the watermark, or there is no watermark yet
 #   from_sha      the watermark to label from, empty when there is none
@@ -47,6 +48,14 @@ fi
 
 echo "advance=$advance" >> "$output"
 echo "from_sha=$stored" >> "$output"
+
+# A release that labelled nothing, because there was no watermark, must not move a watermark that another
+# run has set since: the PRs between the two would never be labelled. A release that labelled from a
+# watermark covers any newer one, since the watermark only moves forward.
+if [[ "${STORE:-}" == "true" && "$advance" == "true" && -z "${LABELLED_FROM:-}" && -n "$stored" ]]; then
+  echo "Nothing was labelled, and the watermark $stored was set since: leaving it for the next release"
+  advance=false
+fi
 
 if [[ "${STORE:-}" == "true" && "$advance" == "true" ]]; then
   gh variable set "$VARIABLE" --body "$APP_COMMIT" --env "$ENVIRONMENT" --repo "$REPOSITORY"

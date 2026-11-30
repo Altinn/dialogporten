@@ -213,6 +213,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           APP_COMMIT: ${{ needs.record.outputs.app_commit }}
           STORE: "true"
+          LABELLED_FROM: ${{ needs.resolve-deployed-range.outputs.from_sha }}
         run: bash .github/scripts/compare-deployed-sha.sh
 
   # The CI/CD Main badge shows the release that runs in at23. CI/CD Main only sets its color.

@@ -523,6 +523,17 @@ public static class IFlowStepExtensions
         });
     }
 
+    public static IFlowExecutor<SearchAuthorizedServiceResourcesResult> SearchAuthorizedServiceResources(
+        this IFlowStep step,
+        Action<SearchAuthorizedServiceResourcesQuery, FlowContext>? modify = null
+    ) =>
+        step.SendCommand(_ =>
+        {
+            var query = new SearchAuthorizedServiceResourcesQuery();
+            modify?.Invoke(query, step.Context);
+            return query;
+        });
+
     public static IFlowExecutor<BulkSetSystemLabelResultEU> BulkSetSystemLabelEndUser(
         this IFlowStep<CreateDialogResult> step, Action<BulkSetSystemLabelCommandEU, FlowContext> modify) =>
         step.SendCommand((_, ctx) =>
@@ -659,17 +670,6 @@ public static class IFlowStepExtensions
 
     public static Task<T> ExecuteAndAssert<T>(this IFlowStep<IOneOf> step, Action<T, FlowContext> assert)
         => step.AssertResult(assert).ExecuteAsync();
-
-    // Typed to the result instead of generic over IFlowStep<T>: a generic overload would out-rank
-    // ExecuteAndAssert(Action<object>) for every IOneOf step and silently change what existing tests assert on.
-    public static Task<SearchAuthorizedServiceResourcesDto> ExecuteAndAssert(
-        this IFlowStep<SearchAuthorizedServiceResourcesDto> step,
-        Action<SearchAuthorizedServiceResourcesDto> assert) =>
-        step.Select(result =>
-        {
-            assert(result);
-            return result;
-        }).ExecuteAsync();
 
     public static TFlowStep ConsumeEvents<TFlowStep>(this TFlowStep flowStep, Action<List<object>, FlowContext>? assert = null) where TFlowStep : IFlowStep =>
         flowStep.Do(async ctx =>

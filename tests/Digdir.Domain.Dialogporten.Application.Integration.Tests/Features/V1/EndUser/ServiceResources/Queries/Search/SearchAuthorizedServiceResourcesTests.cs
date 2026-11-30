@@ -24,8 +24,8 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         await FlowBuilder.For(Application)
             .EnableCaching()
             .Do(_ => ConfigureAuthorizedResources(new()))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
-            .ExecuteAndAssert(result => result.Items.Should().BeEmpty());
+            .SearchAuthorizedServiceResources()
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items.Should().BeEmpty());
     }
 
     [Fact]
@@ -40,8 +40,9 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
                 [PartyA] = [ResourceA],
                 [PartyB] = [ResourceB]
             }))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
-            .ExecuteAndAssert(result => result.Items.Select(x => x.ServiceResource.Id)
+            .SearchAuthorizedServiceResources()
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items
+                .Select(x => x.ServiceResource.Id)
                 .Should().BeEquivalentTo("authsr-a", "authsr-b"));
     }
 
@@ -57,8 +58,8 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
                 [PartyA] = [ResourceA],
                 [PartyB] = [ResourceB]
             }))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery { Parties = [PartyA] })
-            .ExecuteAndAssert(result => result.Items.Should().ContainSingle()
+            .SearchAuthorizedServiceResources((x, _) => x.Parties = [PartyA])
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items.Should().ContainSingle()
                 .Which.ServiceResource.Id.Should().Be("authsr-a"));
     }
 
@@ -72,11 +73,8 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [ResourceA]
             }))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery
-            {
-                Parties = ["urn:altinn:organization:identifier-no:999999999"]
-            })
-            .ExecuteAndAssert(result => result.Items.Should().BeEmpty());
+            .SearchAuthorizedServiceResources((x, _) => x.Parties = ["urn:altinn:organization:identifier-no:999999999"])
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items.Should().BeEmpty());
     }
 
     [Fact]
@@ -90,8 +88,8 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [ResourceA]
             }))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
-            .ExecuteAndAssert(result => result.Items.Should().BeEmpty());
+            .SearchAuthorizedServiceResources()
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result => result.Items.Should().BeEmpty());
     }
 
     [Fact]
@@ -133,8 +131,8 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [serviceResource]
             }))
-            .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
-            .ExecuteAndAssert(result =>
+            .SearchAuthorizedServiceResources()
+            .ExecuteAndAssert<SearchAuthorizedServiceResourcesDto>(result =>
             {
                 var item = result.Items.Should().ContainSingle(x => x.ServiceResource.Id == "authsr-enriched").Subject;
                 item.ServiceResource.Status.Should().Be("active");

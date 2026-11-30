@@ -173,7 +173,7 @@ internal static class IServiceCollectionExtensions
                     // guaranteed worst-case bound. Rebuilds that cannot finish within this budget never succeed, and
                     // fail-safe silently becomes the only data source. On a cold miss this hard timeout is the
                     // caller-facing wait ceiling.
-                    FactoryHardTimeout = TimeSpan.FromSeconds(120),
+                    FactoryHardTimeout = TimeSpan.FromSeconds(240),
                     SkipDistributedCache = true,
                     SkipBackplaneNotifications = true,
                 })

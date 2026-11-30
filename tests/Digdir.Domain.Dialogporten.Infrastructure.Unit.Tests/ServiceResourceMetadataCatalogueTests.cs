@@ -7,6 +7,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -24,6 +25,8 @@ public class ServiceResourceMetadataCatalogueTests
         // not reuse a disposed request-scoped DbContext), so register the stubs in a real provider and hand it the
         // scope factory.
         var serviceProvider = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton<IHostApplicationLifetime, ApplicationLifetime>()
             .AddSingleton<IServiceResourceMetadataItemBuilder>(builder)
             .AddSingleton<IPartyResourceReferenceRepository>(new StubReferencedResourcesRepository([ResourceUrn]))
             .BuildServiceProvider();

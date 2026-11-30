@@ -11,6 +11,7 @@
 # Outputs (GITHUB_OUTPUT, when set):
 #   advance       true when APP_COMMIT is ahead of the watermark, or there is no watermark yet
 #   from_sha      the watermark to label from, empty when there is none
+#   moved         true when STORE wrote APP_COMMIT to the watermark
 
 set -euo pipefail
 
@@ -50,4 +51,5 @@ echo "from_sha=$stored" >> "$output"
 if [[ "${STORE:-}" == "true" && "$advance" == "true" ]]; then
   gh variable set "$VARIABLE" --body "$APP_COMMIT" --env "$ENVIRONMENT" --repo "$REPOSITORY"
   echo "Moved the watermark to $APP_COMMIT"
+  echo "moved=true" >> "$output"
 fi

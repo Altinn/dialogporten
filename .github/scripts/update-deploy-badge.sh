@@ -15,7 +15,8 @@
 # Args:
 #   $1            badge name, written to <name>.svg and <name>.json
 #   $2            badge label
-#   $3            run result: success or failure, or keep to keep the color the badge already shows
+#   $3            run result: success or failure, or keep to keep the color the badge already shows (green for a
+#                 new badge)
 #   $4            deployed version; when empty, the badge keeps the version it already shows
 
 # Stop on a failed command, an unset variable or a failed step in a pipe.
@@ -148,12 +149,10 @@ else
   fi
 fi
 
+# A new badge has no color to keep, so it starts green: keep is only passed after a successful deploy.
 if [[ -z "$color" ]]; then
   color=$(current_badge | jq -r '.color // empty')
-  if [[ -z "$color" ]]; then
-    echo "No color given and $JSON_FILE has none yet, leaving the badge unwritten"
-    exit 0
-  fi
+  color="${color:-#2ea44f}"
 fi
 
 # Badge values in the shields.io endpoint format (https://shields.io/badges/endpoint-badge).

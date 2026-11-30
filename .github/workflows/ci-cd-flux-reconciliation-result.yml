@@ -189,6 +189,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+    outputs:
+      moved: ${{ steps.store.outputs.moved }}
     # One write at a time. The script compares again before writing, so a run that waited for a
     # newer release does not move the watermark back.
     concurrency:
@@ -205,6 +207,7 @@ jobs:
           sparse-checkout: .github/scripts
 
       - name: Store the watermark
+        id: store
         env:
           GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
           REPOSITORY: ${{ github.repository }}
@@ -213,11 +216,15 @@ jobs:
         run: bash .github/scripts/compare-deployed-sha.sh
 
   # The CI/CD Main badge shows the release that runs in at23. CI/CD Main only sets its color.
-  # Only for a release that moves the watermark, so an older result cannot move the badge back.
+  # Only for a release that moved the watermark, so an older result cannot move the badge back.
+  # The writes run in the order of the watermark moves.
   update-deploy-badge:
     name: Show ${{ needs.record.outputs.app_version }} on the CI/CD Main badge
-    needs: [ record, resolve-deployed-range ]
-    if: needs.resolve-deployed-range.outputs.advance == 'true' && needs.record.outputs.app_version != ''
+    needs: [ record, store-latest-deployed-sha ]
+    if: always() && needs.store-latest-deployed-sha.outputs.moved == 'true' && needs.record.outputs.app_version != ''
+    concurrency:
+      group: at23-deploy-badge
+      queue: max
     permissions:
       contents: write
     uses: ./.github/workflows/workflow-update-deploy-badge.yml

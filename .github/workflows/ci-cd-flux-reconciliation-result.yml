@@ -140,7 +140,8 @@ jobs:
       needs.record.outputs.app_commit != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     outputs:
       from_sha: ${{ steps.range.outputs.from_sha }}
       advance: ${{ steps.range.outputs.advance }}
@@ -186,7 +187,8 @@ jobs:
       needs.tag-issues-with-environment.result != 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     # One write at a time. The script compares again before writing, so a run that waited for a
     # newer release does not move the watermark back.
     concurrency:

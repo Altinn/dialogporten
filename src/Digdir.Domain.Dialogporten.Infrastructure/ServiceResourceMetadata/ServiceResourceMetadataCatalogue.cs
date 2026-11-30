@@ -44,12 +44,13 @@ internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadat
     public async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(
         CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
         return await _cache.GetOrSetAsync<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
             CacheKey,
             BuildCatalogue,
             token: _hostApplicationLifetime.ApplicationStopping
-        );
+        )
+            .AsTask()
+            .WaitAsync(cancellationToken);
     }
 
     private async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> BuildCatalogue(CancellationToken cancellationToken)

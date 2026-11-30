@@ -24,7 +24,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         await FlowBuilder.For(Application)
             .EnableCaching()
             .Do(_ => ConfigureAuthorizedResources(new()))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
             .ExecuteAndAssert(result => result.Items.Should().BeEmpty());
     }
@@ -41,7 +40,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
                 [PartyA] = [ResourceA],
                 [PartyB] = [ResourceB]
             }))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
             .ExecuteAndAssert(result => result.Items.Select(x => x.ServiceResource.Id)
                 .Should().BeEquivalentTo("authsr-a", "authsr-b"));
@@ -59,7 +57,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
                 [PartyA] = [ResourceA],
                 [PartyB] = [ResourceB]
             }))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery { Parties = [PartyA] })
             .ExecuteAndAssert(result => result.Items.Should().ContainSingle()
                 .Which.ServiceResource.Id.Should().Be("authsr-a"));
@@ -75,7 +72,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [ResourceA]
             }))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery
             {
                 Parties = ["urn:altinn:organization:identifier-no:999999999"]
@@ -94,7 +90,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [ResourceA]
             }))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
             .ExecuteAndAssert(result => result.Items.Should().BeEmpty());
     }
@@ -138,7 +133,6 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
             {
                 [PartyA] = [serviceResource]
             }))
-            .UpdateCatalogueCache()
             .SendCommand(_ => new SearchAuthorizedServiceResourcesQuery())
             .ExecuteAndAssert(result =>
             {

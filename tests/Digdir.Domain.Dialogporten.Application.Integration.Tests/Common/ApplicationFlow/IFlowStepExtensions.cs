@@ -287,19 +287,6 @@ public static class IFlowStepExtensions
             x.ConfigureCaches();
         });
 
-    /// <summary>
-    /// Builds the service-resource metadata catalogue and writes it to the cache, as
-    /// ServiceResourceMetadataCatalogueHostedService does in a running host. Queries reading the catalogue fail
-    /// until this has run, so call it after seeding the referenced resources and after <see cref="EnableCaching"/>.
-    /// </summary>
-    public static IFlowStep UpdateCatalogueCache(this IFlowStep step) =>
-        step.Do(async ctx =>
-        {
-            using var scope = ctx.Application.GetServiceProvider().CreateScope();
-            var catalogue = scope.ServiceProvider.GetRequiredService<IServiceResourceMetadataCatalogue>();
-            await catalogue.UpdateCatalogueCache(TestContext.Current.CancellationToken);
-        });
-
     public static IFlowStep ExpireAllCaches(this IFlowStep step) =>
         step.Do(ctx =>
         {

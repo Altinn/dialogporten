@@ -33,7 +33,6 @@ public class ServiceResourceMetadataCatalogueTests
             serviceProvider.GetRequiredService<IHostApplicationLifetime>()
         );
 
-        await catalogue.UpdateCatalogueCache(TestContext.Current.CancellationToken);
         var first = await catalogue.GetEntries(TestContext.Current.CancellationToken);
         var second = await catalogue.GetEntries(TestContext.Current.CancellationToken);
 

@@ -88,7 +88,7 @@ internal static partial class WarmupPhases
     {
         var catalogue = services.GetRequiredService<IServiceResourceMetadataCatalogue>();
         var lifetime = services.GetRequiredService<IHostApplicationLifetime>();
-        await catalogue.UpdateCatalogueCache(lifetime.ApplicationStopping).WaitAsync(cancellationToken);
+        await catalogue.GetEntries(lifetime.ApplicationStopping).WaitAsync(cancellationToken);
     }
 
     internal static async Task WarmupEndUserSearchAsync(IServiceProvider services, CancellationToken cancellationToken)

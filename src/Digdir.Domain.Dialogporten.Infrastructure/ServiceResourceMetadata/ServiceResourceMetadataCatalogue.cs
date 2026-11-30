@@ -15,8 +15,7 @@ namespace Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 /// cache value from the BackgroundService <see cref="ServiceResourceMetadataCatalogueHostedService"/>.
 /// This prevents complete eviction, making the first request after cache expiry fast.
 /// We dont pass the cancellation token to the factory just to make sure the factory always completes, regardless of
-/// user cancellation. In practice, the factory should never run from a request
-/// because of the Warmup and Background service.
+/// user cancellation.
 /// </summary>
 internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadataCatalogue
 {
@@ -43,27 +42,19 @@ internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadat
     }
 
     public async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(
-        CancellationToken cancellationToken) =>
-        await _cache.GetOrSetAsync<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
-            CacheKey,
-            _ => BuildCatalogue(_hostApplicationLifetime.ApplicationStopping),
-            token: cancellationToken
-        );
-
-    public async Task UpdateCatalogueCache(CancellationToken cancellationToken)
+        CancellationToken cancellationToken)
     {
-        var catalogue = await BuildCatalogue(cancellationToken);
-        await _cache.SetAsync(
+        cancellationToken.ThrowIfCancellationRequested();
+        return await _cache.GetOrSetAsync<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
             CacheKey,
-            catalogue,
-            token: cancellationToken
+            BuildCatalogue,
+            token: _hostApplicationLifetime.ApplicationStopping
         );
     }
 
     private async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> BuildCatalogue(CancellationToken cancellationToken)
     {
-        // The renewer is a singleton (hosted service), but the item builder and repository depend on the scoped
-        // DialogDbContext. Create a scope per refresh so each build gets its own short-lived DbContext.
+        // Create a scope per refresh so each build gets its own short-lived DbContext.
         await using var scope = _scopeFactory.CreateAsyncScope();
         var itemBuilder = scope.ServiceProvider.GetRequiredService<IServiceResourceMetadataItemBuilder>();
         var partyResourceReferenceRepository = scope.ServiceProvider.GetRequiredService<IPartyResourceReferenceRepository>();

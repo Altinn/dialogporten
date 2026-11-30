@@ -29,9 +29,7 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
 
         using var queryScope = Application.GetServiceProvider().CreateScope();
         var sender = queryScope.ServiceProvider.GetRequiredService<ISender>();
-        var catalogue = queryScope.ServiceProvider.GetRequiredService<IServiceResourceMetadataCatalogue>();
 
-        await catalogue.UpdateCatalogueCache(TestContext.Current.CancellationToken);
         var result = await sender.Send(new GetServiceResourceMetadataQuery(), TestContext.Current.CancellationToken);
 
         var item = result.Items.Should().ContainSingle(x => x.ServiceResource.Id == unprefixedServiceResource).Subject;
@@ -63,7 +61,7 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
 
                 // The cache write runs on its own token, like ServiceResourceMetadataCatalogueHostedService does
                 // with its stopping token, while the request that is cancelled has an unrelated token.
-                var cacheWrite = catalogue.UpdateCatalogueCache(TestContext.Current.CancellationToken);
+                var cacheWrite = catalogue.GetEntries(TestContext.Current.CancellationToken);
 
                 using var requestCts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
                 await requestCts.CancelAsync();

@@ -119,6 +119,7 @@ static void BuildAndRun(string[] args)
         .AddApplication(builder.Configuration, builder.Environment)
         .AddInfrastructure(builder.Configuration, builder.Environment)
             .WithPubCapabilities()
+            .WithServiceResourceMetadataCatalogueHostedService()
             .Build()
 
         // Asp infrastructure

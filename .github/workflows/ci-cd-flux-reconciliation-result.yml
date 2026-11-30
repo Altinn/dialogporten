@@ -3,8 +3,8 @@ name: CI/CD Flux Reconciliation Result
 # Handles the rollout results that Flux sends from at23 (RFC 0019,
 # https://github.com/Altinn/altinn-platform/blob/main/rfcs/0019-flux-workflow-notifications.md).
 # A successful rollout of the apps labels the deployed PRs and issues with at23, moves the
-# LATEST_DEPLOYED_SHA watermark and the version on the CI/CD Main badge, runs the E2E tests
-# against the release and updates the E2E at23 badge. A failed rollout is reported to Slack.
+# LATEST_DEPLOYED_SHA watermark and the version on the CI/CD Main badge, and runs the E2E tests
+# against the release. A failed rollout is reported to Slack.
 on:
   repository_dispatch:
     types:
@@ -107,10 +107,9 @@ jobs:
       group: dialogporten-e2e-at23
       queue: max
     uses: ./.github/workflows/workflow-run-e2e-tests-after-rollout.yml
-    # Each job in the called workflow sets its own permissions. Only the badge job writes,
-    # to the badges branch.
+    # Each job in the called workflow sets its own permissions.
     permissions:
-      contents: write
+      contents: read
       checks: write
       pull-requests: write
     with:
@@ -119,8 +118,6 @@ jobs:
       base_url: https://platform.at23.altinn.cloud/dialogporten
       version: ${{ needs.record.outputs.app_version }}
       ref: ${{ needs.record.outputs.app_commit }}
-      badge_name: test-e2e
-      badge_label: E2E at23
     secrets:
       TOKEN_GENERATOR_USERNAME: ${{ secrets.TOKEN_GENERATOR_USERNAME }}
       TOKEN_GENERATOR_PASSWORD: ${{ secrets.TOKEN_GENERATOR_PASSWORD }}

@@ -186,6 +186,11 @@ jobs:
         send-deployment-to-swarmia,
       ]
     if: ${{ always() && !cancelled() }}
+    # Shared with the badge job in ci-cd-flux-reconciliation-result.yml, which writes the same badge.
+    # Each write reads the badge first, so overlapping writes would undo each other.
+    concurrency:
+      group: at23-deploy-badge
+      queue: max
     permissions:
       contents: write
     uses: ./.github/workflows/workflow-update-deploy-badge.yml

@@ -12,7 +12,7 @@ namespace Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 /// single low-cardinality entry. Both the public-catalogue query and the authorized-resources query select
 /// from this, so the expensive per-resource metadata construction runs once per cache window instead of on
 /// every request. The Catalogue builder is slow. So we try to always keep it warm by setting the
-/// cache value from the BackgroundService <see cref="ServiceResourceMetadataCatalogueBackgroundService"/>.
+/// cache value from the BackgroundService <see cref="ServiceResourceMetadataCatalogueHostedService"/>.
 /// This prevents complete eviction, making the first request after cache expiry fast.
 /// We dont pass the cancellation token to the factory just to make sure the factory always completes, regardless of
 /// user cancellation.
@@ -52,12 +52,6 @@ internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadat
             )
             .AsTask()
             .WaitAsync(cancellationToken);
-
-    public async Task UpdateCache(CancellationToken cancellationToken)
-    {
-        var catalogue = await BuildCatalogue(cancellationToken);
-        await _cache.SetAsync(CacheKey, catalogue, token: cancellationToken);
-    }
 
     private async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> BuildCatalogue(CancellationToken cancellationToken)
     {

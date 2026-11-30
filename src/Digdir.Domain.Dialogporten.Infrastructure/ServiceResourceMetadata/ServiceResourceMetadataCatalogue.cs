@@ -32,6 +32,8 @@ internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadat
         IHostApplicationLifetime hostApplicationLifetime)
     {
         ArgumentNullException.ThrowIfNull(cacheProvider);
+        ArgumentNullException.ThrowIfNull(scopeFactory);
+        ArgumentNullException.ThrowIfNull(hostApplicationLifetime);
 
         var cache = cacheProvider.GetCache(CacheName);
         ArgumentNullException.ThrowIfNull(cache);

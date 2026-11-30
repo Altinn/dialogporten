@@ -86,8 +86,7 @@ internal sealed class InfrastructureBuilder :
 
     public IInfrastructureBuilder WithServiceResourceMetadataCatalogueHostedService()
     {
-        _services.AddHostedService<ServiceResourceMetadataCatalogueHostedService>();
-        return this;
+        return AddAction(context => context.Services.AddHostedService<ServiceResourceMetadataCatalogueHostedService>());
     }
 
     public IInfrastructureBuilder WithPubCapabilities() => AddAction(AddPubCapabilities);

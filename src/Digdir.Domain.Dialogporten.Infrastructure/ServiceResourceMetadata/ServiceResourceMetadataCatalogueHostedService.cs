@@ -10,12 +10,13 @@ internal sealed class ServiceResourceMetadataCatalogueHostedService : Background
     private readonly PeriodicTimer _timer;
     private readonly IServiceResourceMetadataCatalogue _serviceResourceMetadataCatalogue;
     private readonly ILogger<ServiceResourceMetadataCatalogueHostedService> _logger;
+    private readonly IHostApplicationLifetime _applicationLifetime;
 
     public ServiceResourceMetadataCatalogueHostedService(
         IServiceResourceMetadataCatalogue serviceResourceMetadataCatalogue,
         IFusionCacheProvider cacheProvider,
-        ILogger<ServiceResourceMetadataCatalogueHostedService> logger
-    )
+        ILogger<ServiceResourceMetadataCatalogueHostedService> logger,
+        IHostApplicationLifetime applicationLifetime)
     {
         ArgumentNullException.ThrowIfNull(serviceResourceMetadataCatalogue);
         ArgumentNullException.ThrowIfNull(cacheProvider);
@@ -23,6 +24,7 @@ internal sealed class ServiceResourceMetadataCatalogueHostedService : Background
 
         _serviceResourceMetadataCatalogue = serviceResourceMetadataCatalogue;
         _logger = logger;
+        _applicationLifetime = applicationLifetime;
         _timer = new(GetRefreshInterval(cacheProvider));
     }
 
@@ -36,7 +38,7 @@ internal sealed class ServiceResourceMetadataCatalogueHostedService : Background
     {
         while (await _timer.WaitForNextTickAsync(stoppingToken))
         {
-            await TryRefreshAsync(stoppingToken);
+            await RefreshAsync(stoppingToken);
         }
     }
 
@@ -62,18 +64,15 @@ internal sealed class ServiceResourceMetadataCatalogueHostedService : Background
         return eagerRefreshWindow * safetyThreshold;
     }
 
-    private async Task<bool> TryRefreshAsync(CancellationToken cancellationToken)
+    private async Task RefreshAsync(CancellationToken cancellationToken)
     {
         try
         {
             await _serviceResourceMetadataCatalogue.GetEntries(cancellationToken);
         }
-        catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception e) when (!_applicationLifetime.ApplicationStopping.IsCancellationRequested)
         {
             _logger.LogError(e, "An error occurred while building ServiceResourceMetadataCatalogue.");
-            return false;
         }
-
-        return true;
     }
 }

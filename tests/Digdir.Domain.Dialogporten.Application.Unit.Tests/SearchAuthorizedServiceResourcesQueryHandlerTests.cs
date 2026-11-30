@@ -27,8 +27,8 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
         // Normal authorized result -> no fallback signal.
-        result.IsFullCatalogueFallback.Should().BeNull();
-        result.Items.Select(i => i.ServiceResource.Id).Should().Equal("a");
+        result.AsT0.IsFullCatalogueFallback.Should().BeNull();
+        result.AsT0.Items.Select(i => i.ServiceResource.Id).Should().Equal("a");
     }
 
     [Fact]
@@ -40,8 +40,8 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
-        result.IsFullCatalogueFallback.Should().BeTrue();
-        result.Items.Select(i => i.ServiceResource.Id).Should().BeEquivalentTo("a", "b");
+        result.AsT0.IsFullCatalogueFallback.Should().BeTrue();
+        result.AsT0.Items.Select(i => i.ServiceResource.Id).Should().BeEquivalentTo("a", "b");
     }
 
     private sealed class StubProvider(AuthorizedServiceResources result) : IAuthorizedServiceResourcesProvider
@@ -55,8 +55,6 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
         public Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
                 resourceUrns.Select(urn => new ServiceResourceMetadataCatalogueEntry(urn, CreateItem(urn))).ToList());
-
-        public Task UpdateCatalogueCache(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private static ServiceResourceMetadataItemDto CreateItem(string fullUrn) => new()

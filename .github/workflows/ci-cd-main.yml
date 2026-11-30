@@ -83,49 +83,17 @@ jobs:
       region: norwayeast
       version: ${{ needs.get-current-version.outputs.version }}-${{ needs.generate-git-short-sha.outputs.gitShortSha }}
 
-  get-previous-deployed-sha:
-    name: Get previous deployed SHA for test
-    runs-on: ubuntu-latest
-    environment: test
-    if: ${{ github.event_name == 'push' }}
-    outputs:
-      sha: ${{ steps.resolve.outputs.sha }}
-    steps:
-      - name: Resolve watermark
-        id: resolve
-        env:
-          STORED_SHA: ${{ vars.LATEST_DEPLOYED_SHA }}
-          FALLBACK_SHA: ${{ github.event.before }}
-        run: |
-          if [[ -n "$STORED_SHA" ]]; then
-            echo "Using stored watermark: $STORED_SHA"
-            echo "sha=$STORED_SHA" >> "$GITHUB_OUTPUT"
-          else
-            echo "No stored watermark; falling back to github.event.before: $FALLBACK_SHA"
-            echo "sha=$FALLBACK_SHA" >> "$GITHUB_OUTPUT"
-          fi
-
+  # Labels the PRs and issues of an infra-only push. ci-cd-flux-reconciliation-result.yml labels app
+  # releases once Flux has rolled them out to at23, and moves the LATEST_DEPLOYED_SHA watermark.
   tag-issues-with-environment:
     name: Tag deployed PRs and issues for test
-    needs: [ update-manifests, deploy-infra, get-previous-deployed-sha ]
-    if: ${{ always() && !failure() && !cancelled() && github.event_name == 'push' && (needs.update-manifests.result == 'success' || needs.deploy-infra.outputs.deployment_executed == 'true') }}
+    needs: [ update-manifests, deploy-infra ]
+    if: ${{ always() && !failure() && !cancelled() && github.event_name == 'push' && needs.deploy-infra.outputs.deployment_executed == 'true' && needs.update-manifests.result != 'success' }}
     uses: ./.github/workflows/workflow-tag-issues-with-environment.yml
     with:
       environment-label: at23
-      from-sha: ${{ needs.get-previous-deployed-sha.outputs.sha }}
+      from-sha: ${{ github.event.before }}
       to-sha: ${{ github.sha }}
-
-  store-latest-deployed-sha:
-    name: Store latest deployed SHA for test
-    needs: [ tag-issues-with-environment ]
-    if: ${{ always() && !failure() && !cancelled() && needs.tag-issues-with-environment.result == 'success' }}
-    uses: ./.github/workflows/workflow-store-github-env-variable.yml
-    with:
-      variable_name: LATEST_DEPLOYED_SHA
-      variable_value: ${{ github.sha }}
-      environment: test
-    secrets:
-      GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
 
   generate-timestamp:
     name: Generate timestamp
@@ -169,9 +137,7 @@ jobs:
     needs: [
       deploy-infra,
       update-manifests,
-      get-previous-deployed-sha,
       tag-issues-with-environment,
-      store-latest-deployed-sha,
       publish-docker-images,
       build-and-test,
     ]
@@ -211,9 +177,7 @@ jobs:
         publish-docker-images,
         update-manifests,
         deploy-infra,
-        get-previous-deployed-sha,
         tag-issues-with-environment,
-        store-latest-deployed-sha,
         generate-timestamp,
         publish-sdk-to-nuget,
         publish-enduser-sdk-to-nuget,
@@ -222,6 +186,11 @@ jobs:
         send-deployment-to-swarmia,
       ]
     if: ${{ always() && !cancelled() }}
+    # Shared with the badge job in ci-cd-flux-reconciliation-result.yml, which writes the same badge.
+    # Each write reads the badge first, so overlapping writes would undo each other.
+    concurrency:
+      group: at23-deploy-badge
+      queue: max
     permissions:
       contents: write
     uses: ./.github/workflows/workflow-update-deploy-badge.yml
@@ -229,6 +198,5 @@ jobs:
       name: test
       label: CI/CD Main
       status: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}
-      # The badge shows the app version. It moves when the at23 image tag update has been dispatched, before Flux
-      # rolls it out. An infra-only run or a failed dispatch keeps it.
-      version: ${{ needs.update-manifests.result == 'success' && format('{0}-{1}', needs.get-current-version.outputs.version, needs.generate-git-short-sha.outputs.gitShortSha) || '' }}
+      # The badge keeps its version: ci-cd-flux-reconciliation-result.yml sets it once Flux has rolled the
+      # release out to at23.

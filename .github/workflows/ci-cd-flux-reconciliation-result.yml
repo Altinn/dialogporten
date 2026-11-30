@@ -213,14 +213,11 @@ jobs:
         run: bash .github/scripts/compare-deployed-sha.sh
 
   # The CI/CD Main badge shows the release that runs in at23. CI/CD Main only sets its color.
+  # Only for a release that moves the watermark, so an older result cannot move the badge back.
   update-deploy-badge:
     name: Show ${{ needs.record.outputs.app_version }} on the CI/CD Main badge
-    needs: record
-    if: >-
-      needs.record.outputs.outcome == 'succeeded' &&
-      needs.record.outputs.resource == 'Kustomization/dialogporten-apps' &&
-      needs.record.outputs.environment == 'at23' &&
-      needs.record.outputs.app_version != ''
+    needs: [ record, resolve-deployed-range ]
+    if: needs.resolve-deployed-range.outputs.advance == 'true' && needs.record.outputs.app_version != ''
     permissions:
       contents: write
     uses: ./.github/workflows/workflow-update-deploy-badge.yml

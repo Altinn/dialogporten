@@ -18,8 +18,17 @@ ENVIRONMENT="test"
 VARIABLE="LATEST_DEPLOYED_SHA"
 output="${GITHUB_OUTPUT:-/dev/null}"
 
-# A missing variable gives a 404, which leaves the watermark empty.
-stored=$(gh api "repos/$REPOSITORY/environments/$ENVIRONMENT/variables/$VARIABLE" --jq .value 2>/dev/null || true)
+# Only a 404 means there is no watermark yet. Any other error stops the run, so a failed read cannot skip
+# the labels or move the watermark without the check below.
+if ! stored=$(gh api "repos/$REPOSITORY/environments/$ENVIRONMENT/variables/$VARIABLE" --jq .value 2>"${TMPDIR:-/tmp}/watermark-error"); then
+  if grep -q "(HTTP 404)" "${TMPDIR:-/tmp}/watermark-error"; then
+    stored=""
+  else
+    cat "${TMPDIR:-/tmp}/watermark-error" >&2
+    echo "::error::Could not read $VARIABLE in the $ENVIRONMENT environment"
+    exit 1
+  fi
+fi
 
 if [[ -z "$stored" ]]; then
   echo "No watermark yet: nothing to label, $APP_COMMIT becomes the watermark"

@@ -2,8 +2,9 @@ name: CI/CD Flux Reconciliation Result
 
 # Handles the rollout results that Flux sends from at23 (RFC 0019,
 # https://github.com/Altinn/altinn-platform/blob/main/rfcs/0019-flux-workflow-notifications.md).
-# A successful rollout of the apps runs the E2E tests against the release and updates the
-# E2E at23 badge, and a failed rollout is reported to Slack.
+# A successful rollout of the apps labels the deployed PRs and issues with at23, moves the
+# LATEST_DEPLOYED_SHA watermark and the version on the CI/CD Main badge, runs the E2E tests
+# against the release and updates the E2E at23 badge. A failed rollout is reported to Slack.
 on:
   repository_dispatch:
     types:
@@ -125,6 +126,107 @@ jobs:
       TOKEN_GENERATOR_PASSWORD: ${{ secrets.TOKEN_GENERATOR_PASSWORD }}
       SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
       SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
+
+  # The PRs merged since the last rolled-out release. Flux can report the same release again, or
+  # an older release after a newer one, so only a release that descends from the watermark
+  # gets labelled and moves it.
+  resolve-deployed-range:
+    name: Find the PRs in ${{ needs.record.outputs.app_version }}
+    needs: record
+    if: >-
+      needs.record.outputs.outcome == 'succeeded' &&
+      needs.record.outputs.resource == 'Kustomization/dialogporten-apps' &&
+      needs.record.outputs.environment == 'at23' &&
+      needs.record.outputs.app_commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      from_sha: ${{ steps.range.outputs.from_sha }}
+      advance: ${{ steps.range.outputs.advance }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Compare the release with the watermark
+        id: range
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
+          REPOSITORY: ${{ github.repository }}
+          APP_COMMIT: ${{ needs.record.outputs.app_commit }}
+        run: bash .github/scripts/compare-deployed-sha.sh
+
+  tag-issues-with-environment:
+    name: Label the PRs and issues in ${{ needs.record.outputs.app_version }}
+    needs: [ record, resolve-deployed-range ]
+    if: needs.resolve-deployed-range.outputs.advance == 'true' && needs.resolve-deployed-range.outputs.from_sha != ''
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/workflow-tag-issues-with-environment.yml
+    with:
+      environment-label: at23
+      from-sha: ${{ needs.resolve-deployed-range.outputs.from_sha }}
+      to-sha: ${{ needs.record.outputs.app_commit }}
+
+  store-latest-deployed-sha:
+    name: Move the watermark to ${{ needs.record.outputs.app_version }}
+    needs: [ record, resolve-deployed-range, tag-issues-with-environment ]
+    # Also when there was no watermark to label from, so the next release has one.
+    if: >-
+      always() && !cancelled() &&
+      needs.resolve-deployed-range.outputs.advance == 'true' &&
+      needs.tag-issues-with-environment.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    # One write at a time. The script compares again before writing, so a run that waited for a
+    # newer release does not move the watermark back.
+    concurrency:
+      group: at23-latest-deployed-sha
+      queue: max
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Store the watermark
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
+          REPOSITORY: ${{ github.repository }}
+          APP_COMMIT: ${{ needs.record.outputs.app_commit }}
+          STORE: "true"
+        run: bash .github/scripts/compare-deployed-sha.sh
+
+  # The CI/CD Main badge shows the release that runs in at23. CI/CD Main only sets its color.
+  update-deploy-badge:
+    name: Show ${{ needs.record.outputs.app_version }} on the CI/CD Main badge
+    needs: record
+    if: >-
+      needs.record.outputs.outcome == 'succeeded' &&
+      needs.record.outputs.resource == 'Kustomization/dialogporten-apps' &&
+      needs.record.outputs.environment == 'at23' &&
+      needs.record.outputs.app_version != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/workflow-update-deploy-badge.yml
+    with:
+      name: test
+      label: CI/CD Main
+      status: keep
+      version: ${{ needs.record.outputs.app_version }}
 
   report-failure:
     name: Report the failed rollout of ${{ needs.record.outputs.app_version || 'an unknown release' }}

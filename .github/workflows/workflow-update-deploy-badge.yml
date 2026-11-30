@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       status:
-        description: "Run result shown as the badge color: success or failure"
+        description: "Run result shown as the badge color: success or failure, or keep to keep the current color"
         required: true
         type: string
       version:

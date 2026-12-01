@@ -60,7 +60,7 @@ public class SearchLabelAssignmentLogTests(WebApiE2EFixture fixture) : E2ETestBa
     }
 
     [E2EFact]
-    public async Task Should_Return_Empty_List_When_No_Labels_Have_Been_Changed()
+    public async Task Should_Return_Empty_List_When_No_Labels_Log_Exists()
     {
         // Arrange
         var dialogId = await Fixture.ServiceownerApi.CreateSimpleDialogAsync();

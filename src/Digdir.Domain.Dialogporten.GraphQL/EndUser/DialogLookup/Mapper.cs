@@ -17,12 +17,11 @@ internal static class DialogLookupMapExtensions
         AuthorizationEvidence = ToAuthorizationEvidence(source.AuthorizationEvidence)
     };
 
-    internal static DialogLookupServiceResource ToServiceResource(IdentifierLookupServiceResourceDto source) => new()
+    internal static DialogLookupServiceResource ToServiceResource(EndUserIdentifierLookupServiceResourceDto source) => new()
     {
         Id = source.Id,
         IsDelegable = source.IsDelegable,
         MinimumAuthenticationLevel = source.MinimumAuthenticationLevel,
-        MinimumSystemUserAuthenticationLevel = source.MinimumSystemUserAuthenticationLevel,
         Name = source.Name.ToGraphQlLocalizations()
     };
 

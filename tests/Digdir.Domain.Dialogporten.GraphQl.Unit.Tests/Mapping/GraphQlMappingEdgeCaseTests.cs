@@ -511,12 +511,11 @@ public sealed class GraphQlMappingEdgeCaseTests
             {
                 Case = caseName,
                 Evidence = Lookup.DialogLookupMapExtensions.ToAuthorizationEvidence(evidence),
-                Resource = Lookup.DialogLookupMapExtensions.ToServiceResource(new IdentifierLookupServiceResourceDto
+                Resource = Lookup.DialogLookupMapExtensions.ToServiceResource(new EndUserIdentifierLookupServiceResourceDto
                 {
                     Id = "resource",
                     IsDelegable = index == 1,
-                    MinimumAuthenticationLevel = 3,
-                    MinimumSystemUserAuthenticationLevel = null
+                    MinimumAuthenticationLevel = 3
                 })
             };
         });

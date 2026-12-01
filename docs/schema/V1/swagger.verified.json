@@ -706,9 +706,32 @@
             "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
           },
           "serviceResource": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceResource"
+            "$ref": "#/components/schemas/V1CommonIdentifierLookup_EndUserIdentifierLookupServiceResource"
           },
           "title": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "V1CommonIdentifierLookup_EndUserIdentifierLookupServiceResource": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isDelegable": {
+            "type": "boolean"
+          },
+          "minimumAuthenticationLevel": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
             "items": {
               "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
             },
@@ -809,34 +832,6 @@
         },
         "type": "object"
       },
-      "V1CommonIdentifierLookup_IdentifierLookupServiceResource": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "isDelegable": {
-            "type": "boolean"
-          },
-          "minimumAuthenticationLevel": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "minimumSystemUserAuthenticationLevel": {
-            "format": "int32",
-            "nullable": true,
-            "type": "integer"
-          },
-          "name": {
-            "items": {
-              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
-            },
-            "nullable": true,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "V1CommonIdentifierLookup_ServiceOwnerIdentifierLookup": {
         "additionalProperties": false,
         "properties": {
@@ -861,9 +856,37 @@
             "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
           },
           "serviceResource": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceResource"
+            "$ref": "#/components/schemas/V1CommonIdentifierLookup_ServiceOwnerIdentifierLookupServiceResource"
           },
           "title": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "V1CommonIdentifierLookup_ServiceOwnerIdentifierLookupServiceResource": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isDelegable": {
+            "type": "boolean"
+          },
+          "minimumAuthenticationLevel": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "minimumSystemUserAuthenticationLevel": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "name": {
             "items": {
               "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
             },
@@ -985,11 +1008,6 @@
           },
           "minimumAuthenticationLevel": {
             "format": "int32",
-            "type": "integer"
-          },
-          "minimumSystemUserAuthenticationLevel": {
-            "format": "int32",
-            "nullable": true,
             "type": "integer"
           },
           "name": {

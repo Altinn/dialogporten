@@ -105,7 +105,7 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         var title = IdentifierLookupTitleResolver.ResolveEndUserTitle(
             dialogData,
             authorization.Evidence.CurrentAuthenticationLevel,
-            GetMinimumAuthLevel(serviceResource));
+            serviceResource.MinimumAuthenticationLevels.RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _)));
         title.PruneLocalizations(request.AcceptedLanguages);
 
         return new EndUserIdentifierLookupDto
@@ -113,16 +113,18 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             DialogId = dialogData.DialogId,
             InstanceRef = responseInstanceRef,
             Party = dialogData.Party,
-            ServiceResource = serviceResource,
+            ServiceResource = ToServiceResourceDto(serviceResource),
             ServiceOwner = serviceOwner,
             Title = title,
             AuthorizationEvidence = authorization.Evidence
         };
     }
 
-    private int GetMinimumAuthLevel(IdentifierLookupServiceResourceDto serviceResource) =>
-        new MinimumAuthenticationLevels(
-                serviceResource.MinimumAuthenticationLevel,
-                serviceResource.MinimumSystemUserAuthenticationLevel)
-            .RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _));
+    private static EndUserIdentifierLookupServiceResourceDto ToServiceResourceDto(IdentifierLookupServiceResourcePresentation serviceResource) => new()
+    {
+        Id = serviceResource.Id,
+        Name = serviceResource.Name,
+        IsDelegable = serviceResource.IsDelegable,
+        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.AuthenticationLevel
+    };
 }

@@ -107,10 +107,19 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             DialogId = dialogData.DialogId,
             InstanceRef = responseInstanceRef,
             Party = dialogData.Party,
-            ServiceResource = serviceResource,
+            ServiceResource = ToServiceResourceDto(serviceResource),
             ServiceOwner = serviceOwner,
             Title = title,
             NonSensitiveTitle = nonSensitiveTitle
         };
     }
+
+    private static ServiceOwnerIdentifierLookupServiceResourceDto ToServiceResourceDto(IdentifierLookupServiceResourcePresentation serviceResource) => new()
+    {
+        Id = serviceResource.Id,
+        Name = serviceResource.Name,
+        IsDelegable = serviceResource.IsDelegable,
+        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.AuthenticationLevel,
+        MinimumSystemUserAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.SystemUserAuthenticationLevel
+    };
 }

@@ -58,23 +58,6 @@ public class SearchLabelAssignmentLogTests(DialogApplication application) : Appl
             .AsServiceOwnerOnBehalfOfPerson()
             .CreateSimpleDialog()
             .SetSystemLabelsServiceOwner(x => x.AddLabels = [SystemLabel.Values.Archive])
-            .AsServiceOwner()
-            .SearchSystemLabelsServiceOwner(x => x.EndUserId = null)
-            .ExecuteAndAssert<List<LabelAssignmentLogDto>>(x =>
-            {
-                var log = x.Should().ContainSingle().Subject;
-                log.Name.Should().Be("systemlabel:Archive");
-                log.Action.Should().Be("set");
-                log.PerformedBy.ActorType.Should().Be(ActorType.Values.PartyRepresentative);
-                log.PerformedBy.ActorId.Should().Be(TestUsers.DefaultParty);
-            });
-
-    [Fact]
-    public Task Search_Without_EndUserId_Does_Not_Check_End_User_Access() =>
-        FlowBuilder.For(Application)
-            .AsServiceOwnerOnBehalfOfPerson()
-            .CreateSimpleDialog()
-            .SetSystemLabelsServiceOwner(x => x.AddLabels = [SystemLabel.Values.Bin])
             .ConfigureAltinnAuthorization(altinnAuthorization =>
             {
                 altinnAuthorization
@@ -86,7 +69,14 @@ public class SearchLabelAssignmentLogTests(DialogApplication application) : Appl
             })
             .AsServiceOwner()
             .SearchSystemLabelsServiceOwner(x => x.EndUserId = null)
-            .ExecuteAndAssert<List<LabelAssignmentLogDto>>(x => x.Should().ContainSingle());
+            .ExecuteAndAssert<List<LabelAssignmentLogDto>>(x =>
+            {
+                var log = x.Should().ContainSingle().Subject;
+                log.Name.Should().Be("systemlabel:Archive");
+                log.Action.Should().Be("set");
+                log.PerformedBy.ActorType.Should().Be(ActorType.Values.PartyRepresentative);
+                log.PerformedBy.ActorId.Should().Be(TestUsers.DefaultParty);
+            });
 
     [Fact]
     public Task Search_Returns_Entries_Ordered_By_CreatedAt() =>

@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.126.10](https://github.com/Altinn/dialogporten/compare/v1.126.9...v1.126.10) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency azure.storage.blobs to 12.30.2 ([#4667](https://github.com/Altinn/dialogporten/issues/4667)) ([01e777d](https://github.com/Altinn/dialogporten/commit/01e777d9528d37026088877a5c7ac2129d42581b))
+* **deps:** update dependency dapper to 2.1.100 ([#4668](https://github.com/Altinn/dialogporten/issues/4668)) ([dc14bb7](https://github.com/Altinn/dialogporten/commit/dc14bb7dd9a880a4edc06b5b4459b6814a8e8125))
+* **deps:** update dependency medo.uuid7 to 3.4.0 ([#4673](https://github.com/Altinn/dialogporten/issues/4673)) ([8a2dc72](https://github.com/Altinn/dialogporten/commit/8a2dc727199199bd8054bdffc570543373dbcbb0))
+* **deps:** update dependency pyyaml to v6.0.4 ([#4669](https://github.com/Altinn/dialogporten/issues/4669)) ([cf191e3](https://github.com/Altinn/dialogporten/commit/cf191e3085aae160591f32de46f815431b6cd369))
+* **deps:** update dependency testcontainers.postgresql to 4.17.0 ([#4674](https://github.com/Altinn/dialogporten/issues/4674)) ([21b1a66](https://github.com/Altinn/dialogporten/commit/21b1a663d158cf10a4e6e3d7138dcc8020c0b397))
+* **deps:** update fusioncache dependencies to 2.10.0 ([#4675](https://github.com/Altinn/dialogporten/issues/4675)) ([e1a51b5](https://github.com/Altinn/dialogporten/commit/e1a51b54ab7866b0543668128570bc0a090edcf8))
+* **deps:** update hotchocolate dependencies to 16.7.7 ([#4670](https://github.com/Altinn/dialogporten/issues/4670)) ([c942e85](https://github.com/Altinn/dialogporten/commit/c942e85faaa075492ae4e4a16bda8283ee118d9f))
+* **deps:** update nginx docker tag to v1.31.9 ([#4671](https://github.com/Altinn/dialogporten/issues/4671)) ([bbed835](https://github.com/Altinn/dialogporten/commit/bbed835a6187093a5beb9b8b08042a0f92b9aeac))
+* **deps:** update npgsql dependencies to 10.0.4 ([#4672](https://github.com/Altinn/dialogporten/issues/4672)) ([c3a1a12](https://github.com/Altinn/dialogporten/commit/c3a1a120022a43cadebf59aa3cca81a5ca68959c))
+* **deps:** update slackapi/slack-github-action action to v4.1.0 ([#4676](https://github.com/Altinn/dialogporten/issues/4676)) ([2a2930d](https://github.com/Altinn/dialogporten/commit/2a2930d8fa2b83e825f4cfe982f7714880378116))
+
+## [1.126.9](https://github.com/Altinn/dialogporten/compare/v1.126.8...v1.126.9) (2026-11-27)
+
+
+### Bug Fixes
+
+* Dont pass request-scoped resources into long-lived cache factories ([#4633](https://github.com/Altinn/dialogporten/issues/4633)) ([b059105](https://github.com/Altinn/dialogporten/commit/b059105465149aab6ad3e9bc1144fc3e2d35e8cd))
+
+
+### Miscellaneous Chores
+
+* **infra:** remove the at23 Container Apps Bicep configuration ([#4663](https://github.com/Altinn/dialogporten/issues/4663)) ([dd5e916](https://github.com/Altinn/dialogporten/commit/dd5e9161dfe0a54b72390a09cb4578468e746a6a))
+* **infra:** remove the Container Apps subnet and NSG from the test VNet ([#4665](https://github.com/Altinn/dialogporten/issues/4665)) ([497afb9](https://github.com/Altinn/dialogporten/commit/497afb9e463f84810548b9a4e953c5bd08a70f7a))
+
+## [1.126.8](https://github.com/Altinn/dialogporten/compare/v1.126.7...v1.126.8) (2026-11-25)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency asynckeyedlock to 8.1.3 ([#4637](https://github.com/Altinn/dialogporten/issues/4637)) ([60cf940](https://github.com/Altinn/dialogporten/commit/60cf940c0bf7e1c28f9e1e445424a275acc13a34))
+* **deps:** update dependency coverlet.collector to 10.1.1 ([#4651](https://github.com/Altinn/dialogporten/issues/4651)) ([e653686](https://github.com/Altinn/dialogporten/commit/e6536861751bac162f853b6608d7f05073c98917))
+* **deps:** update dependency deterministicguids to 1.0.12 ([#4652](https://github.com/Altinn/dialogporten/issues/4652)) ([10c08d2](https://github.com/Altinn/dialogporten/commit/10c08d2d0e4ca09e65d5788df4348f720fe01b5d))
+* **deps:** update dependency entityframeworkcore.exceptions.postgresql to 10.0.2 ([#4653](https://github.com/Altinn/dialogporten/issues/4653)) ([4d06280](https://github.com/Altinn/dialogporten/commit/4d062808cbecaaaaa1979e1d9dfca1cf054dd437))
+* **deps:** update dependency medo.uuid7 to 3.3.1 ([#4638](https://github.com/Altinn/dialogporten/issues/4638)) ([988bc83](https://github.com/Altinn/dialogporten/commit/988bc83b6acb0789152c37738f671c0d5fa6b4ec))
+* **deps:** update dependency microsoft.net.test.sdk to 18.12.0 ([#4640](https://github.com/Altinn/dialogporten/issues/4640)) ([13f41e1](https://github.com/Altinn/dialogporten/commit/13f41e1d64515be0465c87c1248da11611f438eb))
+* **deps:** update dependency microsoft.openapi to 2.13.1 ([#4654](https://github.com/Altinn/dialogporten/issues/4654)) ([2218147](https://github.com/Altinn/dialogporten/commit/22181471b96123fd7542511e3256c92d391c6a11))
+* **deps:** update dependency scalar.aspnetcore to 2.21.0 ([#4641](https://github.com/Altinn/dialogporten/issues/4641)) ([77ae62f](https://github.com/Altinn/dialogporten/commit/77ae62f6ab61809466964d3674e28eaaeb1ef94c))
+* **deps:** update dependency testcontainers.postgresql to 4.16.0 ([#4642](https://github.com/Altinn/dialogporten/issues/4642)) ([75028b3](https://github.com/Altinn/dialogporten/commit/75028b331c6c5baf55da53a51388472d5e7e09d7))
+* **deps:** update grafana/loki docker tag to v3.7.10 ([#4639](https://github.com/Altinn/dialogporten/issues/4639)) ([fb1cf95](https://github.com/Altinn/dialogporten/commit/fb1cf9598adb65b520cd3c5274800d0dd4a6e3e4))
+* **deps:** update grafana/setup-k6-action action to v1.3.0 ([#4643](https://github.com/Altinn/dialogporten/issues/4643)) ([d4c2f6b](https://github.com/Altinn/dialogporten/commit/d4c2f6ba738e6c6213f3397babf6a66be37971c5))
+* **deps:** update hotchocolate dependencies to 16.7.6 ([#4655](https://github.com/Altinn/dialogporten/issues/4655)) ([8ed2c32](https://github.com/Altinn/dialogporten/commit/8ed2c32a41f21cd58d5ce7f7e887e163c4642189))
+* **deps:** update nswag dependencies to 14.8.0 ([#4644](https://github.com/Altinn/dialogporten/issues/4644)) ([736befb](https://github.com/Altinn/dialogporten/commit/736befb9462d15ef0c0e9b1ed982dd53adad3f86))
+* **deps:** update opentelemetry dependencies to 1.21.0 ([#4645](https://github.com/Altinn/dialogporten/issues/4645)) ([4af40fb](https://github.com/Altinn/dialogporten/commit/4af40fb6cc0fe36006a0ce4bcfe843604df6d550))
+
 ## [1.126.7](https://github.com/Altinn/dialogporten/compare/v1.126.6...v1.126.7) (2026-11-18)
 
 

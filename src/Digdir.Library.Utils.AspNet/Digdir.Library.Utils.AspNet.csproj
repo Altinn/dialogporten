@@ -13,7 +13,7 @@
 
     <ItemGroup>
         <PackageReference Include="Azure.Identity" Version="1.21.0" />
-        <PackageReference Include="HotChocolate.Diagnostics" Version="16.7.5" />
+        <PackageReference Include="HotChocolate.Diagnostics" Version="16.7.7" />
         <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
         <PackageReference Include="Altinn.AspNet.HealthChecks" Version="0.4.0" />
         <PackageReference Include="Altinn.AspNet.HealthChecks.OpenTelemetry" Version="0.4.0" />
@@ -24,8 +24,8 @@
         <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
         <PackageReference Include="OpenTelemetry" Version="1.21.0" />
         <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
-        <PackageReference Include="Npgsql.OpenTelemetry" Version="10.0.3" />
-        <PackageReference Include="ZiggyCreatures.FusionCache.OpenTelemetry" Version="2.9.0"/>
+        <PackageReference Include="Npgsql.OpenTelemetry" Version="10.0.4" />
+        <PackageReference Include="ZiggyCreatures.FusionCache.OpenTelemetry" Version="2.10.0"/>
         <PackageReference Include="Serilog.Sinks.OpenTelemetry" Version="4.2.0"/>
         <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
         <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1"/>

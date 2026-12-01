@@ -291,7 +291,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
                 .Build(),
             db);
 
-    private static AltinnAuthorizationClient CreateAltinnAuthorizationClient(
+    private AltinnAuthorizationClient CreateAltinnAuthorizationClient(
         ClaimsPrincipal principal, DialogDbContext db)
     {
         var cacheProvider = Substitute.For<IFusionCacheProvider>();

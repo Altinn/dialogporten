@@ -7,22 +7,22 @@ public sealed class LabelAssignmentLogDto
     /// <summary>
     /// The date and time when the label was set or removed.
     /// </summary>
-    public DateTimeOffset CreatedAt { get; set; }
+    public required DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// The name of the label.
     /// </summary>
     /// <example>archive</example>
-    public string Name { get; set; } = null!;
+    public required string Name { get; set; }
 
     /// <summary>
     /// The action performed on the label, either "set" or "remove".
     /// </summary>
     /// <example>set</example>
-    public string Action { get; set; } = null!;
+    public required string Action { get; set; }
 
     /// <summary>
     /// The actor that performed the label change.
     /// </summary>
-    public ActorDto PerformedBy { get; set; } = null!;
+    public required ActorDto PerformedBy { get; set; }
 }

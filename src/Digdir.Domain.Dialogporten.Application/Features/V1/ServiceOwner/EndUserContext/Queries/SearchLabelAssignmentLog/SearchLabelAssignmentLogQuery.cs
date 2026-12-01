@@ -44,7 +44,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
     public async Task<SearchLabelAssignmentLogResult> Handle(SearchLabelAssignmentLogQuery request, CancellationToken cancellationToken)
     {
         var isAdmin = _userResourceRegistry.IsCurrentUserServiceOwnerAdmin();
-        var resourceIds = isAdmin ? null : await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
+        var resourceIds = isAdmin ? [] : await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
 
         var dialog = await _db.WrapWithRepeatableRead((dbCtx, ct) =>
                 dbCtx.Dialogs
@@ -56,7 +56,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
                     .Include(x => x.ServiceOwnerContext)
                         .ThenInclude(x => x.ServiceOwnerLabels)
                     .IgnoreQueryFilters()
-                    .WhereIf(!isAdmin, x => resourceIds!.Contains(x.ServiceResource))
+                    .WhereIf(!isAdmin, x => resourceIds.Contains(x.ServiceResource))
                     .FirstOrDefaultAsync(x => x.Id == request.DialogId, cancellationToken: ct),
             cancellationToken);
 

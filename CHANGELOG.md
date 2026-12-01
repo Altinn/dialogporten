@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.126.10](https://github.com/Altinn/dialogporten/compare/v1.126.9...v1.126.10) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency azure.storage.blobs to 12.30.2 ([#4667](https://github.com/Altinn/dialogporten/issues/4667)) ([01e777d](https://github.com/Altinn/dialogporten/commit/01e777d9528d37026088877a5c7ac2129d42581b))
+* **deps:** update dependency dapper to 2.1.100 ([#4668](https://github.com/Altinn/dialogporten/issues/4668)) ([dc14bb7](https://github.com/Altinn/dialogporten/commit/dc14bb7dd9a880a4edc06b5b4459b6814a8e8125))
+* **deps:** update dependency medo.uuid7 to 3.4.0 ([#4673](https://github.com/Altinn/dialogporten/issues/4673)) ([8a2dc72](https://github.com/Altinn/dialogporten/commit/8a2dc727199199bd8054bdffc570543373dbcbb0))
+* **deps:** update dependency pyyaml to v6.0.4 ([#4669](https://github.com/Altinn/dialogporten/issues/4669)) ([cf191e3](https://github.com/Altinn/dialogporten/commit/cf191e3085aae160591f32de46f815431b6cd369))
+* **deps:** update dependency testcontainers.postgresql to 4.17.0 ([#4674](https://github.com/Altinn/dialogporten/issues/4674)) ([21b1a66](https://github.com/Altinn/dialogporten/commit/21b1a663d158cf10a4e6e3d7138dcc8020c0b397))
+* **deps:** update fusioncache dependencies to 2.10.0 ([#4675](https://github.com/Altinn/dialogporten/issues/4675)) ([e1a51b5](https://github.com/Altinn/dialogporten/commit/e1a51b54ab7866b0543668128570bc0a090edcf8))
+* **deps:** update hotchocolate dependencies to 16.7.7 ([#4670](https://github.com/Altinn/dialogporten/issues/4670)) ([c942e85](https://github.com/Altinn/dialogporten/commit/c942e85faaa075492ae4e4a16bda8283ee118d9f))
+* **deps:** update nginx docker tag to v1.31.9 ([#4671](https://github.com/Altinn/dialogporten/issues/4671)) ([bbed835](https://github.com/Altinn/dialogporten/commit/bbed835a6187093a5beb9b8b08042a0f92b9aeac))
+* **deps:** update npgsql dependencies to 10.0.4 ([#4672](https://github.com/Altinn/dialogporten/issues/4672)) ([c3a1a12](https://github.com/Altinn/dialogporten/commit/c3a1a120022a43cadebf59aa3cca81a5ca68959c))
+* **deps:** update slackapi/slack-github-action action to v4.1.0 ([#4676](https://github.com/Altinn/dialogporten/issues/4676)) ([2a2930d](https://github.com/Altinn/dialogporten/commit/2a2930d8fa2b83e825f4cfe982f7714880378116))
+
 ## [1.126.9](https://github.com/Altinn/dialogporten/compare/v1.126.8...v1.126.9) (2026-11-27)
 
 

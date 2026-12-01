@@ -132,6 +132,32 @@ jobs:
       packages: write
       id-token: write
 
+  publish-enduser-sdk-to-nuget:
+    uses: ./.github/workflows/workflow-publish-nuget.yml
+    needs: [ deploy-apps, check-for-changes, generate-git-short-sha ]
+    if: ${{ always() && !failure() && !cancelled() && ( needs.check-for-changes.outputs.hasOpenApiEndUserSchemaChanges == 'true' || needs.check-for-changes.outputs.hasWebApiEndUserClientChanges == 'true' ) }}
+    with:
+      version: ${{ github.event.client_payload.version }}-rc+${{ needs.generate-git-short-sha.outputs.gitShortSha }}
+      path: 'src/WebApiClient/Digdir.Library.Dialogporten.WebApiClient.EndUser/Digdir.Library.Dialogporten.WebApiClient.EndUser.csproj'
+      source: 'https://api.nuget.org/v3/index.json'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+  publish-serviceowner-sdk-to-nuget:
+    uses: ./.github/workflows/workflow-publish-nuget.yml
+    needs: [ deploy-apps, check-for-changes, generate-git-short-sha ]
+    if: ${{ always() && !failure() && !cancelled() && ( needs.check-for-changes.outputs.hasOpenApiServiceOwnerSchemaChanges == 'true' || needs.check-for-changes.outputs.hasWebApiServiceOwnerClientChanges == 'true' ) }}
+    with:
+      version: ${{ github.event.client_payload.version }}-rc+${{ needs.generate-git-short-sha.outputs.gitShortSha }}
+      path: 'src/WebApiClient/Digdir.Library.Dialogporten.WebApiClient.ServiceOwner/Digdir.Library.Dialogporten.WebApiClient.ServiceOwner.csproj'
+      source: 'https://api.nuget.org/v3/index.json'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
   store-apps-version:
     name: Store Latest Deployed Apps Version as GitHub Variable
     needs: [deploy-apps]

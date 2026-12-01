@@ -44,7 +44,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
     public async Task<SearchLabelAssignmentLogResult> Handle(SearchLabelAssignmentLogQuery request, CancellationToken cancellationToken)
     {
         var isAdmin = _userResourceRegistry.IsCurrentUserServiceOwnerAdmin();
-        var (resourceIds, org) = isAdmin ? (null, null) : await GetCurrentOrgAndResourceIds(cancellationToken);
+        var resourceIds = isAdmin ? null : await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
 
         var dialog = await _db.WrapWithRepeatableRead((dbCtx, ct) =>
                 dbCtx.Dialogs
@@ -56,7 +56,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
                     .Include(x => x.ServiceOwnerContext)
                         .ThenInclude(x => x.ServiceOwnerLabels)
                     .IgnoreQueryFilters()
-                    .WhereIf(!isAdmin, x => x.Org == org! && resourceIds!.Contains(x.ServiceResource))
+                    .WhereIf(!isAdmin, x => resourceIds!.Contains(x.ServiceResource))
                     .FirstOrDefaultAsync(x => x.Id == request.DialogId, cancellationToken: ct),
             cancellationToken);
 
@@ -86,16 +86,5 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
             .ThenBy(x => x.Id)
             .Select(x => x.ToDto())
             .ToList();
-    }
-
-    private async Task<(IReadOnlyCollection<string>? resourceIds, string? org)> GetCurrentOrgAndResourceIds(
-        CancellationToken cancellationToken
-    )
-    {
-        var resourceIds = _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
-        var org = _userResourceRegistry.GetCurrentUserOrgShortName(cancellationToken);
-        await Task.WhenAll(resourceIds, org);
-
-        return (await resourceIds, await org);
     }
 }

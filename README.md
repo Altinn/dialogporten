@@ -1,14 +1,14 @@
 # Dialogporten
 
-[![CI/CD Main](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-main.yml/badge.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-main.yml)
-[![CI/CD Staging](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-staging.yml/badge.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-staging.yml)
-[![CI/CD YT01](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-yt01.yml/badge.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-yt01.yml)  
+[![CI/CD Main](https://raw.githubusercontent.com/Altinn/dialogporten/badges/test.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-main.yml)
+[![CI/CD Staging](https://raw.githubusercontent.com/Altinn/dialogporten/badges/staging.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-staging.yml)
+[![CI/CD YT01](https://raw.githubusercontent.com/Altinn/dialogporten/badges/yt01.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-yt01.yml)  
 
-[![CI/CD Production Dry Run](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod-dry-run.yml/badge.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod-dry-run.yml)
-[![CI/CD Production](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod.yml/badge.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod.yml)  
+[![CI/CD Production Dry Run](https://raw.githubusercontent.com/Altinn/dialogporten/badges/prod-dry-run.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod-dry-run.yml)
+[![CI/CD Production](https://raw.githubusercontent.com/Altinn/dialogporten/badges/prod.svg)](https://github.com/Altinn/dialogporten/actions/workflows/ci-cd-prod.yml)  
 
-![NuGet Version](https://img.shields.io/nuget/v/Altinn.ApiClients.Dialogporten)
-![NPM Version](https://img.shields.io/npm/v/%40digdir%2Fdialogporten-schema)
+[![NuGet Version](https://img.shields.io/nuget/v/Altinn.ApiClients.Dialogporten)](https://www.nuget.org/packages/Altinn.ApiClients.Dialogporten)
+[![NPM Version](https://img.shields.io/npm/v/%40digdir%2Fdialogporten-schema)](https://www.npmjs.com/package/@digdir/dialogporten-schema)
 
 ## Table of Contents
 - [Getting started with local development](#getting-started-with-local-development)
@@ -422,12 +422,12 @@ Refer to [docs/Infrastructure.md](docs/Infrastructure.md) for more detailed info
 
 ### Applications
 
-All application Bicep definitions are located in the `.azure/applications` folder. To add a new application, follow the existing pattern found within this directory. This involves creating a new folder for your application under `.azure/applications` and adding the necessary Bicep files (`main.bicep` and environment-specific parameter files, e.g., `test.bicepparam`, `staging.bicepparam`).
+All application Bicep definitions are located in the `.azure/applications` folder. To add a new application, follow the existing pattern found within this directory. This involves creating a new folder for your application under `.azure/applications` and adding the necessary Bicep files (`main.bicep` and environment-specific parameter files, e.g., `yt01.bicepparam`, `staging.bicepparam`). at23 (`test`) runs the apps on DIS (AKS) from [Altinn/dialogporten-manifests](https://github.com/Altinn/dialogporten-manifests), so it has no application parameter files.
 
 For example, to add a new application named `web-api-new`, you would:
 - Create a new folder: `.azure/applications/web-api-new`
 - Add a `main.bicep` file within this folder to define the application's infrastructure.
 - Use the appropriate `Bicep`-modules within this file. There is one for `Container apps` which you most likely would use.
-- Add parameter files for each environment (e.g., `test.bicepparam`, `staging.bicepparam`) to specify environment-specific values.
+- Add parameter files for each environment (e.g., `yt01.bicepparam`, `staging.bicepparam`) to specify environment-specific values.
 
 Refer to the existing applications like `web-api-so` and `web-api-eu` as templates.

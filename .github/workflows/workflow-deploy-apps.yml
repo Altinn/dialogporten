@@ -56,16 +56,28 @@ concurrency:
   # if the dryrun input is true, we want to cancel any running deployments in order to not block the pipeline e.g for environment approvals
   cancel-in-progress: ${{ inputs.dryRun }}
 jobs:
+  # at23 (test) runs on DIS and is deployed from Altinn/dialogporten-manifests.
+  reject-test-environment:
+    name: Reject the test environment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail for test
+        if: ${{ inputs.environment == 'test' }}
+        run: |
+          echo "::error::Container Apps are not deployed to test (at23). It runs on DIS from Altinn/dialogporten-manifests."
+          exit 1
+
   deploy-migration-job:
     name: Deploy migration job to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     if: ${{ inputs.runMigration }}
+    needs: reject-test-environment
     environment: ${{inputs.environment}}
     permissions:
       id-token: write
       contents: read
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
 
@@ -82,7 +94,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Dryrun Deploy migration job (${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{ inputs.dryRun }}
         id: deploy-dry-run
         env:
@@ -102,7 +114,7 @@ jobs:
           parameters-file: ./.azure/applications/web-api-migration-job/${{ inputs.environment }}.bicepparam
 
       - name: Deploy migration job (${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{!inputs.dryRun}}
         id: deploy
         env:
@@ -147,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     # Should run even though the migration job was skipped
     if: ${{ always() && !failure() && !cancelled() }}
-    needs: deploy-migration-job
+    needs: [ reject-test-environment, deploy-migration-job ]
     strategy:
       fail-fast: true
       matrix:
@@ -176,7 +188,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Dryrun Deploy app ${{ matrix.name }}(${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{ inputs.dryRun }}
         id: deploy-dry-run
         env:
@@ -200,7 +212,7 @@ jobs:
           parameters-file: ./.azure/applications/${{ matrix.name }}/${{ inputs.environment }}.bicepparam
 
       - name: Deploy app ${{ matrix.name }}(${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{!inputs.dryRun}}
         id: deploy
         env:
@@ -252,14 +264,17 @@ jobs:
       matrix:
         include:
           - name: sync-subject-resource-mappings-job
+            environments: ['staging', 'yt01', 'prod']
           - name: sync-resource-policy-information-job
+            environments: ['staging', 'yt01', 'prod']
           - name: reindex-dialogsearch-job
+            environments: ['staging', 'yt01', 'prod']
           - name: aggregate-cost-metrics-job
             environments: ['staging', 'prod']
           - name: custom-metrics-job
-            environments: ['test', 'staging', 'prod']
+            environments: ['staging', 'prod']
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
 
@@ -276,7 +291,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Dryrun Deploy job ${{ matrix.name }}(${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{ inputs.dryRun && (!matrix.environments[0] || contains(matrix.environments, inputs.environment)) }}
         id: deploy-dry-run
         env:
@@ -298,7 +313,7 @@ jobs:
           parameters-file: ./.azure/applications/${{ matrix.name }}/${{ inputs.environment }}.bicepparam
 
       - name: Deploy job ${{ matrix.name }}(${{ inputs.environment }})
-        uses: azure/bicep-deploy@4dc076a544e5297d3aeb3cb972e7614e12f5a55b # v2.4.0
+        uses: azure/bicep-deploy@c66bb161da87636b24a64aa8e0a427645d846c57 # v2.5.0
         if: ${{ !inputs.dryRun && (!matrix.environments[0] || contains(matrix.environments, inputs.environment)) }}
         id: deploy
         env:

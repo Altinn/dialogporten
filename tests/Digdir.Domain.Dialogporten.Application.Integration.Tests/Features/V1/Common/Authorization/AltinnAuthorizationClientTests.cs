@@ -283,7 +283,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
         return serviceResource;
     }
 
-    private static AltinnAuthorizationClient CreateAltinnAuthorizationClient(
+    private AltinnAuthorizationClient CreateAltinnAuthorizationClient(
         string userAuthLevel, DialogDbContext db) =>
         CreateAltinnAuthorizationClient(
             TestUsers.FromDefaultPidUser()
@@ -308,7 +308,10 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             user,
             db,
             new ServiceResourceMinimumAuthenticationLevelResolver(
-                new ResourcePolicyInformationRepository(db, cacheProvider)),
+                new ResourcePolicyInformationRepository(
+                    db,
+                    Application.GetServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+                    cacheProvider)),
             Substitute.For<IPartyResourceReferenceRepository>(),
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),

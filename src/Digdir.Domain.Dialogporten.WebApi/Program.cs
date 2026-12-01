@@ -206,6 +206,10 @@ static void BuildAndRun(string[] args)
     var app = builder.Build();
     app.UsePathBase("/dialogporten");
     app.MapDialogportenHealthChecks();
+    // The edge can route the service owner and end user prefixes to separate deployments, so a version check
+    // needs a path under each.
+    app.MapVersionEndpoint(Constants.VersionEndpointPaths.ServiceOwner);
+    app.MapVersionEndpoint(Constants.VersionEndpointPaths.EndUser);
     app.MapControllers();
 
     app.UseStaticFiles();
@@ -241,13 +245,13 @@ static void BuildAndRun(string[] args)
     app.UseResponseCompression();
     app.UseDefaultExceptionHandler()
         .UseStatusCodePages(UseStatusCodePagesHandlers.CreateStatusCodePageProblemDetails)
+        .UseAzureConfiguration()
         .UseMaintenanceMode()
         .UseJwtSchemeSelector()
         .UseAuthentication()
         .UseAuthorization()
         .UseServiceOwnerOnBehalfOfPerson()
         .UseUserTypeValidation()
-        .UseAzureConfiguration()
         .UseFastEndpoints(x =>
         {
             x.Endpoints.RoutePrefix = "api";

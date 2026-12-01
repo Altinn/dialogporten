@@ -304,7 +304,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Send Slack message
-        uses: slackapi/slack-github-action@0d95c9a7becc1e6e297d76df9bc735c44f4cbcbc # v3.0.5
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         env:
           CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_AUTO_RESTART }}
           SUMMARY: ${{ steps.msg.outputs.summary }}

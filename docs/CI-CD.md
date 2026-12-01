@@ -22,11 +22,18 @@ When code is merged to `main`, two workflows always run in parallel, plus a
 third that only starts when the schema package is touched:
 
    a. **CI/CD Main** (`ci-cd-main.yml`)
-   - Automatically deploys to Test environment
+   - Automatically deploys to Test environment (at23)
    - Runs full deployment including:
      - Infrastructure if changed
-     - Applications if changed
-     - Runs tests
+     - Applications if changed: sets the new image tags for at23 in
+       [Altinn/dialogporten-manifests](https://github.com/Altinn/dialogporten-manifests), and
+       Flux rolls them out to DIS (AKS). CI/CD Main deploys no Container Apps to at23.
+     - Runs no E2E tests. `ci-cd-flux-reconciliation-result.yml` runs them once Flux has
+       rolled the release out to at23 (see [Automated Monitoring](#6-automated-monitoring)),
+       and `dispatch-k6-tests.yml` and `dispatch-e2e-tests.yml` run them on demand. A change
+       to the tests alone starts no rollout, so the next release tests it, unless you run
+       them on demand. The CI/CD Main badge color covers the build and deploy only, and its
+       version is the release Flux last rolled out to at23.
 
    b. **Release Please** (`ci-cd-release-please.yml`)
    - Checks if changes warrant a new release
@@ -73,6 +80,13 @@ four parallel workflows consume:
      `latest` dist-tag
    - Runs in parallel with the staging deployment, not after it
 
+Any token with write access to this repository can send a repository dispatch,
+so the staging, production dry run and schema workflows first run
+`workflow-check-dispatch-sender.yml`, which accepts `release_created` only from
+`dialogporten-bot`, the account behind `RELEASE_PLEASE_PAT`. Other senders fail
+the run before anything deploys or publishes. If the PAT moves to another
+account, update `sender_id` in those three workflows.
+
 > **Note:** `ci-cd-publish-schema.yml` is the sole publisher of the npm schema
 > package and authenticates via npm Trusted Publishing over OIDC, so no npm token
 > is involved.
@@ -82,6 +96,18 @@ four parallel workflows consume:
 > called workflow npm validates the *calling* workflow's name instead, so moving
 > the step into a reusable `workflow-*.yml` or renaming this file would break
 > publishing.
+
+> **Note:** The SDK NuGet packages are published only by the reusable
+> `workflow-publish-nuget.yml`, which `ci-cd-main.yml`, `ci-cd-staging.yml`,
+> `ci-cd-prod.yml` and `dispatch-publish-nuget.yml` call. It authenticates via
+> NuGet Trusted Publishing over OIDC, so no NuGet API key is stored as a secret.
+> The `NUGET_USER` repository variable holds the nuget.org username of the user
+> who created the Trusted Publishing policy.
+>
+> Unlike npm, nuget.org validates the *called* workflow's **filename**, so the
+> policy names `workflow-publish-nuget.yml` and covers every caller. Renaming
+> that file breaks publishing, and every calling job must grant
+> `id-token: write`.
 
 #### Production Deployment
 - **Manual Trigger Required** (`ci-cd-prod.yml`)
@@ -127,6 +153,11 @@ Available manual workflows for all environments:
 ### 6. Automated Monitoring
 
 - `ci-cd-deployment-lag-monitor.yml`: Monitors deployment lag between staging and production environments. Runs weekdays at 12pm Norway time and sends Slack notifications when production is lagging behind staging. See [DeploymentLagMonitoring.md](DeploymentLagMonitoring.md) for detailed documentation.
+- `ci-cd-flux-reconciliation-result.yml`: Handles the at23 rollout results that Flux sends as repository dispatches ([RFC 0019](https://github.com/Altinn/altinn-platform/blob/main/rfcs/0019-flux-workflow-notifications.md)). It accepts events only from the `dis-flux-dispatch` GitHub App and the at23 subscription, and gets the Dialogporten version and commit from `resolve-release` in Altinn/dialogporten-manifests, which looks the commit up on `main` only. Delivery is best effort: Flux can skip a release that a newer one replaces during its rollout, and an event can be lost or repeated.
+  - After a successful rollout of `dialogporten-apps`, it labels the PRs and issues merged since the `LATEST_DEPLOYED_SHA` watermark of the `test` environment with `at23`, moves the watermark to the release commit and shows the release on the CI/CD Main badge. A release that is not ahead of the watermark, such as a repeated or older result, labels nothing and leaves the watermark and the badge. If the watermark names a commit that no longer exists, these jobs fail until `LATEST_DEPLOYED_SHA` is set to a commit on `main`. CI/CD Main still labels infra-only pushes.
+  - After a successful rollout of `dialogporten-apps`, `workflow-run-e2e-tests-after-rollout.yml` checks that the web APIs and GraphQL answer with the release on their version endpoints, runs the K6, GraphQL and WebAPI E2E tests from the release commit, and checks the versions again. If a newer release already runs, it skips the tests, because the run for that release tests it. If the release changes during the tests, the run fails as stale, without a Slack message. Test failures go to the CI/CD status channel, and so do a release that `resolve-release` cannot look up and an app that gives no version. The runs wait in one queue (`dialogporten-e2e-at23`) with the manual at23 runs of `dispatch-k6-tests.yml`, because the K6 cleanup purges the test dialogs of every run. The WebAPI and GraphQL suites of `dispatch-e2e-tests.yml` need no queue: their dialogs are marked ephemeral, and the K6 cleanup leaves them alone. The K6, GraphQL and WebAPI jobs each stop after 30 minutes, so a stuck run cannot hold the queue for hours.
+  - After a failed rollout, a Slack message with the resource, release, reason and Flux message goes to the CI/CD status channel. A cache key per resource and release, or per resource and failure text when the release is unknown, keeps the repeats of a stuck rollout from posting again. The reports run one at a time, so two reports of the same failure cannot both post.
+- `check-container-image-vulnerabilities.yml`: Scans the container images deployed to production with Trivy for HIGH and CRITICAL vulnerabilities that have a fix available, covering OS packages, the .NET runtime and NuGet packages. Runs Monday and Wednesday mornings and sends a Slack notification when it finds any or the scan fails. Run it manually with a `version` input to scan other image tags. It never blocks a pull request or a deployment.
 
 #### Using `dispatch-apps.yml`
 
@@ -136,7 +167,7 @@ The `dispatch-apps.yml` workflow is responsible for deploying applications. To t
 2. Select the `Dispatch Apps` workflow.
 3. Click on "Run workflow".
 4. Fill in the required inputs:
-   - **environment**: Choose the target environment (`test`, `yt01`, `staging`, or `prod`).
+   - **environment**: Choose the target environment (`yt01`, `staging`, or `prod`). at23 (`test`) runs on DIS and is deployed from Altinn/dialogporten-manifests.
    - **version**: Specify the version to deploy. Could be git tag or a docker-tag published in packages.
    - **runMigration** (optional): Indicate whether to run database migrations (`true` or `false`).
 

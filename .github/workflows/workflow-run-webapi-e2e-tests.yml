@@ -20,10 +20,13 @@ on:
 jobs:
   webapi-e2e-tests:
     runs-on: ubuntu-latest
+    # The suite takes about 6 minutes in yt01, the slowest environment. The limit keeps a stuck
+    # run from holding the at23 queue for hours.
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
 
@@ -33,7 +36,7 @@ jobs:
           ref: ${{ inputs.ref }}
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: ./global.json
 

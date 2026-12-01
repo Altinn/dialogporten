@@ -65,6 +65,11 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
             return new EntityNotFound<DialogEntity>(request.DialogId);
         }
 
+        if (dialog.Deleted)
+        {
+            return new EntityDeleted<DialogEntity>(request.DialogId);
+        }
+
         if (request.EndUserId is not null)
         {
             // The dialog is owned by the service owner. Now check that the end user has access to it.
@@ -73,11 +78,6 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
             {
                 return new EntityNotFound<DialogEntity>(request.DialogId);
             }
-        }
-
-        if (dialog.Deleted)
-        {
-            return new EntityDeleted<DialogEntity>(request.DialogId);
         }
 
         return dialog.EndUserContext

@@ -43,6 +43,12 @@ internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadat
         _hostApplicationLifetime = hostApplicationLifetime;
     }
 
+
+    /// <summary>
+    /// Get the full service resources metadata catalogue.
+    /// - Caches the result
+    /// - Cancelling the CancellationToken will never cancel the factory, but stops waiting for the factory instead.
+    /// </summary>
     public async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(
         CancellationToken cancellationToken) =>
         await _cache.GetOrSetAsync<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(

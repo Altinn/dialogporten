@@ -58,4 +58,11 @@
         <EmbeddedResource Include="Persistence/Sql/**/*.sql" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Compile Remove="Persistence\Migrations\20261202093932_addMinimumAuthLevelSystemUser.Designer.cs" />
+      <Compile Remove="Persistence\Migrations\20261202093932_addMinimumAuthLevelSystemUser.cs" />
+      <Compile Remove="Persistence\Migrations\20261202094951_addMinimumAuthLevelSystemUser.Designer.cs" />
+      <Compile Remove="Persistence\Migrations\20261202094951_addMinimumAuthLevelSystemUser.cs" />
+    </ItemGroup>
+
 </Project>

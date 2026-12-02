@@ -1,48 +1,48 @@
 ﻿{
-  DialogId: 00000014-0000-0000-0000-000000000000,
-  InstanceRef: str-21,
-  Party: str-22,
+  DialogId: 00000001-0000-0000-0000-000000000000,
+  InstanceRef: str-2,
+  Party: str-3,
   Title: [
     {
-      Value: str-36,
-      LanguageCode: lang37
+      Value: str-17,
+      LanguageCode: lang18
     },
     {
-      Value: str-38,
-      LanguageCode: lang39
+      Value: str-19,
+      LanguageCode: lang20
     }
   ],
   ServiceResource: {
-    Id: str-23,
-    IsDelegable: false,
-    MinimumAuthenticationLevel: 25,
+    Id: str-4,
+    IsDelegable: true,
+    MinimumAuthenticationLevel: 6,
     Name: [
       {
-        Value: str-26,
-        LanguageCode: lang27
+        Value: str-7,
+        LanguageCode: lang8
       },
       {
-        Value: str-28,
-        LanguageCode: lang29
+        Value: str-9,
+        LanguageCode: lang10
       }
     ]
   },
   ServiceOwner: {
-    OrgNumber: str-30,
-    Code: str-31,
+    OrgNumber: str-11,
+    Code: str-12,
     Name: [
       {
-        Value: str-32,
-        LanguageCode: lang33
+        Value: str-13,
+        LanguageCode: lang14
       },
       {
-        Value: str-34,
-        LanguageCode: lang35
+        Value: str-15,
+        LanguageCode: lang16
       }
     ]
   },
   AuthorizationEvidence: {
-    CurrentAuthenticationLevel: 1,
+    CurrentAuthenticationLevel: 21,
     ViaRole: false,
     ViaAccessPackage: true,
     ViaResourceDelegation: false,
@@ -50,36 +50,36 @@
     Evidence: [
       {
         GrantType: ResourceDelegation,
-        Subject: str-7,
+        Subject: str-27,
         Name: [
           {
-            Value: str-8,
-            LanguageCode: lang9
+            Value: str-28,
+            LanguageCode: lang29
           },
           {
-            Value: str-10,
-            LanguageCode: lang11
+            Value: str-30,
+            LanguageCode: lang31
           }
         ],
         Links: {
-          Metadata: str-12
+          Metadata: str-32
         }
       },
       {
         GrantType: AccessPackage,
-        Subject: str-14,
+        Subject: str-34,
         Name: [
           {
-            Value: str-15,
-            LanguageCode: lang16
+            Value: str-35,
+            LanguageCode: lang36
           },
           {
-            Value: str-17,
-            LanguageCode: lang18
+            Value: str-37,
+            LanguageCode: lang38
           }
         ],
         Links: {
-          Metadata: str-19
+          Metadata: str-39
         }
       }
     ]

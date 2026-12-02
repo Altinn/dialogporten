@@ -5,7 +5,7 @@
 namespace Digdir.Domain.Dialogporten.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddMinimumAuthLevelSystemUser : Migration
+    public partial class addMinimumAuthLevelSystemUser : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -3318,6 +3318,7 @@
             "type": "integer"
           },
           "minimumSystemUserAuthenticationLevel": {
+            "description": "The minimum authentication level a system user needs for this service resource.\nIt equals the general minimum level unless the resource policy sets a lower level for system users.",
             "format": "int32",
             "nullable": true,
             "type": "integer"

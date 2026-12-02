@@ -22,7 +22,8 @@ public sealed class ServiceProviderExtensionsTests
         _ = outerTransactionTime.Value;
 
         // Act
-        await using var innerScope = outerScope.ServiceProvider.CreateInheritingAsyncScope();
+        var snapshot = outerScope.ServiceProvider.GetInheritableScopeStateSnapshot();
+        await using var innerScope = outerScope.ServiceProvider.CreateInheritingAsyncScope(snapshot);
 
         // Assert
         var innerTransactionTime = innerScope.ServiceProvider.GetRequiredService<ITransactionTime>();

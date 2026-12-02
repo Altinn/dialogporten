@@ -52,9 +52,6 @@
     </ItemGroup>
 
     <ItemGroup>
-    </ItemGroup>
-
-    <ItemGroup>
         <EmbeddedResource Include="Persistence/Sql/**/*.sql" />
     </ItemGroup>
 

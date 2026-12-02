@@ -4,8 +4,7 @@ using MediatR;
 
 namespace Digdir.Domain.Dialogporten.Infrastructure.Persistence.IdempotentNotifications;
 
-internal sealed class IdempotentNotificationHandler<TNotification> :
-    INotificationHandler<TNotification>,
+internal sealed class IdempotentNotificationHandler<TNotification> : INotificationHandler<TNotification>,
     // We need to manually register this NotificationHandler because
     // it should decorate all INotificationHandler<TNotification>
     // instances, not be a notification handler in of itself.

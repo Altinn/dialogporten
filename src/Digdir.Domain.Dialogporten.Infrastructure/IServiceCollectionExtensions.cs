@@ -176,7 +176,7 @@ internal static class IServiceCollectionExtensions
                     FactoryHardTimeout = TimeSpan.FromSeconds(120),
                     SkipDistributedCache = true
                 })
-                .ConfigureFusionCache(AuthorizedServiceResourcesProvider.CacheName, new()
+                .ConfigureFusionCache(AuthorizedServiceResourcesProvider.AuthorizedServiceResourcesCache.CacheName, new()
                 {
                     // Per-caller (and per party-filter) bounded set of authorized + referenced resource ids backing the
                     // /enduser/serviceresources endpoint and the GraphQL serviceResources query. Replaces a per-request

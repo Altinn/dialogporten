@@ -170,7 +170,7 @@ public class AuthorizedServiceResourcesProviderTests
     }
 
     private static IFusionCacheProvider CreateCacheProvider() =>
-        TestFusionCache.CreateProvider(AuthorizedServiceResourcesProvider.CacheName);
+        TestFusionCache.CreateProvider(AuthorizedServiceResourcesProvider.AuthorizedServiceResourcesCache.CacheName);
 
     private static StubOptionsSnapshot<ApplicationSettings> CreateSettings(int maxAuthorizedParties = 1000)
     {

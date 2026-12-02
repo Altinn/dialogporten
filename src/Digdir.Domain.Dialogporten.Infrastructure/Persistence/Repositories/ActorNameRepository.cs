@@ -76,7 +76,7 @@ internal sealed class ActorNameRepository(
     {
         // The isolated scope inherits the transaction time and application context so that the
         // actor names and resync events it persists look like they belong to the current request.
-        await using var scope = services.CreateInheritingAsyncScope();
+        await using var scope = services.CreateInheritingAsyncScope(services.GetInheritableScopeStateSnapshot());
         var isolatedRepository = scope.ServiceProvider.GetRequiredService<ActorNameRepository>();
         return await isolatedRepository.GetOrCreateActorNamesInOwnTransaction(actorNames, cancellationToken);
     }

@@ -35,7 +35,7 @@ using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using FluentValidation;
 using HotChocolate.Subscriptions;
 using MassTransit;
-using MediatR;
+using Mediator;
 using MessagePack.Resolvers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

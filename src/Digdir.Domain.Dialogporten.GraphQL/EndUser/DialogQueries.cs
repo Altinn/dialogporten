@@ -8,7 +8,7 @@ using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogById;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.SearchDialogs;
 using FluentValidation;
-using MediatR;
+using Mediator;
 using static Digdir.Domain.Dialogporten.GraphQL.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser;

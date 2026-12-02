@@ -1,7 +1,7 @@
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OneOf;
@@ -41,7 +41,7 @@ internal sealed partial class ReindexDialogSearchCommandHandler : IRequestHandle
         _logger = logger;
     }
 
-    public async Task<ReindexDialogSearchResult> Handle(ReindexDialogSearchCommand request, CancellationToken ct)
+    public async ValueTask<ReindexDialogSearchResult> Handle(ReindexDialogSearchCommand request, CancellationToken ct)
     {
         LogReindexDialogSearchCommandStarted(
             request.Full,

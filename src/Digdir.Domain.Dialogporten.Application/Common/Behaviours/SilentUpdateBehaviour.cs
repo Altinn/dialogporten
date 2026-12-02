@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Common.Context;
 using Digdir.Domain.Dialogporten.Domain.Common;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours;
 
@@ -14,14 +14,14 @@ internal sealed class SilentUpdateBehaviour<TRequest, TResponse> : IPipelineBeha
         _applicationContext = applicationContext;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
     {
         if (request.IsSilentUpdate)
         {
             _applicationContext.AddMetadata(Constants.IsSilentUpdate, bool.TrueString);
         }
 
-        return await next(cancellationToken);
+        return await next(request, cancellationToken);
     }
 }
 

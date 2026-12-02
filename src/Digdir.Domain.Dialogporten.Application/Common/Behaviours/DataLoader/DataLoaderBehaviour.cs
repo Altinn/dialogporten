@@ -1,4 +1,4 @@
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours.DataLoader;
 
@@ -15,7 +15,7 @@ internal sealed class DataLoaderBehaviour<TRequest, TResponse>
         _context = context;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next,
+    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken)
     {
         // Should we support parallel data loaders? If so we need a mechanism to
@@ -28,7 +28,7 @@ internal sealed class DataLoaderBehaviour<TRequest, TResponse>
             _context.Set(loader.GetKey(), await loader.Load(request, cancellationToken));
         }
 
-        return await next(cancellationToken);
+        return await next(request, cancellationToken);
     }
 }
 

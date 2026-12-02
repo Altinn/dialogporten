@@ -5,7 +5,7 @@ using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -40,7 +40,7 @@ internal sealed class GetSeenLogQueryHandler : IRequestHandler<GetSeenLogQuery, 
         _userRegistry = userRegistry;
     }
 
-    public async Task<GetSeenLogResult> Handle(GetSeenLogQuery request,
+    public async ValueTask<GetSeenLogResult> Handle(GetSeenLogQuery request,
         CancellationToken cancellationToken)
     {
         var dialog = await _dbContext.WrapWithRepeatableRead((dbCtx, ct) =>

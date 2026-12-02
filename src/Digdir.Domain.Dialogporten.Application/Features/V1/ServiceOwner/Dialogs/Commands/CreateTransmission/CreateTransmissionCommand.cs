@@ -12,7 +12,7 @@ using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
 using Digdir.Library.Entity.Abstractions.Features.Identifiable;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -74,7 +74,7 @@ internal sealed class CreateTransmissionCommandHandler : IRequestHandler<CreateT
         _systemLabelAdder = systemLabelAdder;
     }
 
-    public async Task<CreateTransmissionResult> Handle(CreateTransmissionCommand request, CancellationToken cancellationToken)
+    public async ValueTask<CreateTransmissionResult> Handle(CreateTransmissionCommand request, CancellationToken cancellationToken)
     {
         var dialog = await LoadDialogAsync(request.DialogId, cancellationToken);
         if (dialog is null)

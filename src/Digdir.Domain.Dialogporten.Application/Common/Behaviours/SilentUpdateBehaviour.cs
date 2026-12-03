@@ -14,14 +14,14 @@ internal sealed class SilentUpdateBehaviour<TRequest, TResponse> : IPipelineBeha
         _applicationContext = applicationContext;
     }
 
-    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
+    public async ValueTask<TResponse> Handle(TRequest message, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
     {
-        if (request.IsSilentUpdate)
+        if (message.IsSilentUpdate)
         {
             _applicationContext.AddMetadata(Constants.IsSilentUpdate, bool.TrueString);
         }
 
-        return await next(request, cancellationToken);
+        return await next(message, cancellationToken);
     }
 }
 

@@ -31,13 +31,13 @@ internal sealed class DomainContextBehaviour<TRequest, TResponse> : IPipelineBeh
         _domainContext = domainContext;
     }
 
-    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
+    public async ValueTask<TResponse> Handle(TRequest message, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
     {
         TResponse? response;
 
         try
         {
-            response = await next(request, cancellationToken);
+            response = await next(message, cancellationToken);
         }
         catch (DomainException ex)
         {

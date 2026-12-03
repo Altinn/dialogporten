@@ -15,7 +15,7 @@ internal sealed class DataLoaderBehaviour<TRequest, TResponse>
         _context = context;
     }
 
-    public async ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next,
+    public async ValueTask<TResponse> Handle(TRequest message, MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken)
     {
         // Should we support parallel data loaders? If so we need a mechanism to
@@ -25,10 +25,10 @@ internal sealed class DataLoaderBehaviour<TRequest, TResponse>
         // ConcurrentDictionary<string, object?>
         foreach (var loader in _loaders)
         {
-            _context.Set(loader.GetKey(), await loader.Load(request, cancellationToken));
+            _context.Set(loader.GetKey(), await loader.Load(message, cancellationToken));
         }
 
-        return await next(request, cancellationToken);
+        return await next(message, cancellationToken);
     }
 }
 

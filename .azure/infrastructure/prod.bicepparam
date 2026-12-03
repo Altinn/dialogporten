@@ -76,7 +76,7 @@ param postgresConfiguration = {
   storage: {
     storageSizeGB: 16000
     type: 'PremiumV2_LRS'
-    iops: 24000
+    iops: 48000
     throughput: 1200
   }
   enableIndexTuning: false

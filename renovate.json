@@ -70,6 +70,11 @@
       "groupName": "FusionCache dependencies"
     },
     {
+      "description": "FusionCache 2.10.0 and later require StackExchange.Redis 3.x, which coincided with GraphQL stalls in production. Stay below 2.10.0 until that is understood.",
+      "matchPackageNames": ["/^ZiggyCreatures/"],
+      "allowedVersions": "<2.10.0"
+    },
+    {
       "matchPackageNames": [
         "/^HotChocolate/i",
         "/^StrawberryShake/i",

@@ -9,6 +9,8 @@ using Digdir.Domain.Dialogporten.Application.Externals.Presentation;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Parties.Abstractions;
 using Digdir.Domain.Dialogporten.Infrastructure.Altinn.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -31,10 +33,13 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization, CreateUserWithPid(Pid), CreateUserParties(partyCount: 1), CreateSettings(), CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        var result = await provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
+        var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
 
         authorization.LastMinResourcesPruningThreshold.Should().Be(0);
         result.IncludeFullCatalogue.Should().BeFalse();
@@ -47,11 +52,13 @@ public class AuthorizedServiceResourcesProviderTests
     public async Task Returns_Full_Catalogue_Signal_When_Party_Count_Exceeds_Limit_On_Unfiltered_Request()
     {
         var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult());
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization, CreateUserWithPid(Pid), CreateUserParties(partyCount: 3),
-            CreateSettings(maxAuthorizedParties: 2), CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 3, CreateSettings(2), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        var result = await provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
+        var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
 
         // 3 parties > limit of 2 on an unfiltered request -> return the full catalogue. The party count comes from
         // the lightweight authorized-parties lookup, so the expensive resolution + pruning is skipped entirely.
@@ -67,10 +74,13 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization, CreateUserWithPid(Pid), CreateUserParties(partyCount: 1), CreateSettings(), CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        var result = await provider.GetAuthorizedServiceResources([PartyA], TestContext.Current.CancellationToken);
+        var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: [PartyA],
+            TestContext.Current.CancellationToken
+        );
 
         // A filtered request resolves only the requested party (constraint pushed down), not every authorized
         // party — so a filtered request by a whale user stays cheap and bounded.
@@ -86,11 +96,17 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization, CreateUserWithPid(Pid), CreateUserParties(partyCount: 1), CreateSettings(), CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        await provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
-        var second = await provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
+        await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
+        var second = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
 
         // Second call for the same caller is served from cache; the upstream authorization runs only once.
         second.ResourceUrns.Should().BeEquivalentTo([ReferencedResource]);
@@ -108,10 +124,13 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization, new StubUser(principal), CreateUserParties(partyCount: 1), CreateSettings(), CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), new StubUser(principal));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        await provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
+        await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
 
         // The factory established AmbientUserPrincipal before resolving, so the authorization call saw the caller.
         authorization.AmbientPrincipalDuringCall.Should().BeSameAs(principal);
@@ -126,27 +145,29 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var cacheProvider = CreateCacheProvider();
 
-        AuthorizedServiceResourcesProvider ProviderFor(string pid)
+        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        async Task<AuthorizedServiceResources> GetAuthorizedServiceResources(string pid, string[]? partyFilter)
         {
-            return new AuthorizedServiceResourcesProvider(
-                authorization, CreateUserWithPid(pid), CreateUserParties(partyCount: 1), CreateSettings(), cacheProvider);
+            await using var scope = provider.CreateAsyncScope();
+            var user = (StubUser)scope.ServiceProvider.GetRequiredService<IUser>();
+            user.Principal = CreateUserWithPid(pid).Principal;
+
+            var service = scope.ServiceProvider.GetRequiredService<AuthorizedServiceResourcesProvider>();
+            return await service.GetAuthorizedServiceResources(partyFilter, TestContext.Current.CancellationToken);
         }
 
-        var cancellationToken = TestContext.Current.CancellationToken;
-
         // Same caller, same (unfiltered) key -> served from cache, factory runs once.
-        await ProviderFor(Pid).GetAuthorizedServiceResources(partyFilter: null, cancellationToken);
-        await ProviderFor(Pid).GetAuthorizedServiceResources(partyFilter: null, cancellationToken);
+        await GetAuthorizedServiceResources(Pid, partyFilter: null);
+        await GetAuthorizedServiceResources(Pid, partyFilter: null);
         authorization.CallCount.Should().Be(1);
 
         // A different caller has a different cache key -> the factory runs again (no cross-caller leakage).
-        await ProviderFor(OtherPid).GetAuthorizedServiceResources(partyFilter: null, cancellationToken);
+        await GetAuthorizedServiceResources(OtherPid, partyFilter: null);
         authorization.CallCount.Should().Be(2);
 
         // The same caller with a party filter is keyed separately from its unfiltered entry -> runs again.
-        var filtered = await ProviderFor(Pid).GetAuthorizedServiceResources([PartyA], cancellationToken);
+        var filtered = await GetAuthorizedServiceResources(Pid, [PartyA]);
         authorization.CallCount.Should().Be(3);
         filtered.ResourceUrns.Should().BeEquivalentTo([ReferencedResource]);
     }
@@ -155,14 +176,10 @@ public class AuthorizedServiceResourcesProviderTests
     public async Task Throws_For_Principal_Without_End_User_Party_Identifier()
     {
         var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult());
-        var provider = new AuthorizedServiceResourcesProvider(
-            authorization,
-            new StubUser(new ClaimsPrincipal(new ClaimsIdentity())),
-            CreateUserParties(partyCount: 0),
-            CreateSettings(),
-            CreateCacheProvider());
+        var provider = CreateServiceProvider(authorization, 0, CreateSettings(), new StubUser(new ClaimsPrincipal(new ClaimsIdentity())));
+        var service = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
-        var act = () => provider.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
+        var act = () => service.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
 
         await act.Should().ThrowAsync<UnreachableException>();
         // The throw happens before any cache access or upstream call.
@@ -273,5 +290,24 @@ public class AuthorizedServiceResourcesProviderTests
 
         public Task<bool> UserHasRequiredAuthLevel(
             string serviceResource, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
+    private static ServiceProvider CreateServiceProvider(
+        CountingAltinnAuthorization authorization,
+        int partyCount,
+        StubOptionsSnapshot<ApplicationSettings> createSettings,
+        StubUser user
+    )
+    {
+        var stubUserParties = CreateUserParties(partyCount: partyCount);
+        var cacheProvider = CreateCacheProvider();
+        return new ServiceCollection()
+            .AddSingleton<IOptionsSnapshot<ApplicationSettings>>(_ => createSettings)
+            .AddSingleton<IFusionCacheProvider>(_ => cacheProvider)
+            .AddScoped<IUser>(_ => user)
+            .AddTransient<IAltinnAuthorization>(_ => authorization)
+            .AddTransient<IUserParties>(_ => stubUserParties)
+            .AddTransient<AuthorizedServiceResourcesProvider>()
+            .BuildServiceProvider();
     }
 }

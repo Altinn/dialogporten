@@ -162,6 +162,7 @@ public static class InfrastructureExtensions
             .AddTransient<ISubjectResourceRepository, SubjectResourceRepository>()
             .AddTransient<IResourcePolicyInformationRepository, ResourcePolicyInformationRepository>()
             .AddTransient<IMetadataLinkProvider, MetadataLinkProvider>()
+            .AddTransient<AuthorizedServiceResourcesProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
             .AddTransient<IServiceResourceMetadataCatalogue, ServiceResourceMetadataCatalogue>()
 

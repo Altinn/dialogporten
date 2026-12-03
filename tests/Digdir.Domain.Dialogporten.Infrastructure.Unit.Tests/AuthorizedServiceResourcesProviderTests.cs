@@ -33,7 +33,7 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
         var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
@@ -49,10 +49,27 @@ public class AuthorizedServiceResourcesProviderTests
     }
 
     [Fact]
+    public async Task Returns_Personal_Catalogue_When_Party_Count_Is_At_Limit_On_Unfiltered_Request()
+    {
+        var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult());
+        await using var provider = CreateServiceProvider(authorization, 2, CreateSettings(2), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
+
+        var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: null,
+            TestContext.Current.CancellationToken
+        );
+
+        result.IncludeFullCatalogue.Should().BeFalse();
+        result.ResourceUrns.Should().BeEmpty();
+        authorization.CallCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task Returns_Full_Catalogue_Signal_When_Party_Count_Exceeds_Limit_On_Unfiltered_Request()
     {
         var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult());
-        var provider = CreateServiceProvider(authorization, 3, CreateSettings(2), CreateUserWithPid(Pid));
+        await using var provider = CreateServiceProvider(authorization, 3, CreateSettings(2), CreateUserWithPid(Pid));
         var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
@@ -74,7 +91,7 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
         var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
@@ -90,13 +107,33 @@ public class AuthorizedServiceResourcesProviderTests
     }
 
     [Fact]
+    public async Task Normalizes_Party_Filter()
+    {
+        var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult
+        {
+            ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
+        });
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
+
+        var result = await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
+            partyFilter: [PartyA, PartyA.ToUpperInvariant(), PartyA],
+            TestContext.Current.CancellationToken
+        );
+
+        authorization.LastConstraintParties.Should().BeEquivalentTo([PartyA]);
+        result.IncludeFullCatalogue.Should().BeFalse();
+        result.ResourceUrns.Should().BeEquivalentTo([ReferencedResource]);
+    }
+
+    [Fact]
     public async Task Caches_Result_Per_Caller()
     {
         var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
         var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
@@ -124,7 +161,7 @@ public class AuthorizedServiceResourcesProviderTests
         {
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
-        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), new StubUser(principal));
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), new StubUser(principal));
         var authorizedServiceResourcesProvider = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         await authorizedServiceResourcesProvider.GetAuthorizedServiceResources(
@@ -146,10 +183,14 @@ public class AuthorizedServiceResourcesProviderTests
             ResourcesByParties = new Dictionary<string, IReadOnlySet<string>> { [PartyA] = new HashSet<string> { ReferencedResource } }
         });
 
-        var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
-        async Task<AuthorizedServiceResources> GetAuthorizedServiceResources(string pid, string[]? partyFilter)
+        await using var provider = CreateServiceProvider(authorization, 1, CreateSettings(), CreateUserWithPid(Pid));
+        static async Task<AuthorizedServiceResources> GetAuthorizedServiceResources(
+            string pid,
+            string[]? partyFilter,
+            ServiceProvider sp
+        )
         {
-            await using var scope = provider.CreateAsyncScope();
+            await using var scope = sp.CreateAsyncScope();
             var user = (StubUser)scope.ServiceProvider.GetRequiredService<IUser>();
             user.Principal = CreateUserWithPid(pid).Principal;
 
@@ -158,16 +199,16 @@ public class AuthorizedServiceResourcesProviderTests
         }
 
         // Same caller, same (unfiltered) key -> served from cache, factory runs once.
-        await GetAuthorizedServiceResources(Pid, partyFilter: null);
-        await GetAuthorizedServiceResources(Pid, partyFilter: null);
+        await GetAuthorizedServiceResources(Pid, partyFilter: null, provider);
+        await GetAuthorizedServiceResources(Pid, partyFilter: null, provider);
         authorization.CallCount.Should().Be(1);
 
         // A different caller has a different cache key -> the factory runs again (no cross-caller leakage).
-        await GetAuthorizedServiceResources(OtherPid, partyFilter: null);
+        await GetAuthorizedServiceResources(OtherPid, partyFilter: null, provider);
         authorization.CallCount.Should().Be(2);
 
         // The same caller with a party filter is keyed separately from its unfiltered entry -> runs again.
-        var filtered = await GetAuthorizedServiceResources(Pid, [PartyA]);
+        var filtered = await GetAuthorizedServiceResources(Pid, [PartyA], provider);
         authorization.CallCount.Should().Be(3);
         filtered.ResourceUrns.Should().BeEquivalentTo([ReferencedResource]);
     }
@@ -176,7 +217,8 @@ public class AuthorizedServiceResourcesProviderTests
     public async Task Throws_For_Principal_Without_End_User_Party_Identifier()
     {
         var authorization = new CountingAltinnAuthorization(new DialogSearchAuthorizationResult());
-        var provider = CreateServiceProvider(authorization, 0, CreateSettings(), new StubUser(new ClaimsPrincipal(new ClaimsIdentity())));
+        var stubUser = new StubUser(new ClaimsPrincipal(new ClaimsIdentity()));
+        await using var provider = CreateServiceProvider(authorization, 0, CreateSettings(), stubUser);
         var service = provider.GetRequiredService<AuthorizedServiceResourcesProvider>();
 
         var act = () => service.GetAuthorizedServiceResources(partyFilter: null, TestContext.Current.CancellationToken);
@@ -295,16 +337,16 @@ public class AuthorizedServiceResourcesProviderTests
     private static ServiceProvider CreateServiceProvider(
         CountingAltinnAuthorization authorization,
         int partyCount,
-        StubOptionsSnapshot<ApplicationSettings> createSettings,
+        StubOptionsSnapshot<ApplicationSettings> settings,
         StubUser user
     )
     {
         var stubUserParties = CreateUserParties(partyCount: partyCount);
         var cacheProvider = CreateCacheProvider();
         return new ServiceCollection()
-            .AddSingleton<IOptionsSnapshot<ApplicationSettings>>(_ => createSettings)
+            .AddSingleton<IOptionsSnapshot<ApplicationSettings>>(_ => settings)
             .AddSingleton<IFusionCacheProvider>(_ => cacheProvider)
-            .AddScoped<IUser>(_ => user)
+            .AddScoped<IUser>(_ => new StubUser(user.Principal))
             .AddTransient<IAltinnAuthorization>(_ => authorization)
             .AddTransient<IUserParties>(_ => stubUserParties)
             .AddTransient<AuthorizedServiceResourcesProvider>()

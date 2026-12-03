@@ -1280,6 +1280,10 @@
             "nullable": true,
             "type": "array"
           },
+          "hasMoreTransmissions": {
+            "description": "Whether the dialog has more transmissions than are listed in \u0022transmissions\u0022, which holds only the latest\nones when a dialog has many. All transmissions are available from /api/v1/enduser/dialogs/{dialogId}/transmissions.",
+            "type": "boolean"
+          },
           "hasUnopenedContent": {
             "description": "Whether the service owner has not yet reported all dialog Transmissions they sent as seen by the end user.\nA Transmission is considered \u0022sent from the service owner\u0022 if the DialogTransmissionType is not one of Submission or Correction.\n            \nThe value of this field is:\n- true when there are any new unopened Transmissions sent from the service owner.\n- false when the service owner has created an Activity of type TransmissionOpened for all Transmissions sent from the service owner. The Activities must each contain the relevant Id for all relevant Transmissions.\n            \nNote that the value is\n- determined by the service owner and not to be confused with IsContentSeen\n- not affected by SystemLabels\n            \nFor correspondence: HasUnopenedContent is still true until the service owner also adds a Dialog level Activity (no transmission id) of type CorrespondenceOpened",
             "type": "boolean"
@@ -1374,7 +1378,7 @@
             "x-deprecatedMessage": "Use EndUserContext.SystemLabels instead."
           },
           "transmissions": {
-            "description": "The immutable list of transmissions associated with the dialog.",
+            "description": "The immutable list of transmissions associated with the dialog, oldest first. When the dialog has many\ntransmissions, only the latest are listed, and \u0022hasMoreTransmissions\u0022 is true.",
             "items": {
               "$ref": "#/components/schemas/V1EndUserDialogsQueriesGet_DialogTransmission"
             },
@@ -5767,6 +5771,10 @@
             "nullable": true,
             "type": "array"
           },
+          "hasMoreTransmissions": {
+            "description": "Whether the dialog has more transmissions than are listed in \u0022transmissions\u0022, which holds only the latest\nones when a dialog has many. All transmissions are available from /api/v1/serviceowner/dialogs/{dialogId}/transmissions.",
+            "type": "boolean"
+          },
           "hasUnopenedContent": {
             "description": "Whether the service owner has not yet reported all dialog Transmissions they sent as seen by the end user.\nA Transmission is considered \u0022sent from the service owner\u0022 if the DialogTransmissionType is not one of Submission or Correction.\n            \nThe value of this field is:\n- true when there are any new unopened Transmissions sent from the service owner.\n- false when the service owner has created an Activity of type TransmissionOpened for all Transmissions sent from the service owner. The Activities must each contain the relevant Id for all relevant Transmissions.\n            \nNote that the value is\n- determined by the service owner and not to be confused with IsContentSeen\n- not affected by SystemLabels\n            \nFor correspondence: HasUnopenedContent is still true until the service owner also adds a Dialog level Activity (no transmission id) of type CorrespondenceOpened",
             "type": "boolean"
@@ -5882,7 +5890,7 @@
             "x-deprecatedMessage": "Use EndUserContext.SystemLabels instead."
           },
           "transmissions": {
-            "description": "The immutable list of transmissions associated with the dialog.",
+            "description": "The immutable list of transmissions associated with the dialog, oldest first. When the dialog has many\ntransmissions, only the latest are listed, and \u0022hasMoreTransmissions\u0022 is true.",
             "items": {
               "$ref": "#/components/schemas/V1ServiceOwnerDialogsQueriesGet_DialogTransmission"
             },

@@ -199,7 +199,8 @@ public sealed class DialogDto
     public List<ExcludedElementDto>? ExcludedAttachments { get; set; }
 
     /// <summary>
-    /// The immutable list of transmissions associated with the dialog.
+    /// The immutable list of transmissions associated with the dialog, oldest first. When the dialog has many
+    /// transmissions, only the latest are listed, and "hasMoreTransmissions" is true.
     /// </summary>
     public List<DialogTransmissionDto> Transmissions { get; set; } = [];
 
@@ -280,6 +281,12 @@ public sealed class DialogDto
     /// Metadata about the dialog owned by end-users.
     /// </summary>
     public DialogEndUserContextDto EndUserContext { get; set; } = null!;
+
+    /// <summary>
+    /// Whether the dialog has more transmissions than are listed in "transmissions", which holds only the latest
+    /// ones when a dialog has many. All transmissions are available from /api/v1/enduser/dialogs/{dialogId}/transmissions.
+    /// </summary>
+    public bool HasMoreTransmissions { get; set; }
 }
 
 public sealed class DialogEndUserContextDto

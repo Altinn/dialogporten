@@ -6,6 +6,7 @@ using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Content;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
@@ -14,6 +15,7 @@ using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.AuthorizationContexts;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using OneOf;
 using static Digdir.Domain.Dialogporten.Application.Features.V1.Common.Authorization.Constants;
 using static Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common.AuthorizationExclusion;
@@ -39,6 +41,7 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
     private readonly IDialogTokenGenerator _dialogTokenGenerator;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDialogSeenLogWriter _dialogSeenLogWriter;
+    private readonly IOptionsSnapshot<ApplicationSettings> _applicationSettings;
 
     public GetDialogQueryHandler(
         IDialogDbContext db,
@@ -47,7 +50,8 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         IUserRegistry userRegistry,
         IAltinnAuthorization altinnAuthorization,
         IDialogTokenGenerator dialogTokenGenerator,
-        IDialogSeenLogWriter dialogSeenLogWriter)
+        IDialogSeenLogWriter dialogSeenLogWriter,
+        IOptionsSnapshot<ApplicationSettings> applicationSettings)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(unitOfWork);
@@ -56,6 +60,7 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         ArgumentNullException.ThrowIfNull(altinnAuthorization);
         ArgumentNullException.ThrowIfNull(dialogTokenGenerator);
         ArgumentNullException.ThrowIfNull(dialogSeenLogWriter);
+        ArgumentNullException.ThrowIfNull(applicationSettings);
 
         _db = db;
         _unitOfWork = unitOfWork;
@@ -64,6 +69,7 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         _altinnAuthorization = altinnAuthorization;
         _dialogTokenGenerator = dialogTokenGenerator;
         _dialogSeenLogWriter = dialogSeenLogWriter;
+        _applicationSettings = applicationSettings;
     }
 
     public async Task<GetDialogResult> Handle(GetDialogQuery request, CancellationToken cancellationToken)
@@ -77,6 +83,8 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         // code with AsSplitQuery had a lot of redundant joins. Currently the splitting is done manually.
         // Most of the new queries are using AsSingleQuery, but some of them still need to be split with AsSplitQuery
         // based on measured duration and inspection of generated code.
+        var maxTransmissions = _applicationSettings.Value.Limits.DialogAggregate.MaxTransmissions;
+        var hasMoreTransmissions = false;
         var dialog = await _db.WrapWithRepeatableRead(async (dbCtx, ct) =>
         {
 
@@ -122,9 +130,11 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
                 .IgnoreQueryFilters()
                 .ToListAsync(cancellationToken: ct);
 
+            // Only the latest transmissions are returned, as a dialog can have tens of thousands.
             var transmissions = await dbCtx.DialogTransmissions
                 .Where(x => x.DialogId == request.DialogId)
-                .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+                .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                .Take(maxTransmissions)
                 .Include(x => x.Content.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id))
                     .ThenInclude(x => x.Value.Localizations.OrderBy(x => x.LanguageCode))
                 .Include(x => x.Sender)
@@ -142,6 +152,10 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
                     .ThenInclude(x => x.AuthorizationContext)
                 .IgnoreQueryFilters()
                 .ToListAsync(cancellationToken: ct);
+            transmissions.Reverse();
+
+            hasMoreTransmissions = transmissions.Count >= maxTransmissions &&
+                await dbCtx.HasMoreTransmissionsThan(request.DialogId, transmissions.Count, ct);
 
             var activities = await dbCtx.DialogActivities
                 .Where(x => x.DialogId == request.DialogId)
@@ -247,6 +261,7 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         dialog.FilterDialogLocalizations(request.AcceptedLanguages);
 
         var dialogDto = dialog.ToDto();
+        dialogDto.HasMoreTransmissions = hasMoreTransmissions;
 
         dialogDto.SeenSinceLastUpdate = GetSeenLogs(
             dialog.SeenLog,

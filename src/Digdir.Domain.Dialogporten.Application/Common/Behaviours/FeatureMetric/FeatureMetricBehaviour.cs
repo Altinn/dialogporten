@@ -33,7 +33,7 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
     }
 
     public async ValueTask<TResponse> Handle(
-        TRequest request,
+        TRequest message,
         MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken)
     {
@@ -43,7 +43,7 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
             : null;
 
         var hasAdminScope = principal?.HasScope(AuthorizationScope.ServiceOwnerAdminScope) ?? false;
-        var resource = await _featureMetricServiceResourceResolver.Resolve(request, cancellationToken);
+        var resource = await _featureMetricServiceResourceResolver.Resolve(message, cancellationToken);
 
         _featureMetricRecorder.Record(new(
             FeatureName: typeof(TRequest).FullName!,
@@ -53,7 +53,7 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
             OwnerOrg: resource?.OwnerOrgNumber,
             ServiceResource: resource?.ResourceId));
 
-        return await next(request, cancellationToken);
+        return await next(message, cancellationToken);
     }
 
     private bool TryGetPrincipal([NotNullWhen(true)] out ClaimsPrincipal? principal)

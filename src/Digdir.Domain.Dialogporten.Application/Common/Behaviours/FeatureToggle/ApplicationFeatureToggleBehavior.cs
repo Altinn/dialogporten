@@ -8,12 +8,12 @@ internal sealed class ApplicationFeatureToggleBehavior<TRequest, TResponse>(
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    public ValueTask<TResponse> Handle(TRequest request,
+    public ValueTask<TResponse> Handle(TRequest message,
         MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken) =>
         featureToggle is not null && featureToggle.IsEnabled
-            ? FeatureToggle(request, cancellationToken)
-            : next(request, cancellationToken);
+            ? FeatureToggle(message, cancellationToken)
+            : next(message, cancellationToken);
 
     private async ValueTask<TResponse> FeatureToggle(TRequest request, CancellationToken cancellationToken)
     {

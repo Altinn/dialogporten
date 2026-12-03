@@ -15,14 +15,14 @@ internal sealed class ApplicationFeatureToggleBehavior<TRequest, TResponse>(
             ? FeatureToggle(message, cancellationToken)
             : next(message, cancellationToken);
 
-    private async ValueTask<TResponse> FeatureToggle(TRequest request, CancellationToken cancellationToken)
+    private async ValueTask<TResponse> FeatureToggle(TRequest message, CancellationToken cancellationToken)
     {
         if (featureToggle is null || !featureToggle.IsEnabled)
         {
             throw new InvalidOperationException("FeatureToggle is disabled");
         }
 
-        var toggledRequest = featureToggle.ConvertRequest(request);
+        var toggledRequest = featureToggle.ConvertRequest(message);
         var toggledResponse = await mediator.Send(toggledRequest, cancellationToken);
         return featureToggle.ConvertResponse(toggledResponse);
     }

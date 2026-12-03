@@ -1,7 +1,8 @@
 # Checks the title of a PR to ensure it follows the correct format
+# Fork PRs get a read-only token and no secrets, so the check must work without either.
 name: "PR Title Checker"
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
     branches:
       - main

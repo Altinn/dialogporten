@@ -7,7 +7,8 @@ param whitelistedIPs = [
 ]
 param imageTag = readEnvironmentVariable('IMAGE_TAG')
 param revisionSuffix = readEnvironmentVariable('REVISION_SUFFIX')
-param minReplicas = 2
+// 4 rather than 2 while synchronous Redis calls block thread pool workers (see DOTNET_ThreadPool_ForceMinWorkerThreads in main.bicep)
+param minReplicas = 4
 
 param resources = {
     cpu: 2

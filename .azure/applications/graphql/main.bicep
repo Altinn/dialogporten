@@ -100,6 +100,14 @@ var containerAppEnvVars = [
     name: 'OTEL_TRACES_SAMPLER_ARG'
     value: otelTraceSamplerRatio
   }
+  {
+    // The .NET thread pool adds worker threads beyond its minimum (one per CPU) only about twice a second.
+    // StackExchange.Redis 3.x reads replies on that pool, so synchronous Redis calls, such as the cache write in
+    // PartyNameRegistryClient.CacheName, can starve it and stall all cache traffic. A minimum of 64 lets the pool
+    // grow without that delay. The value is hexadecimal (0x40 = 64).
+    name: 'DOTNET_ThreadPool_ForceMinWorkerThreads'
+    value: '0x40'
+  }
 ]
 
 @description('Minimum number of replicas')

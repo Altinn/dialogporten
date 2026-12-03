@@ -187,6 +187,12 @@ public sealed class DialogDto
     public int FromPartyTransmissionsCount { get; set; }
 
     /// <summary>
+    /// Whether the dialog has more transmissions than are listed in "transmissions", which holds only the latest
+    /// ones when a dialog has many. All transmissions are available from /api/v1/serviceowner/dialogs/{dialogId}/transmissions.
+    /// </summary>
+    public bool HasMoreTransmissions { get; set; }
+
+    /// <summary>
     /// The list of words (tags) that will be used in dialog search queries. Not visible in end-user DTO.
     /// </summary>
     public List<SearchTagDto>? SearchTags { get; set; }
@@ -197,7 +203,8 @@ public sealed class DialogDto
     public List<DialogAttachmentDto> Attachments { get; set; } = [];
 
     /// <summary>
-    /// The immutable list of transmissions associated with the dialog.
+    /// The immutable list of transmissions associated with the dialog, oldest first. When the dialog has many
+    /// transmissions, only the latest are listed, and "hasMoreTransmissions" is true.
     /// </summary>
     public List<DialogTransmissionDto> Transmissions { get; set; } = [];
 

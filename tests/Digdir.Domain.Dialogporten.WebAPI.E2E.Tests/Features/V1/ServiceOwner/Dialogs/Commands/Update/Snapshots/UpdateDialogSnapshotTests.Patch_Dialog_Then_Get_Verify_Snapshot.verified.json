@@ -97,6 +97,7 @@
   },
   "fromServiceOwnerTransmissionsCount": 3,
   "fromPartyTransmissionsCount": 0,
+  "hasMoreTransmissions": false,
   "searchTags": [
     {
       "value": "something else searchable"

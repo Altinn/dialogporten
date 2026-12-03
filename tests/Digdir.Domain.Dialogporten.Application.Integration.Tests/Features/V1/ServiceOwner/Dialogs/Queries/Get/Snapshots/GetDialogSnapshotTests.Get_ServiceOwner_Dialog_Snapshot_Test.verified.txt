@@ -88,6 +88,7 @@
   },
   FromServiceOwnerTransmissionsCount: 3,
   FromPartyTransmissionsCount: 1,
+  HasMoreTransmissions: false,
   SearchTags: [
     {
       Value: hm78299bfk

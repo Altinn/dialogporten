@@ -16,6 +16,7 @@
   HasUnopenedContent: false,
   FromServiceOwnerTransmissionsCount: 58,
   FromPartyTransmissionsCount: 59,
+  HasMoreTransmissions: false,
   IsApiOnly: true,
   Content: {
     Title: {
@@ -51,7 +52,7 @@
   Activities: [],
   SeenSinceLastUpdate: [],
   SeenSinceLastContentUpdate: [],
-  IsContentSeen: false,
+  IsContentSeen: true,
   Transmissions: [
     {
       IsAuthorized: false,
@@ -74,10 +75,10 @@
   ],
   ExcludedTransmissions: [],
   EndUserContext: {
-    Revision: 0000019b-0000-0000-0000-000000000000,
+    Revision: 0000019c-0000-0000-0000-000000000000,
     SystemLabels: [
-      Archive,
-      MarkedAsUnopened
+      MarkedAsUnopened,
+      Sent
     ]
   }
 }

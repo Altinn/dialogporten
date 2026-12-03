@@ -6,9 +6,11 @@ using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common;
 using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using MediatR;
+using Microsoft.Extensions.Options;
 using OneOf;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Queries.Get;
@@ -33,24 +35,32 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
     private readonly IUserRegistry _userRegistry;
     private readonly IDataLoaderContext _dataLoaderContext;
     private readonly IDialogSeenLogWriter _dialogSeenLogWriter;
+    private readonly IDialogDbContext _db;
+    private readonly IOptionsSnapshot<ApplicationSettings> _applicationSettings;
 
     public GetDialogQueryHandler(
         IAltinnAuthorization altinnAuthorization,
         IUnitOfWork unitOfWork, IUserRegistry userRegistry,
         IDataLoaderContext dataLoaderContext,
-        IDialogSeenLogWriter dialogSeenLogWriter
+        IDialogSeenLogWriter dialogSeenLogWriter,
+        IDialogDbContext db,
+        IOptionsSnapshot<ApplicationSettings> applicationSettings
     )
     {
         ArgumentNullException.ThrowIfNull(altinnAuthorization);
         ArgumentNullException.ThrowIfNull(unitOfWork);
         ArgumentNullException.ThrowIfNull(userRegistry);
         ArgumentNullException.ThrowIfNull(dataLoaderContext);
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(applicationSettings);
 
         _altinnAuthorization = altinnAuthorization;
         _unitOfWork = unitOfWork;
         _userRegistry = userRegistry;
         _dataLoaderContext = dataLoaderContext;
         _dialogSeenLogWriter = dialogSeenLogWriter;
+        _db = db;
+        _applicationSettings = applicationSettings;
     }
 
     public async Task<GetDialogResult> Handle(GetDialogQuery request, CancellationToken cancellationToken)
@@ -63,6 +73,9 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
         }
 
         var dialogDto = dialog.ToDto();
+        dialogDto.HasMoreTransmissions =
+            dialog.Transmissions.Count >= _applicationSettings.Value.Limits.DialogAggregate.MaxTransmissions &&
+            await _db.HasMoreTransmissionsThan(dialog.Id, dialog.Transmissions.Count, cancellationToken);
         DialogSeenResult? seenResult = null;
 
         if (request.EndUserId is not null)

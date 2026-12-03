@@ -3567,6 +3567,13 @@ namespace Altinn.ApiClients.Dialogporten.Features.V1
         public int FromPartyTransmissionsCount { get; set; }
 
         /// <summary>
+        /// Whether the dialog has more transmissions than are listed in "transmissions", which holds only the latest
+        /// <br/>ones when a dialog has many. All transmissions are available from /api/v1/serviceowner/dialogs/{dialogId}/transmissions.
+        /// </summary>
+        [JsonPropertyName("hasMoreTransmissions")]
+        public bool HasMoreTransmissions { get; set; }
+
+        /// <summary>
         /// The list of words (tags) that will be used in dialog search queries. Not visible in end-user DTO.
         /// </summary>
         [JsonPropertyName("searchTags")]

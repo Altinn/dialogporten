@@ -45,8 +45,17 @@ permissions:
   contents: read   # id-token: write is scoped to the publish job only
 
 jobs:
+  # Only checks repository_dispatch; push and workflow_dispatch pass.
+  check-dispatch-sender:
+    name: Check dispatch sender
+    uses: ./.github/workflows/workflow-check-dispatch-sender.yml
+    with:
+      # dialogporten-bot, which sends release_created from ci-cd-release-please.yml (RELEASE_PLEASE_PAT)
+      sender_id: 164321870
+
   resolve-context:
     name: Resolve trigger context
+    needs: [check-dispatch-sender]
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.context.outputs.version }}
@@ -56,7 +65,7 @@ jobs:
       force_publish: ${{ steps.context.outputs.force_publish }}
       dist_tag: ${{ steps.context.outputs.dist_tag }}
     steps:
-      - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -298,7 +307,7 @@ jobs:
     env:
       WORKING_DIRECTORY: docs/schema/V1
     steps:
-      - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -377,7 +386,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -389,7 +398,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Send Slack message
-        uses: slackapi/slack-github-action@0d95c9a7becc1e6e297d76df9bc735c44f4cbcbc # v3.0.5
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         env:
           CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
           # resolve-context can be the failing job, and then its outputs are empty -

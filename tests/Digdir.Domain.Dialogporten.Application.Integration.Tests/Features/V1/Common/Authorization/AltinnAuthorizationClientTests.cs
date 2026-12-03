@@ -201,7 +201,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
         handler.RequestCount.Should().Be(1);
     }
 
-    private static AltinnAuthorizationClient CreateAltinnAuthorizationClient(
+    private AltinnAuthorizationClient CreateAltinnAuthorizationClient(
         string userAuthLevel, DialogDbContext db)
     {
         var cacheProvider = Substitute.For<IFusionCacheProvider>();
@@ -210,7 +210,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             .Returns(_ => new NullFusionCache(Options.Create(new FusionCacheOptions())));
 
         var user = Substitute.For<IUser>();
-        user.GetPrincipal().Returns(TestUsers.FromDefault()
+        user.GetPrincipal().Returns(TestUsers.FromDefaultPidUser()
             .WithClaim(ClaimsPrincipalExtensions.IdportenAuthLevelClaim, userAuthLevel)
             .Build());
 
@@ -220,7 +220,10 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             user,
             db,
             new ServiceResourceMinimumAuthenticationLevelResolver(
-                new ResourcePolicyInformationRepository(db, cacheProvider)),
+                new ResourcePolicyInformationRepository(
+                    db,
+                    Application.GetServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+                    cacheProvider)),
             Substitute.For<IPartyResourceReferenceRepository>(),
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),
@@ -240,7 +243,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             : new NullFusionCache(Options.Create(new FusionCacheOptions())));
 
         var user = Substitute.For<IUser>();
-        user.GetPrincipal().Returns(TestUsers.FromDefault().Build());
+        user.GetPrincipal().Returns(TestUsers.FromDefaultPidUser().Build());
 
         var applicationSettings = Substitute.For<IOptionsMonitor<ApplicationSettings>>();
         applicationSettings.CurrentValue.Returns(TestApplicationSettings.CreateDefault(featureToggle: featureToggle));

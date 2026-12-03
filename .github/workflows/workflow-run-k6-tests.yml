@@ -26,16 +26,20 @@ on:
 jobs:
   k6-test:
     runs-on: ubuntu-latest
+    # The suites take a minute or two in at23 and staging and about 11 minutes in yt01. The
+    # limit keeps a stuck run from holding the at23 queue for hours.
+    timeout-minutes: 30
     permissions:
       checks: write
       pull-requests: write
 
     steps:
-    - uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+    - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
       with:
         egress-policy: audit
 
     - name: Checkout code
+      id: checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ref: ${{ inputs.ref }}
@@ -60,9 +64,12 @@ jobs:
         path: junit.xml
 
     - name: 'Publish test results'
-      uses: EnricoMi/publish-unit-test-result-action@d0a4676d0e0b938bc201470d88276b7c74c712b3 # v2.24.0
+      uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
       if: always()
       with:
         action_fail: true
+        # The tested commit. By default the results go on the event's commit, which for a
+        # repository dispatch is the newest commit on main, not the release under test.
+        commit: ${{ steps.checkout.outputs.commit }}
         files: |
           junit.xml

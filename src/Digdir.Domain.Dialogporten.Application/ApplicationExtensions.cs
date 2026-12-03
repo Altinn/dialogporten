@@ -62,6 +62,7 @@ public static class ApplicationExtensions
             .AddScoped<IApplicationContext, ApplicationContext>()
             .AddScoped<IDomainContext, DomainContext>()
             .AddScoped<ITransactionTime, TransactionTime>()
+            .AddScoped<IDomainEventPublisher, DomainEventPublisher>()
             .AddScoped<IDialogTokenGenerator, DialogTokenGenerator>()
 
             // Transient
@@ -89,6 +90,8 @@ public static class ApplicationExtensions
             .AddTransient<IFeatureMetricDeliveryContext, LoggingFeatureMetricDeliveryContext>()
             .AddScoped<FeatureMetricRecorder>()
             .AddServiceResourceResolvers();
+
+        services.TryAddTransient(typeof(Lazy<>), typeof(LazyService<>));
 
         if (!environment.IsDevelopment())
         {
@@ -169,3 +172,7 @@ public static class ApplicationExtensions
         return services;
     }
 }
+
+internal sealed class LazyService<T>(IServiceProvider provider) :
+    Lazy<T>(provider.GetRequiredService<T>)
+    where T : notnull;

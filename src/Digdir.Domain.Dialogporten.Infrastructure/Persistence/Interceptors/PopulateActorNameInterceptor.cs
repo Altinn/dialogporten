@@ -1,9 +1,6 @@
-using System.Diagnostics;
 using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Actors;
-using Digdir.Library.Entity.Abstractions.Features.Creatable;
-using Digdir.Library.Entity.Abstractions.Features.Identifiable;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
@@ -13,21 +10,16 @@ internal sealed class PopulateActorNameInterceptor : SaveChangesInterceptor
 {
     private readonly IDomainContext _domainContext;
     private readonly IPartyNameRegistry _partyNameRegistry;
-    private readonly ITransactionTime _transactionTime;
-    private bool _hasBeenExecuted;
+    private readonly Lazy<IActorNameRepository> _actorNameRepository;
 
     public PopulateActorNameInterceptor(
-        ITransactionTime transactionTime,
         IDomainContext domainContext,
-        IPartyNameRegistry partyNameRegistry)
+        IPartyNameRegistry partyNameRegistry,
+        Lazy<IActorNameRepository> actorNameRepository)
     {
-        ArgumentNullException.ThrowIfNull(transactionTime);
-        ArgumentNullException.ThrowIfNull(domainContext);
-        ArgumentNullException.ThrowIfNull(partyNameRegistry);
-
-        _domainContext = domainContext;
-        _partyNameRegistry = partyNameRegistry;
-        _transactionTime = transactionTime;
+        _domainContext = domainContext ?? throw new ArgumentNullException(nameof(domainContext));
+        _partyNameRegistry = partyNameRegistry ?? throw new ArgumentNullException(nameof(partyNameRegistry));
+        _actorNameRepository = actorNameRepository ?? throw new ArgumentNullException(nameof(actorNameRepository));
     }
 
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
@@ -35,43 +27,52 @@ internal sealed class PopulateActorNameInterceptor : SaveChangesInterceptor
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        // If the interceptor has already run during this transaction, we don't want to run it again.
-        // This is to avoid doing the same work over multiple retries.
-        if (_hasBeenExecuted)
+        if (eventData.Context is not null)
         {
-            return await base.SavingChangesAsync(eventData, result, cancellationToken);
+            await PopulateActorNames(eventData.Context, cancellationToken);
         }
 
-        var dbContext = eventData.Context;
-        if (dbContext is null)
-        {
-            return await base.SavingChangesAsync(eventData, result, cancellationToken);
-        }
+        return _domainContext.IsValid
+            ? await base.SavingChangesAsync(eventData, result, cancellationToken)
+            : InterceptionResult<int>.SuppressWithResult(0);
+    }
 
-        var actorNameEntities = dbContext.ChangeTracker
+    private async ValueTask PopulateActorNames(DbContext dbContext, CancellationToken cancellationToken)
+    {
+        using var _ = dbContext.DisableAutoDetectChanges();
+        dbContext.ChangeTracker.DetectChanges();
+        var addedActorNameEntities = dbContext.ChangeTracker
             .Entries<ActorName>()
             .Where(e => e.State is EntityState.Added)
             .Where(e => e.Entity.ActorId is not null || e.Entity.Name is not null)
-            .Select(e =>
-            {
-                var entity = e.Entity;
-                entity.ActorId = entity.ActorId?.ToLowerInvariant();
-                return entity;
-            })
+            .Select(e => e.Entity)
             .ToList();
 
-        if (!await TrySetActorNames(actorNameEntities, cancellationToken))
-        {
-            _hasBeenExecuted = true;
-            return InterceptionResult<int>.SuppressWithResult(0);
-        }
-
-        await ConsolidateActorNameInstances(dbContext, actorNameEntities, cancellationToken);
-        _hasBeenExecuted = true;
-        return await base.SavingChangesAsync(eventData, result, cancellationToken);
+        if (addedActorNameEntities.Count == 0) return;
+        await TrySetActorNames(addedActorNameEntities, cancellationToken);
+        if (!_domainContext.IsValid) return;
+        await EnsureTransaction(dbContext, cancellationToken);
+        await _actorNameRepository.Value.EnsureActorNames(addedActorNameEntities, cancellationToken);
     }
 
-    private async Task<bool> TrySetActorNames(IEnumerable<ActorName> actorNameEntities, CancellationToken cancellationToken)
+    private static async Task EnsureTransaction(DbContext dbContext, CancellationToken cancellationToken)
+    {
+        if (dbContext.Database.CurrentTransaction is null)
+        {
+            // Here we assume that UnitOfWork will pick up this transaction
+            // and commit or rollback it when SaveChanges is called.
+            await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Actor names are enrichment, not validation. If the party name registry is unavailable or has no name
+    /// for the actor, we persist the actor with a null name instead of failing the request. Null names are
+    /// filled in later by the ResyncActorNameEvent handler.
+    /// </summary>
+    private async Task TrySetActorNames(
+        IEnumerable<ActorName> actorNameEntities,
+        CancellationToken cancellationToken)
     {
         var relevantActorNameEntities = actorNameEntities
             .Where(x => x.ActorId is not null)
@@ -81,77 +82,22 @@ internal sealed class PopulateActorNameInterceptor : SaveChangesInterceptor
                 .Select(x => x.ActorId!)
                 .Distinct()
                 .Select(x => ActorNameByActorId(x, cancellationToken))))
-            .ToDictionary(x => x.ActorId, x => x.ActorName);
+            .ToDictionary(x => x.ActorId, x => x.Result);
 
         foreach (var actorName in relevantActorNameEntities)
         {
-            actorName.Name = actorNameById[actorName.ActorId!];
-
-            if (string.IsNullOrWhiteSpace(actorName.Name))
-            {
-                _domainContext.AddError(nameof(Actor.ActorNameEntity.ActorId), $"Unable to look up name for actor id: {actorName.ActorId}");
-            }
-        }
-
-        return _domainContext.IsValid;
-    }
-
-    private async Task ConsolidateActorNameInstances(DbContext dbContext, List<ActorName> added, CancellationToken cancellationToken)
-    {
-        // There may be an actorNameEntity with an Id where name is null.
-        // One can argue that this method should consider those as well.
-        // however we chose to put that responsibility to actorName clean up job.
-        var existing = await GetExistingActorNames(dbContext, added, cancellationToken);
-
-        var actorNamePairs = added
-            .GroupBy(x => new { x.ActorId, x.Name })
-            .GroupJoin(
-                inner: existing,
-                outerKeySelector: x => x.Key,
-                innerKeySelector: x => new { x.ActorId, x.Name },
-                resultSelector: (left, right) => (left.ToList(), right.SingleOrDefault()));
-
-        foreach (var (newActorNames, existingActorName) in actorNamePairs)
-        {
-            var (mainActorName, discardActorNames) = newActorNames switch
-            {
-                _ when existingActorName is not null => (existingActorName, newActorNames),
-                [var first, ..] => (first, newActorNames.Except([first]).ToList()),
-                _ => throw new UnreachableException()
-            };
-
-            mainActorName.EnsureId();
-            mainActorName.Create(_transactionTime.Value);
-            foreach (var actor in discardActorNames.SelectMany(x => x.ActorEntities))
-            {
-                actor.ActorNameEntity = mainActorName;
-            }
-
-            foreach (var discardInstance in discardActorNames)
-            {
-                dbContext.Entry(discardInstance).State = EntityState.Detached;
-            }
+            actorNameById[actorName.ActorId!].Switch(
+                found => actorName.Name = found.Name,
+                notFound => actorName.Name = null,
+                unsupported => _domainContext.AddError(
+                    nameof(Actor.ActorNameEntity.ActorId),
+                    $"Unable to look up name for actor id: {actorName.ActorId}. Reason: {unsupported.Reason}"),
+                unavailable => actorName.Name = null
+            );
         }
     }
 
-    private async Task<(string ActorId, string? ActorName)> ActorNameByActorId(string actorId, CancellationToken cancellationToken) =>
+    private async Task<(string ActorId, GetPartyNameResult Result)> ActorNameByActorId(string actorId,
+        CancellationToken cancellationToken) =>
         (actorId, await _partyNameRegistry.GetName(actorId, cancellationToken));
-
-    private static async Task<List<ActorName>> GetExistingActorNames(DbContext dbContext, IEnumerable<ActorName> actorNameEntities, CancellationToken cancellationToken)
-    {
-        // Why are we doing "composite key contains" this way, you ask?
-        // See https://stackoverflow.com/a/26201371/2301766
-        var distinctIdNameTupples = actorNameEntities
-            .Select(x => (x.ActorId, x.Name))
-            .Distinct()
-            .ToList();
-        var actorIds = distinctIdNameTupples.Select(x => x.ActorId).Distinct();
-        var actorNames = distinctIdNameTupples.Select(x => x.Name).Distinct();
-        var existingActorNames = await dbContext.Set<ActorName>()
-            .Where(x => actorIds.Contains(x.ActorId) && actorNames.Contains(x.Name))
-            .ToListAsync(cancellationToken);
-        return existingActorNames
-            .Where(x => distinctIdNameTupples.Any(xx => xx.ActorId == x.ActorId && xx.Name == x.Name))
-            .ToList();
-    }
 }

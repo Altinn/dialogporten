@@ -9,6 +9,7 @@ using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common.Applicatio
 using Digdir.Domain.Dialogporten.Infrastructure.Altinn.ResourceRegistry;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence;
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using GetDialogLookupQuery = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.DialogLookup.Queries.Get.GetDialogLookupQuery;
 using ServiceOwnerIdentifierLookupDto = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.DialogLookup.Queries.Get.ServiceOwnerIdentifierLookupDto;
 using static Digdir.Domain.Dialogporten.Application.Common.ResourceRegistry.Constants;
@@ -137,8 +138,33 @@ public class GetDialogLookupTests(DialogApplication application) : ApplicationCo
             .ExecuteAndAssert<ServiceOwnerIdentifierLookupDto>(result =>
             {
                 result.ServiceResource.MinimumAuthenticationLevel.Should().Be(3);
-                result.ServiceResource.MinimumSystemUserAuthenticationLevel.Should().BeNull();
+                result.ServiceResource.MinimumSystemUserAuthenticationLevel.Should().Be(3);
             });
+
+    [Theory]
+    [InlineData(4, null, 4)] // no system-user level, so system users need the general level
+    [InlineData(4, 3, 3)]    // the system-user level relaxes the general level
+    [InlineData(3, 4, 3)]    // a stricter system-user level does not apply
+    public Task Get_Should_Return_The_Minimum_Authentication_Level_A_System_User_Needs(
+        int minimumAuthenticationLevel,
+        int? minimumSystemUserAuthenticationLevel,
+        int expectedMinimumSystemUserAuthenticationLevel)
+    {
+        const string serviceResource = "urn:altinn:resource:test-service-owner-lookup-system-user-auth-level";
+
+        return FlowBuilder.For(Application)
+            .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
+            .Do(async (_, ctx) => await SeedMinimumAuthenticationLevel(ctx, serviceResource, minimumAuthenticationLevel, minimumSystemUserAuthenticationLevel))
+            .SendCommand((_, ctx) => new GetDialogLookupQuery
+            {
+                InstanceRef = $"urn:altinn:dialog-id:{ctx.GetDialogId()}"
+            })
+            .ExecuteAndAssert<ServiceOwnerIdentifierLookupDto>(result =>
+            {
+                result.ServiceResource.MinimumAuthenticationLevel.Should().Be(minimumAuthenticationLevel);
+                result.ServiceResource.MinimumSystemUserAuthenticationLevel.Should().Be(expectedMinimumSystemUserAuthenticationLevel);
+            });
+    }
 
     [Fact]
     public Task Get_Should_Return_Forbidden_When_Org_Does_Not_Match() =>
@@ -172,6 +198,25 @@ public class GetDialogLookupTests(DialogApplication application) : ApplicationCo
             })
             .ExecuteAndAssert<Digdir.Domain.Dialogporten.Application.Common.ReturnTypes.ValidationError>(result =>
                 result.Errors.Should().ContainSingle());
+
+    private static async Task SeedMinimumAuthenticationLevel(
+        FlowContext ctx,
+        string serviceResource,
+        int minimumAuthenticationLevel,
+        int? minimumSystemUserAuthenticationLevel)
+    {
+        using var scope = ctx.Application.GetServiceProvider().CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DialogDbContext>();
+
+        db.ResourcePolicyInformation.Add(new()
+        {
+            Resource = serviceResource,
+            MinimumAuthenticationLevel = minimumAuthenticationLevel,
+            MinimumSystemUserAuthenticationLevel = minimumSystemUserAuthenticationLevel
+        });
+
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
 }
 
 internal sealed class CorrespondenceLookupResourceRegistry(DialogDbContext db) : LocalDevelopmentResourceRegistry(db)

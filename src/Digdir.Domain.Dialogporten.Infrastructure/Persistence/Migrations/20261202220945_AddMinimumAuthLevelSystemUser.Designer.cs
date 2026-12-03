@@ -14,8 +14,8 @@ using NpgsqlTypes;
 namespace Digdir.Domain.Dialogporten.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DialogDbContext))]
-    [Migration("20261202111749_addMinimumAuthLevelSystemUser")]
-    partial class addMinimumAuthLevelSystemUser
+    [Migration("20261202220945_AddMinimumAuthLevelSystemUser")]
+    partial class AddMinimumAuthLevelSystemUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

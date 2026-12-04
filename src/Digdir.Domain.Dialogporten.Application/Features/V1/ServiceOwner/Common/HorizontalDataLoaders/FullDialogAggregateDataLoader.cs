@@ -19,6 +19,7 @@ public sealed class FullDialogAggregateDataLoader
     private readonly IDialogDbContext _dialogDbContext;
     private readonly IUserResourceRegistry _userResourceRegistry;
     private readonly Dictionary<Guid, DialogEntity> _dialogEntities = new();
+    private readonly Dictionary<Guid, DialogEntity> _dialogEntitiesWithLatestTransmissions = new();
 
     private static readonly Expression<Func<DialogEntity, IEnumerable<DialogSearchTag>>> OrderedSearchTags =
         e => e.SearchTags.OrderBy(s => s.CreatedAt).ThenBy(s => s.Id);
@@ -53,12 +54,35 @@ public sealed class FullDialogAggregateDataLoader
         _userResourceRegistry = userResourceRegistry;
     }
 
-    public async Task<DialogEntity?> LoadDialogEntity(Guid dialogId, CancellationToken cancellationToken)
+    public Task<DialogEntity?> LoadDialogEntity(Guid dialogId, CancellationToken cancellationToken) =>
+        LoadDialogEntity(dialogId, maxTransmissions: null, _dialogEntities, cancellationToken);
+
+    /// <summary>
+    /// Loads the dialog aggregate with only the latest <paramref name="maxTransmissions"/> transmissions, in
+    /// ascending order. Cached apart from the full aggregate, so a command that needs every transmission in
+    /// the same scope does not get this one.
+    /// </summary>
+    public Task<DialogEntity?> LoadDialogEntityWithLatestTransmissions(Guid dialogId, int maxTransmissions,
+        CancellationToken cancellationToken) =>
+        LoadDialogEntity(dialogId, maxTransmissions, _dialogEntitiesWithLatestTransmissions, cancellationToken);
+
+    private async Task<DialogEntity?> LoadDialogEntity(
+        Guid dialogId,
+        int? maxTransmissions,
+        Dictionary<Guid, DialogEntity> cache,
+        CancellationToken cancellationToken)
     {
-        if (_dialogEntities.TryGetValue(dialogId, out var entity))
+        if (cache.TryGetValue(dialogId, out var entity))
         {
             return entity;
         }
+
+        // The same filter expression instance must be used for every include of the navigation.
+        var orderedTransmissions = maxTransmissions is { } max
+            ? e => e.Transmissions
+                .OrderByDescending(t => t.CreatedAt).ThenByDescending(t => t.Id)
+                .Take(max)
+            : OrderedTransmissions;
 
         var resourceIds = await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
 
@@ -74,14 +98,14 @@ public sealed class FullDialogAggregateDataLoader
                 .Include(OrderedAttachments).ThenInclude(x => x.AuthorizationContext)
                 .Include(OrderedGuiActions).ThenInclude(x => x.AuthorizationContext)
                 .Include(OrderedApiActions).ThenInclude(x => x.AuthorizationContext)
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionContent).ThenInclude(x => x.Value.Localizations.OrderBy(x => x.LanguageCode))
-                .Include(OrderedTransmissions).ThenInclude(x => x.Sender).ThenInclude(x => x.ActorNameEntity)
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.Urls.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id))
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.DisplayName!.Localizations.OrderBy(x => x.LanguageCode))
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionNavigationalActions).ThenInclude(x => x.Title.Localizations.OrderBy(x => x.LanguageCode))
-                .Include(OrderedTransmissions).ThenInclude(x => x.AuthorizationContext)
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.AuthorizationContext)
-                .Include(OrderedTransmissions).ThenInclude(OrderedTransmissionNavigationalActions).ThenInclude(x => x.AuthorizationContext)
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionContent).ThenInclude(x => x.Value.Localizations.OrderBy(x => x.LanguageCode))
+                .Include(orderedTransmissions).ThenInclude(x => x.Sender).ThenInclude(x => x.ActorNameEntity)
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.Urls.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id))
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.DisplayName!.Localizations.OrderBy(x => x.LanguageCode))
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionNavigationalActions).ThenInclude(x => x.Title.Localizations.OrderBy(x => x.LanguageCode))
+                .Include(orderedTransmissions).ThenInclude(x => x.AuthorizationContext)
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionAttachments).ThenInclude(x => x.AuthorizationContext)
+                .Include(orderedTransmissions).ThenInclude(OrderedTransmissionNavigationalActions).ThenInclude(x => x.AuthorizationContext)
                 .Include(OrderedActivities).ThenInclude(x => x.Description!.Localizations.OrderBy(x => x.LanguageCode))
                 .Include(OrderedActivities).ThenInclude(x => x.PerformedBy).ThenInclude(x => x.ActorNameEntity)
                 .Include(OrderedSeenLog).ThenInclude(x => x.SeenBy).ThenInclude(x => x.ActorNameEntity)
@@ -93,12 +117,20 @@ public sealed class FullDialogAggregateDataLoader
                 .FirstOrDefaultAsync(x => x.Id == dialogId, ct),
             cancellationToken);
 
-        if (dialogEntity is not null)
+        if (dialogEntity is null)
         {
-            _dialogEntities.TryAdd(dialogId, dialogEntity);
-            return dialogEntity;
+            return null;
         }
 
-        return null;
+        if (maxTransmissions is not null)
+        {
+            // The latest transmissions are fetched newest first, but the aggregate lists them oldest first.
+            dialogEntity.Transmissions = dialogEntity.Transmissions
+                .OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
+                .ToList();
+        }
+
+        cache.TryAdd(dialogId, dialogEntity);
+        return dialogEntity;
     }
 }

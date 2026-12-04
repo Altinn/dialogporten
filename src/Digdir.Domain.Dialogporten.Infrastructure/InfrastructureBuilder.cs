@@ -1,6 +1,7 @@
 using System.Reflection;
 using Digdir.Domain.Dialogporten.Application;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions.OptionExtensions;
+using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,7 @@ public interface ISubscriptionInfrastructureOptions : IInfrastructureBuilder
 
 public interface IInfrastructureBuilder
 {
+    IInfrastructureBuilder WithServiceResourceMetadataCatalogueHostedService();
     IServiceCollection Build();
 }
 
@@ -80,6 +82,11 @@ internal sealed class InfrastructureBuilder :
             .DefaultIfEmpty(Assembly.GetEntryAssembly() ?? throw new InvalidOperationException("Could not determine the entry assembly."))
             .ToArray()));
         return AddAction(context => AddPubSubCapabilities(context, _busConfigurations));
+    }
+
+    public IInfrastructureBuilder WithServiceResourceMetadataCatalogueHostedService()
+    {
+        return AddAction(context => context.Services.AddHostedService<ServiceResourceMetadataCatalogueHostedService>());
     }
 
     public IInfrastructureBuilder WithPubCapabilities() => AddAction(AddPubCapabilities);

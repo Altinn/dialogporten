@@ -39,6 +39,8 @@ public partial class Queries
             Parties = parties
         }, cancellationToken);
 
-        return result.ToServiceResourceMetadata();
+        return result.Match(
+            success => success.ToServiceResourceMetadata()
+        );
     }
 }

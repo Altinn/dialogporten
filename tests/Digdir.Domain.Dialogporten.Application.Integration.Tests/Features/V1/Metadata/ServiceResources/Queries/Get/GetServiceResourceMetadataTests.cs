@@ -19,40 +19,11 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
         const string roleSubject = "urn:altinn:rolecode:DIALOG_READ";
         const string accessPackageSubject = "urn:altinn:accesspackage:dialog_lookup_package";
 
+        await SetupDatabase(serviceResource, roleSubject, accessPackageSubject);
+
         await FlowBuilder.For(Application)
             .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
             .ExecuteAsync();
-
-        using (var scope = Application.GetServiceProvider().CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<DialogDbContext>();
-            db.SubjectResources.AddRange(
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    Resource = serviceResource,
-                    Subject = roleSubject,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                    UpdatedAt = DateTimeOffset.UtcNow
-                },
-                new()
-                {
-                    Id = Guid.NewGuid(),
-                    Resource = serviceResource,
-                    Subject = accessPackageSubject,
-                    CreatedAt = DateTimeOffset.UtcNow,
-                    UpdatedAt = DateTimeOffset.UtcNow
-                });
-            db.ResourcePolicyInformation.Add(new()
-            {
-                Id = Guid.NewGuid(),
-                Resource = serviceResource,
-                MinimumAuthenticationLevel = 4,
-                CreatedAt = DateTimeOffset.UtcNow,
-                UpdatedAt = DateTimeOffset.UtcNow
-            });
-            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        }
 
         using var queryScope = Application.GetServiceProvider().CreateScope();
         var sender = queryScope.ServiceProvider.GetRequiredService<ISender>();
@@ -65,5 +36,37 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
         item.ServiceResource.Links.Metadata.Should().Be("https://platform.example/resourceregistry/api/v1/resource/test-service-metadata");
         item.Roles.Should().ContainSingle(x => x.Urn == roleSubject);
         item.AccessPackages.Should().ContainSingle(x => x.Urn == accessPackageSubject);
+    }
+
+    private async Task SetupDatabase(string serviceResource, string roleSubject, string accessPackageSubject)
+    {
+        using var scope = Application.GetServiceProvider().CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DialogDbContext>();
+        db.SubjectResources.AddRange(
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Resource = serviceResource,
+                Subject = roleSubject,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            },
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Resource = serviceResource,
+                Subject = accessPackageSubject,
+                CreatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = DateTimeOffset.UtcNow
+            });
+        db.ResourcePolicyInformation.Add(new()
+        {
+            Id = Guid.NewGuid(),
+            Resource = serviceResource,
+            MinimumAuthenticationLevel = 4,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 }

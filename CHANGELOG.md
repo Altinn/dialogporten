@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.127.0](https://github.com/Altinn/dialogporten/compare/v1.126.10...v1.127.0) (2026-12-04)
+
+
+### Features
+
+* **SDK:** Add build of RC candidate of Enduser and ServiceOwner SDK ([#4682](https://github.com/Altinn/dialogporten/issues/4682)) ([91ee946](https://github.com/Altinn/dialogporten/commit/91ee9467156a5008dd15fbd30241e1bf05dae0fa))
+
+
+### Bug Fixes
+
+* **ci:** run the PR title check on pull_request ([#4698](https://github.com/Altinn/dialogporten/issues/4698)) ([7d567b4](https://github.com/Altinn/dialogporten/commit/7d567b48e8dc1bd131f493d83f3ae75076cc2ba4))
+* **infrastructure:** renumber embedded SQL fragment placeholders in a single pass ([#4589](https://github.com/Altinn/dialogporten/issues/4589)) ([01e65af](https://github.com/Altinn/dialogporten/commit/01e65af89e55b1b180b5dcf0cdc7f4927ed1d24e)), closes [#4434](https://github.com/Altinn/dialogporten/issues/4434)
+
+
+### Miscellaneous Chores
+
+* **deps:** update nginx docker tag to v1.31.10 ([#4685](https://github.com/Altinn/dialogporten/issues/4685)) ([e5a1e07](https://github.com/Altinn/dialogporten/commit/e5a1e07436113027e9c83dfcecc20a765368faee))
+* **deps:** update slackapi/slack-github-action action to v4.1.0 ([#4686](https://github.com/Altinn/dialogporten/issues/4686)) ([5efe6f9](https://github.com/Altinn/dialogporten/commit/5efe6f9c8917b7167a389b553fa0a55c459fdb14))
+* **deps:** update step-security/harden-runner action to v2.23.0 ([#4687](https://github.com/Altinn/dialogporten/issues/4687)) ([68054df](https://github.com/Altinn/dialogporten/commit/68054dfc6a696bb814387d32147ed4ad16508731))
+* **infra:** raise webapi-eu min replicas and D8 node floor to 4 in prod ([#4699](https://github.com/Altinn/dialogporten/issues/4699)) ([52cf8ac](https://github.com/Altinn/dialogporten/commit/52cf8acf407a569b924b19c69a26676613fc6ca8))
+
 ## [1.126.10](https://github.com/Altinn/dialogporten/compare/v1.126.9...v1.126.10) (2026-11-30)
 
 

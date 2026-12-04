@@ -32,7 +32,8 @@ internal sealed class StubFusionCacheProvider(string cacheName, IFusionCache cac
 
 internal sealed class StubUser(ClaimsPrincipal principal) : IUser
 {
-    public ClaimsPrincipal GetPrincipal() => principal;
+    public ClaimsPrincipal Principal { get; set; } = principal;
+    public ClaimsPrincipal GetPrincipal() => Principal;
 }
 
 internal sealed class StubOptionsSnapshot<T>(T value) : IOptionsSnapshot<T> where T : class

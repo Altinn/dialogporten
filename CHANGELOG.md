@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.128.0](https://github.com/Altinn/dialogporten/compare/v1.127.0...v1.128.0) (2026-12-04)
+
+
+### Features
+
+* support minimum authlevel for systemuser ([#4618](https://github.com/Altinn/dialogporten/issues/4618)) ([f5bfd7e](https://github.com/Altinn/dialogporten/commit/f5bfd7effefd47625e72be433d1384fe9ec08a55))
+
+
+### Bug Fixes
+
+* Use SetAsync ([#4701](https://github.com/Altinn/dialogporten/issues/4701)) ([481a7fb](https://github.com/Altinn/dialogporten/commit/481a7fb4d426eadb087c5bfa8df454184dd70b3e))
+
 ## [1.127.0](https://github.com/Altinn/dialogporten/compare/v1.126.10...v1.127.0) (2026-12-04)
 
 

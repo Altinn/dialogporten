@@ -34,13 +34,13 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
         _minimumAuthenticationLevelsCache = minimumAuthenticationLevelsCache;
     }
 
-    public async Task<IReadOnlyDictionary<string, int>> GetMinimumAuthenticationLevels(CancellationToken cancellationToken) =>
-        await _minimumAuthenticationLevelsCache.GetOrSetAsync<Dictionary<string, int>>(
+    public async Task<IReadOnlyDictionary<string, MinimumAuthenticationLevels>> GetMinimumAuthenticationLevels(CancellationToken cancellationToken) =>
+        await _minimumAuthenticationLevelsCache.GetOrSetAsync<Dictionary<string, MinimumAuthenticationLevels>>(
             MinimumAuthenticationLevelsCacheKey,
             FetchMinimumAuthenticationLevels,
             token: cancellationToken);
 
-    private async Task<Dictionary<string, int>> FetchMinimumAuthenticationLevels(CancellationToken cancellationToken)
+    private async Task<Dictionary<string, MinimumAuthenticationLevels>> FetchMinimumAuthenticationLevels(CancellationToken cancellationToken)
     {
         // Use a dedicated scope rather than the injected (request-scoped) DbContext. The factory can run detached
         // from the caller (soft-timeout background completion / eager refresh), after the request scope has been
@@ -50,10 +50,10 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
 
         return await dbContext.ResourcePolicyInformation
             .AsNoTracking()
-            .Select(x => new { x.Resource, x.MinimumAuthenticationLevel })
+            .Select(x => new { x.Resource, x.MinimumAuthenticationLevel, x.MinimumSystemUserAuthenticationLevel })
             .ToDictionaryAsync(
                 x => x.Resource,
-                x => x.MinimumAuthenticationLevel,
+                x => new MinimumAuthenticationLevels(x.MinimumAuthenticationLevel, x.MinimumSystemUserAuthenticationLevel),
                 StringComparer.OrdinalIgnoreCase,
                 cancellationToken);
     }
@@ -79,8 +79,8 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
             $"""
             with source as (
             	SELECT *
-            	FROM unnest(@ids, @resources, @minimumAuthenticationLevels, @createdAts, @updatedAts) 
-            	    as s(id, resource, minimumSecurityLevel, createdAt, updatedAt)
+            	FROM unnest(@ids, @resources, @minimumAuthenticationLevels, @minimumSystemUserAuthenticationLevels, @createdAts, @updatedAts) 
+            	    as s(id, resource, minimumSecurityLevel, minimumSystemUserSecurityLevel, createdAt, updatedAt)
             )
             merge into "{nameof(ResourcePolicyInformation)}" t
             using source s
@@ -88,10 +88,11 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
             when matched then
               	update set 
               	    "{nameof(ResourcePolicyInformation.UpdatedAt)}" = s.updatedAt,
-                    "{nameof(ResourcePolicyInformation.MinimumAuthenticationLevel)}" = s.minimumSecurityLevel
+                    "{nameof(ResourcePolicyInformation.MinimumAuthenticationLevel)}" = s.minimumSecurityLevel,
+              	    "{nameof(ResourcePolicyInformation.MinimumSystemUserAuthenticationLevel)}" = s.minimumSystemUserSecurityLevel
             when not matched then
-              	insert ("{nameof(ResourcePolicyInformation.Id)}", "{nameof(ResourcePolicyInformation.Resource)}", "{nameof(ResourcePolicyInformation.MinimumAuthenticationLevel)}", "{nameof(ResourcePolicyInformation.CreatedAt)}", "{nameof(ResourcePolicyInformation.UpdatedAt)}")
-              	values (s.id, s.resource, s.minimumSecurityLevel, s.createdAt, s.updatedAt);
+              	insert ("{nameof(ResourcePolicyInformation.Id)}", "{nameof(ResourcePolicyInformation.Resource)}", "{nameof(ResourcePolicyInformation.MinimumAuthenticationLevel)}", "{nameof(ResourcePolicyInformation.MinimumSystemUserAuthenticationLevel)}", "{nameof(ResourcePolicyInformation.CreatedAt)}", "{nameof(ResourcePolicyInformation.UpdatedAt)}")
+              	values (s.id, s.resource, s.minimumSecurityLevel, s.minimumSystemUserSecurityLevel, s.createdAt, s.updatedAt);
             """;
 
         if (resourceMetadata.Count == 0)
@@ -104,6 +105,7 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
                 new NpgsqlParameter("ids", resourceMetadata.Select(x => x.Id).ToArray()),
                 new NpgsqlParameter("resources", resourceMetadata.Select(x => x.Resource).ToArray()),
                 new NpgsqlParameter("minimumAuthenticationLevels", resourceMetadata.Select(x => x.MinimumAuthenticationLevel).ToArray()),
+                new NpgsqlParameter("minimumSystemUserAuthenticationLevels", resourceMetadata.Select(x => x.MinimumSystemUserAuthenticationLevel).ToArray()),
                 new NpgsqlParameter("createdAts", resourceMetadata.Select(x => x.CreatedAt).ToArray()),
                 new NpgsqlParameter("updatedAts", resourceMetadata.Select(x => x.UpdatedAt).ToArray())
             ], cancellationToken);

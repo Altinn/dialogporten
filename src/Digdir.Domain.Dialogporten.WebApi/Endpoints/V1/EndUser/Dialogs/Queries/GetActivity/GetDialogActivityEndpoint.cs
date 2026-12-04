@@ -1,4 +1,5 @@
 using Digdir.Domain.Dialogporten.Application.Common.Authorization;
+using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.GetActivity;
 using Digdir.Domain.Dialogporten.WebApi.Common;
@@ -53,11 +54,16 @@ public sealed class GetDialogActivityEndpoint : Endpoint<GetActivityRequest, Act
             AcceptedLanguages = req.AcceptedLanguages?.AcceptedLanguage,
         };
         var result = await _sender.Send(query, ct);
-        await result.Match(
-            dto => Send.OkAsync(dto, ct),
-            notFound => this.NotFoundAsync(notFound, ct),
-            deleted => this.GoneAsync(deleted, ct),
-            forbidden => this.ForbiddenAsync(forbidden, ct));
+        await (result switch
+        {
+        ActivityDto dto => Send.OkAsync(dto, ct),
+         // notFound => this.NotFoundAsync(notFound, ct),
+         //    deleted => this.GoneAsync(deleted, ct),
+         //    forbidden => this.ForbiddenAsync(forbidden, ct));
+         EntityNotFound notFound => this.NotFoundAsync(notFound, ct),
+         EntityDeleted => expr,
+         Forbidden => expr
+        }
     }
 }
 

@@ -20,9 +20,7 @@ public sealed class GetActivityQuery : IRequest<GetActivityResult>, IFeatureMetr
 
     public List<AcceptedLanguage>? AcceptedLanguages { get; set; }
 }
-
-[GenerateOneOf]
-public sealed partial class GetActivityResult : OneOfBase<ActivityDto, EntityNotFound, EntityDeleted, Forbidden>;
+public readonly union GetActivityResult(ActivityDto, EntityNotFound, EntityDeleted, Forbidden);
 
 internal sealed class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, GetActivityResult>
 {

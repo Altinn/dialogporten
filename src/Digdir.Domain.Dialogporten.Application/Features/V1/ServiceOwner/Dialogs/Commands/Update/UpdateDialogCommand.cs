@@ -402,7 +402,7 @@ internal sealed class UpdateDialogCommandHandler : IRequestHandler<UpdateDialogC
         }
     }
 
-    private IEnumerable<DialogGuiAction> CreateGuiActions(IEnumerable<GuiActionDto> creatables)
+    private List<DialogGuiAction> CreateGuiActions(IEnumerable<GuiActionDto> creatables)
     {
         var guiActions = creatables
             .Select(x => x.ToDialogGuiAction())

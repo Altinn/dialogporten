@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using AwesomeAssertions;
+using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.AuthorizationContexts;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Content;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
@@ -652,6 +653,9 @@ public static class IFlowStepExtensions
             })
             .ExecuteAsync();
 
+    public static Task<T> ExecuteAndAssert<T>(this IFlowStep<GetDialogResultEU> step, Action<T>? assert = null)
+        => step.AssertResult(assert).ExecuteAsync();
+
     public static Task<T> ExecuteAndAssert<T>(this IFlowStep<IOneOf> step, Action<T>? assert = null)
         => step.AssertResult(assert).ExecuteAsync();
 
@@ -682,6 +686,15 @@ public static class IFlowStepExtensions
                     .UseDirectory("Snapshots");
         });
 
+    public static IFlowExecutor<T> AssertResult<T>(this IFlowStep<GetDialogResultEU> step, Action<T>? assert = null) =>
+        step.Select(result =>
+        {
+            var typedResult = result.Value.Should().BeOfType<T>().Subject;
+            typedResult.Should().NotBeNull();
+            assert?.Invoke(typedResult);
+            return typedResult;
+        });
+
     public static IFlowExecutor<T> AssertResult<T>(this IFlowStep<IOneOf> step, Action<T>? assert = null) =>
         step.Select(result =>
         {
@@ -698,6 +711,17 @@ public static class IFlowStepExtensions
             typedResult.Should().NotBeNull();
             assert(typedResult, context);
             return typedResult;
+        });
+
+    public static IFlowStep AssertSuccess(this IFlowStep<GetDialogResultEU> step) =>
+        step.Select(result =>
+        {
+            result.Value.GetType().Should().Be<DialogDtoEU>();
+            return result switch
+            {
+                DialogDtoEU => true,
+                _ => false
+            };
         });
 
     public static IFlowStep AssertSuccess(this IFlowStep<IOneOf> step) =>

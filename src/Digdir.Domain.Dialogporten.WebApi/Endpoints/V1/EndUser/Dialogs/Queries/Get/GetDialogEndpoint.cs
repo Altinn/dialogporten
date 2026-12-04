@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using Digdir.Domain.Dialogporten.Application.Common.Authorization;
+using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.Get;
 using Digdir.Domain.Dialogporten.WebApi.Common;
@@ -46,6 +48,8 @@ public sealed class GetDialogEndpoint : Endpoint<GetDialogRequest, DialogDto>
         );
     }
 
+    // IDE0072 does not yet recognize union types as exhaustive
+    [SuppressMessage("Style", "IDE0072:Add missing cases")]
     public override async Task HandleAsync(GetDialogRequest req, CancellationToken ct)
     {
         var query = new GetDialogQuery
@@ -55,17 +59,22 @@ public sealed class GetDialogEndpoint : Endpoint<GetDialogRequest, DialogDto>
         };
 
         var result = await _sender.Send(query, ct);
-        await result.Match(
-            dto =>
-            {
-                HttpContext.Response.Headers.ETag = dto.Revision.ToString();
-                return Send.OkAsync(dto, ct);
-            },
-            notFound => this.NotFoundAsync(notFound, ct),
-            notVisible => this.NotVisibleAsync(notVisible, ct),
-            expired => this.ExpiredAsync(expired, ct),
-            deleted => this.GoneAsync(deleted, ct),
-            forbidden => this.ForbiddenAsync(forbidden, ct));
+        await (result switch
+        {
+            DialogDto dto => OkWithETagAsync(dto),
+            EntityNotFound notFound => this.NotFoundAsync(notFound, ct),
+            EntityNotVisible notVisible => this.NotVisibleAsync(notVisible, ct),
+            EntityExpired expired => this.ExpiredAsync(expired, ct),
+            EntityDeleted deleted => this.GoneAsync(deleted, ct),
+            Forbidden forbidden => this.ForbiddenAsync(forbidden, ct),
+            _ => throw new ArgumentOutOfRangeException()
+        });
+
+        Task OkWithETagAsync(DialogDto dto)
+        {
+            HttpContext.Response.Headers.ETag = dto.Revision.ToString();
+            return Send.OkAsync(dto, ct);
+        }
     }
 }
 

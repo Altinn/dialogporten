@@ -91,12 +91,12 @@ internal sealed class DialogSeenLogWriter(
     private Task<int> MarkThisRevisionAsSeen(DialogEntity dialog, CancellationToken cancellationToken)
     {
         return db.Database
-            .ExecuteSqlInterpolatedAsync($"""
-                                          UPDATE "Dialog" 
-                                          SET "IsSeenSinceLastContentUpdate"=true
-                                          WHERE "Id"={dialog.Id}
-                                            AND "ContentUpdatedAt"={dialog.ContentUpdatedAt}
-                                          """, cancellationToken);
+            .ExecuteSqlAsync($"""
+                              UPDATE "Dialog" 
+                              SET "IsSeenSinceLastContentUpdate"=true
+                              WHERE "Id"={dialog.Id}
+                                AND "ContentUpdatedAt"={dialog.ContentUpdatedAt}
+                              """, cancellationToken);
     }
 
     private async Task<DialogSeenLog?> EnsureSeenLog(
@@ -148,7 +148,7 @@ internal sealed class DialogSeenLogWriter(
         DateTimeOffset seenAt,
         CancellationToken cancellationToken)
     {
-        return await db.Database.ExecuteSqlInterpolatedAsync(
+        return await db.Database.ExecuteSqlAsync(
             $"""
              INSERT INTO "DialogSeenLog" ("Id", "CreatedAt", "DialogId", "EndUserTypeId", "IsViaServiceOwner")
              VALUES (
@@ -169,18 +169,18 @@ internal sealed class DialogSeenLogWriter(
         ActorType.Values actorType,
         CancellationToken cancellationToken)
     {
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-                                                       INSERT INTO "Actor" ("Id", "ActorNameEntityId", "ActorTypeId", "CreatedAt", "DialogSeenLogId", "Discriminator")
-                                                       VALUES (
-                                                           {Guid.CreateVersion7()},
-                                                           {actorNameId},
-                                                           {(int)actorType},
-                                                           {transactionTime.Value},
-                                                           {seenLogId},
-                                                           {nameof(DialogSeenLogSeenByActor)})
-                                                       ON CONFLICT ("DialogSeenLogId")
-                                                       WHERE "DialogSeenLogId" IS NOT NULL
-                                                       DO NOTHING
-                                                       """, cancellationToken);
+        await db.Database.ExecuteSqlAsync($"""
+                                           INSERT INTO "Actor" ("Id", "ActorNameEntityId", "ActorTypeId", "CreatedAt", "DialogSeenLogId", "Discriminator")
+                                           VALUES (
+                                               {Guid.CreateVersion7()},
+                                               {actorNameId},
+                                               {(int)actorType},
+                                               {transactionTime.Value},
+                                               {seenLogId},
+                                               {nameof(DialogSeenLogSeenByActor)})
+                                           ON CONFLICT ("DialogSeenLogId")
+                                           WHERE "DialogSeenLogId" IS NOT NULL
+                                           DO NOTHING
+                                           """, cancellationToken);
     }
 }

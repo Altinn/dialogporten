@@ -27,9 +27,7 @@ public sealed class GetDialogQuery : IRequest<GetDialogResult>, IFeatureMetricSe
     public List<AcceptedLanguage>? AcceptedLanguages { get; set; }
 }
 
-[GenerateOneOf]
-public sealed partial class GetDialogResult : OneOfBase<DialogDto, EntityNotFound, EntityNotVisible, EntityExpired, EntityDeleted, Forbidden>;
-
+public readonly union GetDialogResult(DialogDto, EntityNotFound, EntityNotVisible, EntityExpired, EntityDeleted, Forbidden);
 internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, GetDialogResult>
 {
     private readonly IDialogDbContext _db;

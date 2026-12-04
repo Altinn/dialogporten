@@ -13,9 +13,9 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceM
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.SystemLabelAdder;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Common;
+using Digdir.Domain.Dialogporten.Domain.Common.EventPublisher;
 using FluentValidation;
-using MediatR;
-using MediatR.NotificationPublishers;
+using Mediator;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -45,11 +45,23 @@ public static class ApplicationExtensions
 
         services
             // Framework
-            .AddMediatR(x =>
+            .AddMediator(options =>
             {
-                x.RegisterServicesFromAssembly(ApplicationAssemblyMarker.Assembly);
-                x.TypeEvaluator = type => !type.IsAssignableTo(typeof(IIgnoreOnAssemblyScan));
-                x.NotificationPublisherType = typeof(TaskWhenAllPublisher);
+                options.Assemblies = [typeof(ApplicationAssemblyMarker), typeof(IDomainEvent)];
+                options.ServiceLifetime = ServiceLifetime.Transient;
+                // Domain events reach their handlers through MassTransit, not IPublisher, in production.
+                // In-process publishing is used by the integration tests, where handlers sharing a
+                // scoped DbContext must run one at a time.
+                options.NotificationPublisherType = typeof(ForeachAwaitPublisher);
+                options.PipelineBehaviors =
+                [
+                    typeof(ApplicationFeatureToggleBehavior<,>),
+                    typeof(FeatureMetricBehaviour<,>),
+                    typeof(DataLoaderBehaviour<,>),
+                    typeof(ValidationBehaviour<,>),
+                    typeof(DomainContextBehaviour<,>),
+                    typeof(SilentUpdateBehaviour<,>)
+                ];
             })
             .AddValidatorsFromAssembly(ApplicationAssemblyMarker.Assembly,
                 ServiceLifetime.Transient, includeInternalTypes: true,
@@ -81,12 +93,6 @@ public static class ApplicationExtensions
             .AddTransient<ISystemLabelAdder, SystemLabelAdder>()
             .AddTransient<LocalizationDtosValidatorFactory>()
             .AddDataLoaders()
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(ApplicationFeatureToggleBehavior<,>))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(FeatureMetricBehaviour<,>))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(DataLoaderBehaviour<,>))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(DomainContextBehaviour<,>))
-            .AddTransient(typeof(IPipelineBehavior<,>), typeof(SilentUpdateBehaviour<,>))
             .AddTransient<IFeatureMetricDeliveryContext, LoggingFeatureMetricDeliveryContext>()
             .AddScoped<FeatureMetricRecorder>()
             .AddServiceResourceResolvers();

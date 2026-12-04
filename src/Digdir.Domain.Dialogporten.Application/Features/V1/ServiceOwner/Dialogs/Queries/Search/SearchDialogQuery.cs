@@ -12,7 +12,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.Act
 using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Localizations;
-using MediatR;
+using Mediator;
 using OneOf;
 
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -180,7 +180,7 @@ internal sealed class SearchDialogQueryHandler : IRequestHandler<SearchDialogQue
         _searchRepository = searchRepository;
     }
 
-    public async Task<SearchDialogResult> Handle(SearchDialogQuery request, CancellationToken cancellationToken)
+    public async ValueTask<SearchDialogResult> Handle(SearchDialogQuery request, CancellationToken cancellationToken)
     {
         // If the service owner impersonates an end user, we need to additionally filter the dialogs
         // based on the end user's authorization

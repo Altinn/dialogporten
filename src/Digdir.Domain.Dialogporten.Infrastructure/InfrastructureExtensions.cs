@@ -295,7 +295,6 @@ public static class InfrastructureExtensions
             x.UsingAzureServiceBus((context, cfg) =>
             {
                 cfg.Host(builderContext.InfraSettings.MassTransit.Host);
-                ExcludeMediatorMarkersFromPublishTopology(cfg);
                 cfg.ConfigureEndpoints(context);
             });
         });
@@ -306,14 +305,6 @@ public static class InfrastructureExtensions
                 {
                     TopicPrefix = GraphQlSubscriptionConstants.SubscriptionTopicPrefix
                 });
-    }
-
-    // IDomainEvent implements Mediator's INotification, which implements IMessage. Without this,
-    // MassTransit creates an unused ASB topic for each of them and forwards IDomainEvent to it.
-    internal static void ExcludeMediatorMarkersFromPublishTopology(IBusFactoryConfigurator cfg)
-    {
-        cfg.Publish<INotification>(p => p.Exclude = true);
-        cfg.Publish<IMessage>(p => p.Exclude = true);
     }
 
     internal static void AddPubCapabilities(InfrastructureBuilderContext builderContext)
@@ -337,7 +328,7 @@ public static class InfrastructureExtensions
                 return;
             }
 
-            x.UsingAzureServiceBus((_, cfg) => ExcludeMediatorMarkersFromPublishTopology(cfg));
+            x.UsingAzureServiceBus();
         });
 
         new DummyRequestExecutorBuilder { Services = builderContext.Services }

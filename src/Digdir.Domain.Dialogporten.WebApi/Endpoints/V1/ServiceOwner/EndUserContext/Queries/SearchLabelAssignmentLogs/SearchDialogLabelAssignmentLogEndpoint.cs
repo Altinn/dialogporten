@@ -55,7 +55,8 @@ public sealed class SearchDialogLabelAssignmentLogEndpoint : Endpoint<SearchDial
         await result.Match(
             dto => Send.OkAsync(dto, ct),
             notFound => this.NotFoundAsync(notFound, ct),
-            deleted => this.GoneAsync(deleted, ct));
+            deleted => this.GoneAsync(deleted, ct),
+            forbidden => this.ForbiddenAsync(forbidden, ct));
     }
 }
 

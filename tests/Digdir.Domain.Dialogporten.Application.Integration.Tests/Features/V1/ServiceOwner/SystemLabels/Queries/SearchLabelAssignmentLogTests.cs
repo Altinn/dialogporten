@@ -35,7 +35,7 @@ public class SearchLabelAssignmentLogTests(DialogApplication application) : Appl
             });
 
     [Fact]
-    public Task Search_With_EndUserId_Returns_NotFound_When_End_User_Has_No_Access() =>
+    public Task Search_With_EndUserId_Returns_Forbidden_When_End_User_Has_No_Access() =>
         FlowBuilder.For(Application)
             .AsServiceOwnerOnBehalfOfPerson()
             .CreateSimpleDialog()
@@ -50,7 +50,7 @@ public class SearchLabelAssignmentLogTests(DialogApplication application) : Appl
                     .Returns(false);
             })
             .SearchSystemLabelsServiceOwner()
-            .ExecuteAndAssert<EntityNotFound<DialogEntity>>();
+            .ExecuteAndAssert<Forbidden>();
 
     [Fact]
     public Task Search_Without_EndUserId_Returns_Label_Assignment_Log() =>

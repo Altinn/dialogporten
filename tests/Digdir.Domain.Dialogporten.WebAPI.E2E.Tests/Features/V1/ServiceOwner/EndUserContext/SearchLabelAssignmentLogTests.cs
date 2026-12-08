@@ -93,7 +93,7 @@ public class SearchLabelAssignmentLogTests(WebApiE2EFixture fixture) : E2ETestBa
     }
 
     [E2EFact]
-    public async Task Should_Return_404_When_End_User_Has_No_Access()
+    public async Task Should_Return_403_When_End_User_Has_No_Access()
     {
         // Arrange
         var dialogId = await Fixture.ServiceownerApi.CreateSimpleDialogAsync();
@@ -106,7 +106,7 @@ public class SearchLabelAssignmentLogTests(WebApiE2EFixture fixture) : E2ETestBa
                 TestContext.Current.CancellationToken);
 
         // Assert
-        response.ShouldHaveStatusCode(HttpStatusCode.NotFound);
+        response.ShouldHaveStatusCode(HttpStatusCode.Forbidden);
     }
 
     [E2EFact]

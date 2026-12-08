@@ -19,7 +19,7 @@ public sealed class SearchLabelAssignmentLogQuery : IRequest<SearchLabelAssignme
 }
 
 [GenerateOneOf]
-public sealed partial class SearchLabelAssignmentLogResult : OneOfBase<List<LabelAssignmentLogDto>, EntityNotFound, EntityDeleted>;
+public sealed partial class SearchLabelAssignmentLogResult : OneOfBase<List<LabelAssignmentLogDto>, EntityNotFound, EntityDeleted, Forbidden>;
 
 internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<SearchLabelAssignmentLogQuery, SearchLabelAssignmentLogResult>
 {
@@ -76,7 +76,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
             var (hasAccess, _) = await _altinnAuthorization.GetDialogAccess(dialog, cancellationToken);
             if (!hasAccess)
             {
-                return new EntityNotFound<DialogEntity>(request.DialogId);
+                return new Forbidden().WithInvalidDialogIds([request.DialogId]);
             }
         }
 

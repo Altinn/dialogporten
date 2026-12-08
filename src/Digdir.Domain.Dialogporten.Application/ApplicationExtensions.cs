@@ -14,7 +14,6 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.Sys
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Common;
 using Digdir.Domain.Dialogporten.Domain;
-using Digdir.Domain.Dialogporten.Domain.Common.EventPublisher;
 using FluentValidation;
 using Mediator;
 using Microsoft.Extensions.Configuration;

@@ -13,6 +13,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceM
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.SystemLabelAdder;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Common;
+using Digdir.Domain.Dialogporten.Domain;
 using Digdir.Domain.Dialogporten.Domain.Common.EventPublisher;
 using FluentValidation;
 using Mediator;
@@ -47,7 +48,8 @@ public static class ApplicationExtensions
             // Framework
             .AddMediator(options =>
             {
-                options.Assemblies = [typeof(ApplicationAssemblyMarker), typeof(IDomainEvent)];
+                options.Assemblies = [typeof(ApplicationAssemblyMarker).Assembly, typeof(DomainAssemblyMarker).Assembly];
+                options.GenerateTypesAsInternal = true;
                 options.ServiceLifetime = ServiceLifetime.Transient;
                 // Domain events reach their handlers through MassTransit, not IPublisher, in production.
                 // In-process publishing is used by the integration tests, where handlers sharing a

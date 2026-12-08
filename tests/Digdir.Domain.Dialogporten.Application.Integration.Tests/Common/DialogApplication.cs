@@ -163,6 +163,7 @@ public class DialogApplication : IAsyncLifetime
             .AddSingleton(PartyNameRegistry)
             .AddScoped<LocalDevelopmentAltinnAuthorization>()
             .AddScoped<IAltinnAuthorization, RoutedAltinnAuthorization>()
+            .AddTransient<AuthorizedServiceResourcesProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
             .AddTransient<IServiceResourceMetadataCatalogue, ServiceResourceMetadataCatalogue>()
             .AddSingleton<ICloudEventBus, IntegrationTestCloudBus>()

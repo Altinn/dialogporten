@@ -5,6 +5,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResourc
 using Digdir.Domain.Dialogporten.GraphQL.EndUser;
 using MediatR;
 using Microsoft.Extensions.Options;
+using OneOf;
 
 namespace Digdir.Domain.Dialogporten.GraphQl.Unit.Tests;
 
@@ -97,7 +98,9 @@ public class ServiceResourceQueriesTests
             LastRequest = request;
             object response = request switch
             {
-                SearchAuthorizedServiceResourcesQuery => new SearchAuthorizedServiceResourcesDto(),
+                SearchAuthorizedServiceResourcesQuery => new SearchAuthorizedServiceResourcesResult(
+                    OneOf<SearchAuthorizedServiceResourcesDto>.FromT0(new SearchAuthorizedServiceResourcesDto())
+                ),
                 GetServiceResourceMetadataQuery => new GetServiceResourceMetadataDto(),
                 _ => throw new NotSupportedException()
             };

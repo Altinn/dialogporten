@@ -3,10 +3,11 @@ using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using MediatR;
+using OneOf;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 
-public sealed class SearchAuthorizedServiceResourcesQuery : IRequest<SearchAuthorizedServiceResourcesDto>, IFeatureMetricServiceResourceIgnoreRequest
+public sealed class SearchAuthorizedServiceResourcesQuery : IRequest<SearchAuthorizedServiceResourcesResult>, IFeatureMetricServiceResourceIgnoreRequest
 {
     public List<AcceptedLanguage>? AcceptedLanguages { get; set; }
 
@@ -16,8 +17,11 @@ public sealed class SearchAuthorizedServiceResourcesQuery : IRequest<SearchAutho
     public string[]? Parties { get; set; }
 }
 
+[GenerateOneOf]
+public sealed partial class SearchAuthorizedServiceResourcesResult : OneOfBase<SearchAuthorizedServiceResourcesDto>;
+
 internal sealed class SearchAuthorizedServiceResourcesQueryHandler
-    : IRequestHandler<SearchAuthorizedServiceResourcesQuery, SearchAuthorizedServiceResourcesDto>
+    : IRequestHandler<SearchAuthorizedServiceResourcesQuery, SearchAuthorizedServiceResourcesResult>
 {
     private readonly IAuthorizedServiceResourcesProvider _authorizedServiceResourcesProvider;
     private readonly IServiceResourceMetadataCatalogue _catalogue;
@@ -33,7 +37,7 @@ internal sealed class SearchAuthorizedServiceResourcesQueryHandler
         _catalogue = catalogue;
     }
 
-    public async Task<SearchAuthorizedServiceResourcesDto> Handle(
+    public async Task<SearchAuthorizedServiceResourcesResult> Handle(
         SearchAuthorizedServiceResourcesQuery request,
         CancellationToken cancellationToken)
     {

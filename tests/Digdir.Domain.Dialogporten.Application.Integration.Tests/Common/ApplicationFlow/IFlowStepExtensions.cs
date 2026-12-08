@@ -3,7 +3,9 @@ using AwesomeAssertions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.AuthorizationContexts;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Content;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.EndUserContext.Queries.SearchLabelAssignmentLog;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.Actors;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.Create;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.CreateActivity;
@@ -520,6 +522,17 @@ public static class IFlowStepExtensions
             return query;
         });
     }
+
+    public static IFlowExecutor<SearchAuthorizedServiceResourcesResult> SearchAuthorizedServiceResources(
+        this IFlowStep step,
+        Action<SearchAuthorizedServiceResourcesQuery, FlowContext>? modify = null
+    ) =>
+        step.SendCommand(_ =>
+        {
+            var query = new SearchAuthorizedServiceResourcesQuery();
+            modify?.Invoke(query, step.Context);
+            return query;
+        });
 
     public static IFlowExecutor<BulkSetSystemLabelResultEU> BulkSetSystemLabelEndUser(
         this IFlowStep<CreateDialogResult> step, Action<BulkSetSystemLabelCommandEU, FlowContext> modify) =>

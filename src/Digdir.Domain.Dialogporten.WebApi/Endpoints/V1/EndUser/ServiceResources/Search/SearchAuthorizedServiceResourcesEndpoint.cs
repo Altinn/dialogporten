@@ -52,7 +52,9 @@ public sealed class SearchAuthorizedServiceResourcesEndpoint
             Parties = req.Party?.ToArray()
         }, ct);
 
-        await Send.OkAsync(result, ct);
+        await result.Match(
+            success => Send.OkAsync(success, ct)
+        );
     }
 }
 

@@ -80,11 +80,10 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
     }
 
     public virtual Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
-        CancellationToken cancellationToken)
-    {
-        var resourceInformation = new Dictionary<string, ServiceResourceInformation>();
-        return Task.FromResult<IReadOnlyDictionary<string, ServiceResourceInformation>>(resourceInformation);
-    }
+        CancellationToken cancellationToken
+    ) => throw new NotImplementedException(
+        $"{nameof(GetResourceInformation)} is not supported in {nameof(LocalDevelopmentResourceRegistry)}"
+    );
 
     /// <summary>
     /// Returns an empty subject-resource change stream in local development.

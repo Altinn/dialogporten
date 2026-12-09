@@ -307,10 +307,13 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             cacheProvider,
             user,
             db,
-            new ResourcePolicyInformationRepository(
-                db,
-                Application.GetServiceProvider().GetRequiredService<IServiceScopeFactory>(),
-                cacheProvider),
+            new ServiceResourceMinimumAuthenticationLevelResolver(
+                new ResourcePolicyInformationRepository(
+                    db,
+                    Application.GetServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+                    cacheProvider
+                )
+            ),
             Substitute.For<IPartyResourceReferenceRepository>(),
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),
@@ -343,7 +346,7 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             cacheProvider,
             user,
             Substitute.For<IDialogDbContext>(),
-            Substitute.For<IResourcePolicyInformationRepository>(),
+            Substitute.For<ServiceResourceMinimumAuthenticationLevelResolver>(),
             Substitute.For<IPartyResourceReferenceRepository>(),
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),

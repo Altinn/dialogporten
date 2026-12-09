@@ -13,12 +13,15 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
     public async Task GetSubjectsForReferencedPartyResources_ShouldReturnOnlySubjectsForPartyResourceSchemaResources()
     {
         var suffix = Guid.NewGuid().ToString("N");
-        var referencedResource = $"urn:altinn:resource:referenced-{suffix}";
+        var referencedResourceForRoleSubject = $"urn:altinn:resource:referenced-{suffix}";
+        var referencedResourceForAccessPackageSubject = $"urn:altinn:resource:referenced-2-{suffix}";
         var unreferencedResource = $"urn:altinn:resource:unreferenced-{suffix}";
-        const string subject = "urn:altinn:rolecode:DIALOG_READ";
+        const string roleSubject = "urn:altinn:rolecode:DIALOG_READ";
+        const string accessPackageSubject = "urn:altinn:accesspackage:post";
 
         await FlowBuilder.For(Application)
-            .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = referencedResource)
+            .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = referencedResourceForRoleSubject)
+            .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = referencedResourceForAccessPackageSubject)
             .ExecuteAsync();
 
         using (var scope = Application.GetServiceProvider().CreateScope())
@@ -28,8 +31,16 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
                 new()
                 {
                     Id = Guid.NewGuid(),
-                    Resource = referencedResource,
-                    Subject = subject,
+                    Resource = referencedResourceForRoleSubject,
+                    Subject = roleSubject,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                },
+                new()
+                {
+                    Id = Guid.NewGuid(),
+                    Resource = referencedResourceForAccessPackageSubject,
+                    Subject = accessPackageSubject,
                     CreatedAt = DateTimeOffset.UtcNow,
                     UpdatedAt = DateTimeOffset.UtcNow
                 },
@@ -37,7 +48,7 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
                 {
                     Id = Guid.NewGuid(),
                     Resource = unreferencedResource,
-                    Subject = subject,
+                    Subject = roleSubject,
                     CreatedAt = DateTimeOffset.UtcNow,
                     UpdatedAt = DateTimeOffset.UtcNow
                 });
@@ -48,9 +59,15 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
         var sut = queryScope.ServiceProvider.GetRequiredService<ISubjectResourceRepository>();
 
         var result = await sut.GetSubjectsForReferencedPartyResources(TestContext.Current.CancellationToken);
+        var roles = result.RolesByResource;
+        var accessPackages = result.AccessPackagesByResource;
 
-        Assert.True(result.TryGetValue(referencedResource, out var subjects));
-        Assert.Equal([subject], subjects);
-        Assert.False(result.ContainsKey(unreferencedResource));
+        Assert.True(roles.TryGetValue(referencedResourceForRoleSubject, out var roleSubjects));
+        Assert.False(accessPackages.ContainsKey(referencedResourceForRoleSubject));
+        Assert.Equal([roleSubject], roleSubjects);
+
+        Assert.False(roles.ContainsKey(referencedResourceForAccessPackageSubject));
+        Assert.True(accessPackages.TryGetValue(referencedResourceForAccessPackageSubject, out var packageSubjects));
+        Assert.Equal([accessPackageSubject], packageSubjects);
     }
 }

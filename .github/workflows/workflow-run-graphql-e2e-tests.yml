@@ -20,10 +20,13 @@ on:
 jobs:
   graphql-e2e-tests:
     runs-on: ubuntu-latest
+    # The suite takes about a minute and a half in yt01, the slowest environment. The limit keeps
+    # a stuck run from holding the at23 queue for hours.
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 

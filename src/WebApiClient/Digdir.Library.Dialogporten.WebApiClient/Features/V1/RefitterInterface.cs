@@ -6864,6 +6864,9 @@ namespace Altinn.ApiClients.Dialogporten.Features.V1
         [JsonPropertyName("minimumAuthenticationLevel")]
         public int MinimumAuthenticationLevel { get; set; }
 
+        [JsonPropertyName("minimumSystemUserAuthenticationLevel")]
+        public int? MinimumSystemUserAuthenticationLevel { get; set; }
+
         [JsonPropertyName("name")]
         public ICollection<V1CommonLocalizations_Localization> Name { get; set; }
 

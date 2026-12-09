@@ -1,5 +1,5 @@
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Options;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.Limits.Queries.Get;
@@ -16,12 +16,12 @@ internal sealed class GetLimitsQueryHandler : IRequestHandler<GetLimitsQuery, Ge
         _applicationSettings = applicationSettings.Value;
     }
 
-    public Task<GetLimitsDto> Handle(GetLimitsQuery request, CancellationToken cancellationToken)
+    public ValueTask<GetLimitsDto> Handle(GetLimitsQuery request, CancellationToken cancellationToken)
     {
         var endUserSearchLimits = _applicationSettings.Limits.EndUserSearch;
         var serviceOwnerSearchLimits = _applicationSettings.Limits.ServiceOwnerSearch;
 
-        return Task.FromResult(new GetLimitsDto
+        return ValueTask.FromResult(new GetLimitsDto
         {
             EndUserSearch = new EndUserSearchLimitsDto
             {

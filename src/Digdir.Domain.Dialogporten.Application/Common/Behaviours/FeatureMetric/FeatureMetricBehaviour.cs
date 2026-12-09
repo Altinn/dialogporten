@@ -3,7 +3,7 @@ using System.Security.Claims;
 using Digdir.Domain.Dialogporten.Application.Common.Authorization;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Externals.Presentation;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Hosting;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
@@ -32,9 +32,9 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
         _hostEnvironment = hostEnvironment;
     }
 
-    public async Task<TResponse> Handle(
-        TRequest request,
-        RequestHandlerDelegate<TResponse> next,
+    public async ValueTask<TResponse> Handle(
+        TRequest message,
+        MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken)
     {
         var callerOrgNr = TryGetPrincipal(out var principal)
@@ -43,7 +43,7 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
             : null;
 
         var hasAdminScope = principal?.HasScope(AuthorizationScope.ServiceOwnerAdminScope) ?? false;
-        var resource = await _featureMetricServiceResourceResolver.Resolve(request, cancellationToken);
+        var resource = await _featureMetricServiceResourceResolver.Resolve(message, cancellationToken);
 
         _featureMetricRecorder.Record(new(
             FeatureName: typeof(TRequest).FullName!,
@@ -53,7 +53,7 @@ internal sealed class FeatureMetricBehaviour<TRequest, TResponse> : IPipelineBeh
             OwnerOrg: resource?.OwnerOrgNumber,
             ServiceResource: resource?.ResourceId));
 
-        return await next(cancellationToken);
+        return await next(message, cancellationToken);
     }
 
     private bool TryGetPrincipal([NotNullWhen(true)] out ClaimsPrincipal? principal)

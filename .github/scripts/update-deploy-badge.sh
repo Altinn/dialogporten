@@ -15,7 +15,8 @@
 # Args:
 #   $1            badge name, written to <name>.svg and <name>.json
 #   $2            badge label
-#   $3            run result: success or failure
+#   $3            run result: success or failure, or keep to keep the color the badge already shows (green for a
+#                 new badge)
 #   $4            deployed version; when empty, the badge keeps the version it already shows
 
 # Stop on a failed command, an unset variable or a failed step in a pipe.
@@ -35,8 +36,10 @@ LABEL_COLOR="#24292e"
 case "$STATUS" in
   success) color="#2ea44f" ;;
   failure) color="#cf222e" ;;
+  # The color is read from the current badge below, once current_badge is defined.
+  keep) color="" ;;
   *)
-    echo "::warning::Unknown status '$STATUS', expected success or failure" >&2
+    echo "::warning::Unknown status '$STATUS', expected success, failure or keep" >&2
     exit 1
     ;;
 esac
@@ -144,6 +147,12 @@ else
     echo "No version given and $JSON_FILE has none yet, leaving the badge unwritten"
     exit 0
   fi
+fi
+
+# A new badge has no color to keep, so it starts green: keep is only passed after a successful deploy.
+if [[ -z "$color" ]]; then
+  color=$(current_badge | jq -r '.color // empty')
+  color="${color:-#2ea44f}"
 fi
 
 # Badge values in the shields.io endpoint format (https://shields.io/badges/endpoint-badge).

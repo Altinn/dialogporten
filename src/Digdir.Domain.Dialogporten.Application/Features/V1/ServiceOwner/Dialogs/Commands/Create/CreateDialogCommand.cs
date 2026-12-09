@@ -18,7 +18,7 @@ using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
 using Digdir.Library.Entity.Abstractions.Features.Identifiable;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -85,7 +85,7 @@ internal sealed class CreateDialogCommandHandler : IRequestHandler<CreateDialogC
         _transmissionHierarchyValidator = transmissionHierarchyValidator;
     }
 
-    public async Task<CreateDialogResult> Handle(CreateDialogCommand request, CancellationToken cancellationToken)
+    public async ValueTask<CreateDialogResult> Handle(CreateDialogCommand request, CancellationToken cancellationToken)
     {
         var dialog = request.Dto.ToDialogEntity();
         dialog.StatusId = request.Dto.Status.ToDialogStatusValue();

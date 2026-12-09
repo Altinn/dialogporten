@@ -7,7 +7,7 @@ param whitelistedIPs = [
 ]
 param imageTag = readEnvironmentVariable('IMAGE_TAG')
 param revisionSuffix = readEnvironmentVariable('REVISION_SUFFIX')
-param minReplicas = 2
+param minReplicas = 4
 
 param resources = {
     cpu: 2

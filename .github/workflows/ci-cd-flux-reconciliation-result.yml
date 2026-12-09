@@ -1,14 +1,23 @@
 name: CI/CD Flux Reconciliation Result
 
-# Records the rollout results that Flux sends from at23 (RFC 0019,
+# Handles the rollout results that Flux sends from at23 (RFC 0019,
 # https://github.com/Altinn/altinn-platform/blob/main/rfcs/0019-flux-workflow-notifications.md).
-# Record only for the pilot: no tests or notifications yet.
+# A successful rollout of the apps labels the deployed PRs and issues with at23, moves the
+# LATEST_DEPLOYED_SHA watermark and the version on the CI/CD Main badge, and runs the E2E tests
+# against the release. A failed rollout is reported to Slack.
 on:
   repository_dispatch:
     types:
       - Kustomization/dialogporten-apps.product-dialogporten
       - Kustomization/dialogporten-migration.product-dialogporten
       - OCIRepository/dialogporten-manifests.product-dialogporten
+
+# The event has no app version, so the version shows in the job names below. Unvalidated
+# payload, only for display; the record job validates the event.
+run-name: >-
+  ${{ github.event.client_payload.metadata.environment }}:
+  ${{ github.event.client_payload.involvedObject.name }}
+  ${{ github.event.client_payload.severity == 'error' && 'failed' || 'succeeded' }}
 
 permissions: {}
 
@@ -17,6 +26,14 @@ jobs:
     name: Record the Flux result
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      outcome: ${{ steps.result.outputs.outcome }}
+      environment: ${{ steps.result.outputs.environment }}
+      revision: ${{ steps.result.outputs.revision }}
+      event_json: ${{ steps.result.outputs.event_json }}
+      resource: ${{ steps.summary.outputs.resource }}
+      app_version: ${{ steps.release.outputs.app_version }}
+      app_commit: ${{ steps.release.outputs.app_commit }}
     steps:
       # Fails for any sender other than the Flux dispatch App and for events of other
       # subscriptions, so a failed run means an unexpected event, not a failed rollout.
@@ -32,7 +49,9 @@ jobs:
             {"environment": "at23", "cluster": "dis-core-at23-aks", "namespace": "product-dialogporten",
             "kustomization": "dialogporten-migration"}]
 
-      # The event names the manifests commit, not the Dialogporten release.
+      # The event names the manifests commit, not the Dialogporten release. resolve-release
+      # looks the commit of the image tag up on main only, so the tests below never check
+      # out code that has not been merged.
       - name: Resolve the release
         id: release
         if: steps.result.outputs.outcome != 'ignored' && steps.result.outputs.revision != ''
@@ -42,6 +61,7 @@ jobs:
           environment: ${{ steps.result.outputs.environment }}
 
       - name: Record the result
+        id: summary
         env:
           OUTCOME: ${{ steps.result.outputs.outcome }}
           ENVIRONMENT: ${{ steps.result.outputs.environment }}
@@ -52,6 +72,7 @@ jobs:
           APP_COMMIT: ${{ steps.release.outputs.app_commit }}
         run: |
           resource=$(jq -r '"\(.involvedObject.kind)/\(.involvedObject.name)"' <<< "$EVENT_JSON")
+          echo "resource=${resource}" >> "$GITHUB_OUTPUT"
           {
             echo "### ${OUTCOME}: ${resource} in ${ENVIRONMENT}"
             echo
@@ -68,3 +89,305 @@ jobs:
             jq -r '.message' <<< "$EVENT_JSON" | tr -d '`'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The E2E tests are repeatable, so a repeated success for the same release, such as a
+  # recovery after a failed attempt, runs them again. A release that resolve-release could not
+  # look up fails the first check, which reports it to Slack.
+  test-release:
+    name: Test ${{ needs.record.outputs.app_version || 'the deployed release' }}
+    needs: record
+    if: >-
+      needs.record.outputs.outcome == 'succeeded' &&
+      needs.record.outputs.resource == 'Kustomization/dialogporten-apps' &&
+      needs.record.outputs.environment == 'at23'
+    # One E2E run against at23 at a time, shared with the manual at23 runs of
+    # dispatch-k6-tests.yml, because the K6 cleanup purges the test dialogs of every run. Every
+    # success waits its turn, and a run whose release has been replaced by then skips its tests.
+    concurrency:
+      group: dialogporten-e2e-at23
+      queue: max
+    uses: ./.github/workflows/workflow-run-e2e-tests-after-rollout.yml
+    # Each job in the called workflow sets its own permissions.
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    with:
+      # at23 is Dialogporten's test environment.
+      environment: test
+      base_url: https://platform.at23.altinn.cloud/dialogporten
+      version: ${{ needs.record.outputs.app_version }}
+      ref: ${{ needs.record.outputs.app_commit }}
+    secrets:
+      TOKEN_GENERATOR_USERNAME: ${{ secrets.TOKEN_GENERATOR_USERNAME }}
+      TOKEN_GENERATOR_PASSWORD: ${{ secrets.TOKEN_GENERATOR_PASSWORD }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
+
+  # The PRs merged since the last rolled-out release. Flux can report the same release again, or
+  # an older release after a newer one, so only a release that descends from the watermark
+  # gets labelled and moves it.
+  resolve-deployed-range:
+    name: Find the PRs in ${{ needs.record.outputs.app_version }}
+    needs: record
+    if: >-
+      needs.record.outputs.outcome == 'succeeded' &&
+      needs.record.outputs.resource == 'Kustomization/dialogporten-apps' &&
+      needs.record.outputs.environment == 'at23' &&
+      needs.record.outputs.app_commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      from_sha: ${{ steps.range.outputs.from_sha }}
+      advance: ${{ steps.range.outputs.advance }}
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Compare the release with the watermark
+        id: range
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
+          REPOSITORY: ${{ github.repository }}
+          APP_COMMIT: ${{ needs.record.outputs.app_commit }}
+        run: bash .github/scripts/compare-deployed-sha.sh
+
+  tag-issues-with-environment:
+    name: Label the PRs and issues in ${{ needs.record.outputs.app_version }}
+    needs: [ record, resolve-deployed-range ]
+    if: needs.resolve-deployed-range.outputs.advance == 'true' && needs.resolve-deployed-range.outputs.from_sha != ''
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/workflow-tag-issues-with-environment.yml
+    with:
+      environment-label: at23
+      from-sha: ${{ needs.resolve-deployed-range.outputs.from_sha }}
+      to-sha: ${{ needs.record.outputs.app_commit }}
+
+  store-latest-deployed-sha:
+    name: Move the watermark to ${{ needs.record.outputs.app_version }}
+    needs: [ record, resolve-deployed-range, tag-issues-with-environment ]
+    # Also when there was no watermark to label from, so the next release has one.
+    if: >-
+      always() && !cancelled() &&
+      needs.resolve-deployed-range.outputs.advance == 'true' &&
+      needs.tag-issues-with-environment.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      moved: ${{ steps.store.outputs.moved }}
+    # One write at a time. The script compares again before writing, so a run that waited for a
+    # newer release does not move the watermark back.
+    concurrency:
+      group: at23-latest-deployed-sha
+      queue: max
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Store the watermark
+        id: store
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_VERSION_STORAGE_PAT }}
+          REPOSITORY: ${{ github.repository }}
+          APP_COMMIT: ${{ needs.record.outputs.app_commit }}
+          STORE: "true"
+          LABELLED_FROM: ${{ needs.resolve-deployed-range.outputs.from_sha }}
+        run: bash .github/scripts/compare-deployed-sha.sh
+
+  # The CI/CD Main badge shows the release that runs in at23. CI/CD Main only sets its color.
+  # Only for a release that moved the watermark, so an older result cannot move the badge back.
+  # The writes run in the order of the watermark moves, and one at a time with CI/CD Main's badge job.
+  update-deploy-badge:
+    name: Show ${{ needs.record.outputs.app_version }} on the CI/CD Main badge
+    needs: [ record, store-latest-deployed-sha ]
+    if: always() && needs.store-latest-deployed-sha.outputs.moved == 'true' && needs.record.outputs.app_version != ''
+    concurrency:
+      group: at23-deploy-badge
+      queue: max
+    permissions:
+      contents: write
+    uses: ./.github/workflows/workflow-update-deploy-badge.yml
+    with:
+      name: test
+      label: CI/CD Main
+      status: keep
+      version: ${{ needs.record.outputs.app_version }}
+
+  # A failed label or watermark job leaves the watermark where it is, so the next release labels
+  # the same PRs again, and a failed badge job leaves the old version. Reported so neither goes
+  # unnoticed.
+  report-record-failure:
+    name: Report the failed deploy records of ${{ needs.record.outputs.app_version }}
+    needs: [ record, resolve-deployed-range, tag-issues-with-environment, store-latest-deployed-sha, update-deploy-badge ]
+    if: >-
+      always() && !cancelled() && (
+        needs.resolve-deployed-range.result == 'failure' ||
+        needs.tag-issues-with-environment.result == 'failure' ||
+        needs.store-latest-deployed-sha.result == 'failure' ||
+        needs.update-deploy-badge.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Write the Slack message
+        env:
+          CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
+          APP_VERSION: ${{ needs.record.outputs.app_version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULTS: >-
+            Find the PRs: ${{ needs.resolve-deployed-range.result }},
+            label: ${{ needs.tag-issues-with-environment.result }},
+            watermark: ${{ needs.store-latest-deployed-sha.result }},
+            badge: ${{ needs.update-deploy-badge.result }}
+        run: |
+          jq -n \
+            --arg channel "${CHANNEL_ID}" \
+            --arg release "${APP_VERSION:-unknown}" \
+            --arg results "${RESULTS}" \
+            --arg run_url "${RUN_URL}" '
+            {
+              channel: $channel,
+              text: "Recording the at23 deploy of \($release) failed",
+              attachments: [{
+                color: "#FF0000",
+                blocks: [
+                  {type: "header", text: {type: "plain_text", text: "Recording the at23 deploy failed"}},
+                  {type: "section", text: {type: "mrkdwn", text: "*Release:* \($release)\n*Jobs:* \($results)"}},
+                  {type: "actions", elements: [
+                    {type: "button", text: {type: "plain_text", text: "View Run"}, url: $run_url}]}
+                ]
+              }]
+            }' > slack-payload.json
+
+      - name: Send the Slack message
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload-file-path: slack-payload.json
+
+  report-failure:
+    name: Report the failed rollout of ${{ needs.record.outputs.app_version || 'an unknown release' }}
+    needs: record
+    # Also when the release lookup failed, which must not hide the rollout failure.
+    if: ${{ always() && needs.record.outputs.outcome == 'failed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    # One report at a time, so two reports of the same failure cannot both miss the key below.
+    concurrency:
+      group: flux-rollout-failure-slack
+      queue: max
+    env:
+      ENVIRONMENT: ${{ needs.record.outputs.environment }}
+      REVISION: ${{ needs.record.outputs.revision }}
+      APP_VERSION: ${{ needs.record.outputs.app_version }}
+      EVENT_JSON: ${{ needs.record.outputs.event_json }}
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      # A stuck rollout reports again at every retry and for every new artifact. Send one
+      # message per resource and release, or per resource and failure text when the release
+      # is unknown, as for a source error.
+      - name: Make the message key
+        id: key
+        run: |
+          resource=$(jq -r '"\(.involvedObject.kind)/\(.involvedObject.name)"' <<< "${EVENT_JSON}")
+          if [ -n "${APP_VERSION}" ]; then
+            id="${APP_VERSION}"
+          else
+            id=$(jq -r '"\(.reason) \(.message)"' <<< "${EVENT_JSON}" | sha256sum | cut -c1-16)
+          fi
+          echo "resource=${resource}" >> "$GITHUB_OUTPUT"
+          echo "key=flux-rollout-failure-${ENVIRONMENT}-${resource//\//-}-${id}" >> "$GITHUB_OUTPUT"
+
+      - name: Look for an earlier message
+        id: earlier
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .flux-rollout-failure
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
+      - name: Write the Slack message
+        if: steps.earlier.outputs.cache-hit != 'true'
+        env:
+          RESOURCE: ${{ steps.key.outputs.resource }}
+          CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # Slack reads &, < and > as markup, even in a code block.
+          jq -n \
+            --arg channel "${CHANNEL_ID}" \
+            --arg environment "${ENVIRONMENT}" \
+            --arg resource "${RESOURCE}" \
+            --arg release "${APP_VERSION:-unknown}" \
+            --arg revision "${REVISION:-none}" \
+            --arg run_url "${RUN_URL}" \
+            --argjson event "${EVENT_JSON}" '
+            def escape: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            {
+              channel: $channel,
+              text: "Flux rollout failed in \($environment): \($resource)",
+              attachments: [{
+                color: "#FF0000",
+                blocks: [
+                  {type: "header", text: {type: "plain_text", text: "Flux rollout failed in \($environment)"}},
+                  {type: "section", text: {type: "mrkdwn", text: (
+                    "*Resource:* \($resource)\n*Release:* \($release)\n*Artifact:* \($revision)\n" +
+                    "*Reason:* \($event.reason)\n*Time:* \($event.timestamp)" | escape)}},
+                  {type: "section", text: {type: "mrkdwn", text: (
+                    "```" + ($event.message | gsub("`"; "") | escape | .[0:2900]) + "```")}},
+                  {type: "actions", elements: [
+                    {type: "button", text: {type: "plain_text", text: "View Run"}, url: $run_url}]}
+                ]
+              }]
+            }' > slack-payload.json
+
+      - name: Send the Slack message
+        if: steps.earlier.outputs.cache-hit != 'true'
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload-file-path: slack-payload.json
+
+      - name: Remember the message
+        if: steps.earlier.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .flux-rollout-failure
+          date -u +%Y-%m-%dT%H:%M:%SZ > .flux-rollout-failure/sent-at
+
+      - name: Save the message key
+        if: steps.earlier.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .flux-rollout-failure
+          key: ${{ steps.key.outputs.key }}

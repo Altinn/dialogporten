@@ -17,7 +17,7 @@ param workloadProfiles = [
   {
     name: 'Dedicated-D8'
     workloadProfileType: 'D8'
-    minimumCount: 3
+    minimumCount: 4
     maximumCount: 10
   }
 ]
@@ -76,7 +76,7 @@ param postgresConfiguration = {
   storage: {
     storageSizeGB: 16000
     type: 'PremiumV2_LRS'
-    iops: 24000
+    iops: 48000
     throughput: 1200
   }
   enableIndexTuning: false

@@ -6,7 +6,7 @@ public interface IPartyNameRegistry
 {
     Task<GetPartyNameResult> GetName(string externalIdWithPrefix, CancellationToken cancellationToken);
 
-    void CacheName(string actorId, string name);
+    Task CacheName(string actorId, string name);
 }
 
 [GenerateOneOf]

@@ -686,38 +686,6 @@
         },
         "type": "object"
       },
-      "V1CommonIdentifierLookup_EndUserIdentifierLookup": {
-        "additionalProperties": false,
-        "properties": {
-          "authorizationEvidence": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupAuthorizationEvidence"
-          },
-          "dialogId": {
-            "format": "guid",
-            "type": "string"
-          },
-          "instanceRef": {
-            "type": "string"
-          },
-          "party": {
-            "type": "string"
-          },
-          "serviceOwner": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
-          },
-          "serviceResource": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceResource"
-          },
-          "title": {
-            "items": {
-              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
-            },
-            "nullable": true,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "V1CommonIdentifierLookup_IdentifierLookupAuthorizationEvidence": {
         "additionalProperties": false,
         "properties": {
@@ -805,65 +773,6 @@
           },
           "orgNumber": {
             "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "V1CommonIdentifierLookup_IdentifierLookupServiceResource": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "isDelegable": {
-            "type": "boolean"
-          },
-          "minimumAuthenticationLevel": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "name": {
-            "items": {
-              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
-            },
-            "nullable": true,
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "V1CommonIdentifierLookup_ServiceOwnerIdentifierLookup": {
-        "additionalProperties": false,
-        "properties": {
-          "dialogId": {
-            "format": "guid",
-            "type": "string"
-          },
-          "instanceRef": {
-            "type": "string"
-          },
-          "nonSensitiveTitle": {
-            "items": {
-              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
-            },
-            "nullable": true,
-            "type": "array"
-          },
-          "party": {
-            "type": "string"
-          },
-          "serviceOwner": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
-          },
-          "serviceResource": {
-            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceResource"
-          },
-          "title": {
-            "items": {
-              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
-            },
-            "nullable": true,
-            "type": "array"
           }
         },
         "type": "object"
@@ -1078,6 +987,61 @@
                 "$ref": "#/components/schemas/V1EndUserCommon_AcceptedLanguages"
               }
             ]
+          }
+        },
+        "type": "object"
+      },
+      "V1EndUserDialogLookupQueriesGet_EndUserIdentifierLookup": {
+        "additionalProperties": false,
+        "properties": {
+          "authorizationEvidence": {
+            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupAuthorizationEvidence"
+          },
+          "dialogId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "instanceRef": {
+            "type": "string"
+          },
+          "party": {
+            "type": "string"
+          },
+          "serviceOwner": {
+            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
+          },
+          "serviceResource": {
+            "$ref": "#/components/schemas/V1EndUserDialogLookupQueriesGet_EndUserIdentifierLookupServiceResource"
+          },
+          "title": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "V1EndUserDialogLookupQueriesGet_EndUserIdentifierLookupServiceResource": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isDelegable": {
+            "type": "boolean"
+          },
+          "minimumAuthenticationLevel": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
           }
         },
         "type": "object"
@@ -3300,6 +3264,71 @@
                 "$ref": "#/components/schemas/V1EndUserCommon_AcceptedLanguages"
               }
             ]
+          }
+        },
+        "type": "object"
+      },
+      "V1ServiceOwnerDialogLookupQueriesGet_ServiceOwnerIdentifierLookup": {
+        "additionalProperties": false,
+        "properties": {
+          "dialogId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "instanceRef": {
+            "type": "string"
+          },
+          "nonSensitiveTitle": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "party": {
+            "type": "string"
+          },
+          "serviceOwner": {
+            "$ref": "#/components/schemas/V1CommonIdentifierLookup_IdentifierLookupServiceOwner"
+          },
+          "serviceResource": {
+            "$ref": "#/components/schemas/V1ServiceOwnerDialogLookupQueriesGet_ServiceOwnerIdentifierLookupServiceResource"
+          },
+          "title": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "V1ServiceOwnerDialogLookupQueriesGet_ServiceOwnerIdentifierLookupServiceResource": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isDelegable": {
+            "type": "boolean"
+          },
+          "minimumAuthenticationLevel": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "minimumSystemUserAuthenticationLevel": {
+            "description": "The minimum authentication level a system user needs for this service resource.\nIt equals the general minimum level unless the resource policy sets a lower level for system users.",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "name": {
+            "items": {
+              "$ref": "#/components/schemas/V1CommonLocalizations_Localization"
+            },
+            "nullable": true,
+            "type": "array"
           }
         },
         "type": "object"
@@ -8216,7 +8245,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1CommonIdentifierLookup_EndUserIdentifierLookup"
+                  "$ref": "#/components/schemas/V1EndUserDialogLookupQueriesGet_EndUserIdentifierLookup"
                 }
               }
             },
@@ -10190,7 +10219,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1CommonIdentifierLookup_ServiceOwnerIdentifierLookup"
+                  "$ref": "#/components/schemas/V1ServiceOwnerDialogLookupQueriesGet_ServiceOwnerIdentifierLookup"
                 }
               }
             },

@@ -92,8 +92,8 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
             .ToListAsync(cancellationToken);
 
         var split = rows.ToLookup(x =>
-            x.Resource.StartsWith(AltinnAuthorizationConstants.RolePrefix, OrdinalIgnoreCase) ? 'R' :
-            x.Resource.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase) ? 'P'
+            x.Subject.StartsWith(AltinnAuthorizationConstants.RolePrefix, OrdinalIgnoreCase) ? 'R' :
+            x.Subject.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase) ? 'P'
             : '\0' // matches neither: ignored
         );
 

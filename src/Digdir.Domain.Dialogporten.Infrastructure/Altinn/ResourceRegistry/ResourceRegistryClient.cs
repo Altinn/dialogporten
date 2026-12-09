@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
+using System.Runtime.Serialization;
 using System.Xml;
 using Altinn.Authorization.ABAC.Utils;
 using Altinn.Authorization.ABAC.Xacml;
@@ -227,13 +227,13 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
 
     private record ServiceResourceInformationCache(ServiceResourceInformation[] ServiceResourceInformation)
     {
-        [JsonIgnore]
+        [IgnoreDataMember]
         private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(() =>
             ServiceResourceInformation
                 .ToDictionary(x => x.ResourceId, StringComparer.OrdinalIgnoreCase)
         );
 
-        [JsonIgnore]
+        [IgnoreDataMember]
         public IReadOnlyDictionary<string, ServiceResourceInformation> ServiceResourceInformationByResourceId
             => _byResourceId.Value;
     }

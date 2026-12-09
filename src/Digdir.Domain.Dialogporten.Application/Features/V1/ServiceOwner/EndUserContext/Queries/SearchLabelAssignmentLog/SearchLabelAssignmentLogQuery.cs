@@ -1,6 +1,5 @@
 using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
-using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
@@ -43,8 +42,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
 
     public async Task<SearchLabelAssignmentLogResult> Handle(SearchLabelAssignmentLogQuery request, CancellationToken cancellationToken)
     {
-        var isAdmin = _userResourceRegistry.IsCurrentUserServiceOwnerAdmin();
-        var resourceIds = isAdmin ? [] : await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
+        var resourceIds = await _userResourceRegistry.GetCurrentUserResourceIds(cancellationToken);
 
         var dialog = await _db.WrapWithRepeatableRead((dbCtx, ct) =>
                 dbCtx.Dialogs
@@ -56,7 +54,7 @@ internal sealed class SearchLabelAssignmentLogQueryHandler : IRequestHandler<Sea
                     .Include(x => x.ServiceOwnerContext)
                         .ThenInclude(x => x.ServiceOwnerLabels)
                     .IgnoreQueryFilters()
-                    .WhereIf(!isAdmin, x => resourceIds.Contains(x.ServiceResource))
+                    .Where(x => resourceIds.Contains(x.ServiceResource))
                     .FirstOrDefaultAsync(x => x.Id == request.DialogId, cancellationToken: ct),
             cancellationToken);
 

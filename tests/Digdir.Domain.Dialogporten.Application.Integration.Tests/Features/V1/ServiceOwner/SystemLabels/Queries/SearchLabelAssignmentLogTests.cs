@@ -16,8 +16,6 @@ namespace Digdir.Domain.Dialogporten.Application.Integration.Tests.Features.V1.S
 [Collection(nameof(DialogCqrsCollectionFixture))]
 public class SearchLabelAssignmentLogTests(DialogApplication application) : ApplicationCollectionFixture(application)
 {
-    private const string AdminPerformedByActorId = "urn:altinn:organization:identifier-no:991825827";
-
     [Fact]
     public Task Search_With_EndUserId_Returns_Label_Assignment_Log() =>
         FlowBuilder.For(Application)
@@ -90,29 +88,6 @@ public class SearchLabelAssignmentLogTests(DialogApplication application) : Appl
             {
                 x.Count.Should().Be(3);
                 x.Should().BeInAscendingOrder(log => log.CreatedAt);
-            });
-
-    [Fact]
-    public Task Search_Returns_PerformedBy_Set_By_Admin() =>
-        FlowBuilder.For(Application)
-            .CreateSimpleDialog()
-            .AsAdminUser()
-            .SetSystemLabelsServiceOwner(command =>
-            {
-                command.EndUserId = null;
-                command.PerformedBy = new ActorDto
-                {
-                    ActorType = ActorType.Values.PartyRepresentative,
-                    ActorId = AdminPerformedByActorId
-                };
-                command.AddLabels = [SystemLabel.Values.Archive];
-            })
-            .SearchSystemLabelsServiceOwner()
-            .ExecuteAndAssert<List<LabelAssignmentLogDto>>(x =>
-            {
-                var log = x.Should().ContainSingle().Subject;
-                log.PerformedBy.ActorType.Should().Be(ActorType.Values.PartyRepresentative);
-                log.PerformedBy.ActorId.Should().Be(AdminPerformedByActorId);
             });
 
     [Fact]

@@ -14,7 +14,7 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
 {
     internal const string ReferencedPartyResourcesCacheName = "SubjectResourceReferencedPartyResources";
 
-    private const string ReferencedPartyResourcesCacheKey = ReferencedPartyResourcesCacheName + ":v1";
+    private const string ReferencedPartyResourcesCacheKey = ReferencedPartyResourcesCacheName + "_V1";
 
     private readonly DialogDbContext _dbContext;
     private readonly IServiceScopeFactory _scopeFactory;

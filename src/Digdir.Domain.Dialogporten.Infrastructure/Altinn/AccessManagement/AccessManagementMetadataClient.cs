@@ -11,7 +11,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
     private const string AccessPackagesEndpoint = "accessmanagement/api/v1/meta/info/accesspackages/export";
     public const string CacheName = "AccessManagementMetadata";
     private const string CacheKeyPrefix = "access-management-metadata:";
-    private const string MetadataCacheKey = CacheKeyPrefix + "assembled";
+    private const string MetadataCacheKey = CacheKeyPrefix + "assembled_V1";
 
     private static readonly string[] SupportedLanguages = ["nb", "en", "nn"];
 

@@ -24,13 +24,13 @@ internal sealed class ServiceOwnerNameRegistryClient : IServiceOwnerNameRegistry
 
     public async Task<ServiceOwnerInfo?> GetServiceOwnerInfo(string orgNumber, CancellationToken cancellationToken)
     {
-        var orgInfoByOrgNumber = await GetAllServiceOwnerInfo(cancellationToken);
+        var orgInfoByOrgNumber = await GetServiceOwnerInfo(cancellationToken);
         orgInfoByOrgNumber.TryGetValue(orgNumber, out var orgInfo);
 
         return orgInfo;
     }
 
-    public async Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetAllServiceOwnerInfo(
+    public async Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetServiceOwnerInfo(
         CancellationToken cancellationToken)
     {
         return await _cache.GetOrSetAsync<IReadOnlyDictionary<string, ServiceOwnerInfo>>(

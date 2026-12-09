@@ -73,7 +73,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
         var subjectsByResourceTask = _subjectResourceRepository.GetSubjectsForReferencedPartyResources(ct);
         var metadataTask = _accessManagementMetadata.GetMetadata(ct);
         var resourceInformationByResourceTask = _resourceRegistry.GetResourceInformation(ct);
-        var ownerInfoByOrgNumberTask = _serviceOwnerNameRegistry.GetAllServiceOwnerInfo(ct);
+        var ownerInfoByOrgNumberTask = _serviceOwnerNameRegistry.GetServiceOwnerInfo(ct);
         var minimumAuthenticationLevelsTask = _resourcePolicyInformationRepository.GetMinimumAuthenticationLevels(ct);
 
         await Task.WhenAll(
@@ -119,7 +119,11 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
         var resourceId = StripResourcePrefix(serviceResource);
 
         resourceInformationByResource.TryGetValue(serviceResource, out var resourceInformation);
-        ownerInfoByOrgNumber.TryGetValue(resourceInformation?.OwnerOrgNumber ?? string.Empty, out var ownerInfo);
+
+        var ownerOrgNumber = resourceInformation?.OwnerOrgNumber;
+        var ownerInfo = ownerOrgNumber is not null
+            ? ownerInfoByOrgNumber.GetValueOrDefault(ownerOrgNumber)
+            : null;
 
         var ownerCode = !string.IsNullOrWhiteSpace(ownerInfo?.ShortName)
             ? ownerInfo.ShortName
@@ -174,7 +178,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
                 .ToList(),
             ServiceOwner = new ServiceResourceMetadataServiceOwnerDto
             {
-                OrgNumber = resourceInformation?.OwnerOrgNumber ?? string.Empty,
+                OrgNumber = ownerOrgNumber ?? string.Empty,
                 Code = ownerCode,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: ownerInfo?.DisplayName,

@@ -4,7 +4,7 @@ public interface IServiceOwnerNameRegistry
 {
     Task<ServiceOwnerInfo?> GetServiceOwnerInfo(string orgNumber, CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetAllServiceOwnerInfo(CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetServiceOwnerInfo(CancellationToken cancellationToken);
 }
 
 public sealed class ServiceOwnerInfo

@@ -228,8 +228,10 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
     private record ServiceResourceInformationCache(ServiceResourceInformation[] ServiceResourceInformation)
     {
         [JsonIgnore]
-        private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(
-            ServiceResourceInformation.ToDictionary(x => x.ResourceId)
+        private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(() =>
+            ServiceResourceInformation
+                .ToHashSet()
+                .ToDictionary(x => x.ResourceId, StringComparer.OrdinalIgnoreCase)
         );
 
         [JsonIgnore]

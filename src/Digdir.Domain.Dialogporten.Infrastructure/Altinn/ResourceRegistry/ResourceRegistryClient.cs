@@ -17,7 +17,7 @@ namespace Digdir.Domain.Dialogporten.Infrastructure.Altinn.ResourceRegistry;
 /// </summary>
 internal sealed class ResourceRegistryClient : IResourceRegistry
 {
-    private const string ServiceResourceInformationCacheKey = "ServiceResourceInformationCacheKey_V4";
+    private const string ServiceResourceInformationCacheKey = "ServiceResourceInformationCacheKey_V5";
     private const string ResourceRegistryResourceEndpoint = "resourceregistry/api/v1/resource/";
     private const string AuthenticationLevelCategory = "urn:altinn:minimum-authenticationlevel";
     private const string AuthenticationLevelSystemUserCategory = "urn:altinn:minimum-authenticationlevel-systemuser";

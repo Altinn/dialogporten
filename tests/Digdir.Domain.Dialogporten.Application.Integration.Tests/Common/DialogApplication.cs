@@ -26,8 +26,7 @@ using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using Digdir.Library.Entity.Abstractions.Features.Lookup;
 using HotChocolate.Subscriptions;
 using MassTransit;
-using MediatR;
-using MediatR.NotificationPublishers;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -113,7 +112,6 @@ public class DialogApplication : IAsyncLifetime
 
         return serviceCollection
             .AddApplication(Substitute.For<IConfiguration>(), Substitute.For<IHostEnvironment>())
-            .ReplaceTransient<INotificationPublisher, ForeachAwaitPublisher>()
             .RemoveAll<IClock>()
             .AddSingleton<IClock>(Clock)
             .AddSingleton<IUser>(User)

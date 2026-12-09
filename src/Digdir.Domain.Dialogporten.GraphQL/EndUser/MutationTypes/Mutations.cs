@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.EndUserContext.
 using Digdir.Domain.Dialogporten.GraphQL.Common;
 using Digdir.Domain.Dialogporten.GraphQL.Common.Authorization;
 using HotChocolate.Authorization;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.MutationTypes;
 

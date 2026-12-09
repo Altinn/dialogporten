@@ -35,7 +35,7 @@ using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using FluentValidation;
 using HotChocolate.Subscriptions;
 using MassTransit;
-using MediatR;
+using Mediator;
 using MessagePack.Resolvers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -171,9 +171,6 @@ public static class InfrastructureExtensions
 
             // HttpClient
             .AddHttpClients(infrastructureSettings)
-
-            // Decorators
-            .Decorate(typeof(INotificationHandler<>), typeof(IdempotentNotificationHandler<>))
 
             // Feature Metrics
             .AddScoped<IFeatureMetricServiceResourceCache, FeatureMetricServiceResourceCache>();

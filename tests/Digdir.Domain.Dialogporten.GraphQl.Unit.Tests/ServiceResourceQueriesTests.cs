@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResources.Queries.Get;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Options;
 
 namespace Digdir.Domain.Dialogporten.GraphQl.Unit.Tests;
@@ -92,7 +92,7 @@ public class ServiceResourceQueriesTests
     {
         public object? LastRequest { get; private set; }
 
-        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        public ValueTask<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
         {
             LastRequest = request;
             object response = request switch
@@ -101,20 +101,28 @@ public class ServiceResourceQueriesTests
                 GetServiceResourceMetadataQuery => new GetServiceResourceMetadataDto(),
                 _ => throw new NotSupportedException()
             };
-            return Task.FromResult((TResponse)response);
+            return ValueTask.FromResult((TResponse)response);
         }
 
-        public Task<object?> Send(object request, CancellationToken cancellationToken = default) =>
+        public ValueTask<TResponse> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default)
-            where TRequest : IRequest =>
+        public ValueTask<TResponse> Send<TResponse>(IQuery<TResponse> query, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public ValueTask<object?> Send(object message, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) =>
+        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamCommand<TResponse> command, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamQuery<TResponse> query, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public IAsyncEnumerable<object?> CreateStream(object message, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 

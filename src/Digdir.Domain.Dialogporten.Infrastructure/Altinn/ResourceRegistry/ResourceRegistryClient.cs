@@ -230,7 +230,6 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
         [JsonIgnore]
         private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(() =>
             ServiceResourceInformation
-                .ToHashSet()
                 .ToDictionary(x => x.ResourceId, StringComparer.OrdinalIgnoreCase)
         );
 

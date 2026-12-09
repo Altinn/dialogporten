@@ -35,7 +35,7 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
     public async Task<(IdentifierLookupServiceResourcePresentation ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
         string serviceResource,
         string orgCode,
-        List<AcceptedLanguage>? acceptedLanguages,
+        IReadOnlyList<string>? languages,
         CancellationToken cancellationToken)
     {
         var resourceInformation = await _resourceRegistry.GetResourceInformation(serviceResource, cancellationToken);
@@ -58,8 +58,8 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
             .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
 
-        serviceResourceName.PruneLocalizations(acceptedLanguages);
-        serviceOwnerName.PruneLocalizations(acceptedLanguages);
+        serviceResourceName.PruneLocalizations(languages);
+        serviceOwnerName.PruneLocalizations(languages);
 
         return (
             new IdentifierLookupServiceResourcePresentation(

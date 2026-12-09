@@ -24,40 +24,28 @@ internal sealed class ServiceOwnerNameRegistryClient : IServiceOwnerNameRegistry
 
     public async Task<ServiceOwnerInfo?> GetServiceOwnerInfo(string orgNumber, CancellationToken cancellationToken)
     {
-        var orgInfoByOrgNumber = await GetServiceOwnerInfo([orgNumber], cancellationToken);
+        var orgInfoByOrgNumber = await GetAllServiceOwnerInfo(cancellationToken);
         orgInfoByOrgNumber.TryGetValue(orgNumber, out var orgInfo);
 
         return orgInfo;
     }
 
-    public async Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetServiceOwnerInfo(
-        IReadOnlyCollection<string> orgNumbers,
+    public async Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetAllServiceOwnerInfo(
         CancellationToken cancellationToken)
     {
-        var requestedOrgNumbers = orgNumbers
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        if (requestedOrgNumbers.Count == 0)
-        {
-            return new Dictionary<string, ServiceOwnerInfo>(StringComparer.OrdinalIgnoreCase);
-        }
-
-        var orgInfoByOrgNumber = await _cache.GetOrSetAsync(ServiceOwnerShortNameReferenceCacheKey, GetServiceOwnerInfo, token: cancellationToken);
-        return orgInfoByOrgNumber
-            .Where(x => requestedOrgNumbers.Contains(x.Key))
-            .ToDictionary(
-                x => x.Key,
-                x => x.Value,
-                StringComparer.OrdinalIgnoreCase);
+        return await _cache.GetOrSetAsync<IReadOnlyDictionary<string, ServiceOwnerInfo>>(
+            ServiceOwnerShortNameReferenceCacheKey,
+            GetServiceOwnerInfoFactory,
+            token: cancellationToken
+        );
     }
 
-    private async Task<Dictionary<string, ServiceOwnerInfo>> GetServiceOwnerInfo(CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<string, ServiceOwnerInfo>> GetServiceOwnerInfoFactory(CancellationToken ct)
     {
         const string searchEndpoint = "orgs/altinn-orgs.json";
 
         var response = await _client
-            .GetFromJsonEnsuredAsync<OrganizationRegistryResponse>(searchEndpoint, cancellationToken: cancellationToken);
+            .GetFromJsonEnsuredAsync<OrganizationRegistryResponse>(searchEndpoint, cancellationToken: ct);
 
         var serviceOwnerInfoByOrgNumber = response
             .Orgs

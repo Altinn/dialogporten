@@ -1,12 +1,8 @@
-namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
+using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 
-/// <summary>
-/// A single entry in the shared service-resource metadata catalogue: the resource's full URN paired with its
-/// fully-built, all-language metadata item. Items are immutable and shared across callers — apply per-request
-/// language pruning with <see cref="ServiceResourceMetadataPruneExtensions.PrunedCopy"/> (which copies), never
-/// by mutating the item in place.
-/// </summary>
-public sealed record ServiceResourceMetadataCatalogueEntry(string ResourceUrn, ServiceResourceMetadataItemDto Item);
+namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 
 /// <summary>
 /// Provides the caller-independent catalogue of all Dialogporten-referenced service resources, built once and
@@ -16,5 +12,9 @@ public sealed record ServiceResourceMetadataCatalogueEntry(string ResourceUrn, S
 /// </summary>
 public interface IServiceResourceMetadataCatalogue
 {
-    Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(CancellationToken cancellationToken);
+    Task<IReadOnlyList<ServiceResourceMetadataItemDto>> GetEntries(
+        AuthorizedServiceResources resources,
+        IReadOnlyList<string>? languages,
+        CancellationToken cancellationToken
+    );
 }

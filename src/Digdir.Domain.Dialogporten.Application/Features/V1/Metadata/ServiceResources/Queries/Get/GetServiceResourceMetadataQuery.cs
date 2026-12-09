@@ -1,4 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
+using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using MediatR;
@@ -24,11 +26,9 @@ internal sealed class GetServiceResourceMetadataQueryHandler : IRequestHandler<G
         GetServiceResourceMetadataQuery request,
         CancellationToken cancellationToken)
     {
-        // Full public catalogue: every referenced resource, from the shared cached catalogue, with localizations
-        // pruned into fresh per-request copies and re-sorted by the pruned (requested-language) name
-        // (see ToSortedPrunedItems).
-        var entries = await _catalogue.GetEntries(cancellationToken);
-        var items = entries.ToSortedPrunedItems(request.AcceptedLanguages);
-        return new GetServiceResourceMetadataDto { Items = items };
+        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
+        var resources = new AuthorizedServiceResources(IncludeFullCatalogue: true, ResourceUrns: []);
+        var items = await _catalogue.GetEntries(resources, languages, cancellationToken);
+        return Mapper.Map(items);
     }
 }

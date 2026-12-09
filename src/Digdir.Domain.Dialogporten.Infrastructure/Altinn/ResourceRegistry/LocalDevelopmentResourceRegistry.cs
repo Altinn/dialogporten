@@ -79,21 +79,11 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
                 LocalStatus));
     }
 
-    public virtual async Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
-        IReadOnlyCollection<string> serviceResourceIds,
+    public virtual Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
         CancellationToken cancellationToken)
     {
-        var resources = await Task.WhenAll(serviceResourceIds
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(x => GetResourceInformation(x, cancellationToken)));
-
-        return resources
-            .OfType<ServiceResourceInformation>()
-            .ToDictionary(
-                x => x.ResourceId,
-                x => x,
-                StringComparer.OrdinalIgnoreCase);
+        var resourceInformation = new Dictionary<string, ServiceResourceInformation>();
+        return Task.FromResult<IReadOnlyDictionary<string, ServiceResourceInformation>>(resourceInformation);
     }
 
     /// <summary>

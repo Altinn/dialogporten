@@ -1,4 +1,3 @@
-using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
@@ -62,7 +61,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
                                 first.Id,
                                 first.Urn,
                                 names,
-                                new LinkDto { Metadata = _metadataLinkProvider.GetRoleMetadataLink(first.Id) });
+                                _metadataLinkProvider.GetRoleMetadataLink(first.Id));
                         },
                         StringComparer.OrdinalIgnoreCase);
 
@@ -82,7 +81,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
                             return new AccessManagementAccessPackageMetadata(
                                 first.Urn,
                                 names,
-                                new LinkDto { Metadata = _metadataLinkProvider.GetAccessPackageMetadataLink(first.Urn) });
+                                _metadataLinkProvider.GetAccessPackageMetadataLink(first.Urn));
                         },
                         StringComparer.OrdinalIgnoreCase);
 

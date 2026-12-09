@@ -51,11 +51,11 @@ public class ServiceResourceMetadataCatalogueTests
 
         public Task<List<ServiceResourceMetadataItemDto>> BuildItems(
             IReadOnlyCollection<string> serviceResources,
-            List<AcceptedLanguage>? acceptedLanguages,
-            CancellationToken cancellationToken)
+            List<AcceptedLanguage>? languageChoices,
+            CancellationToken ct)
         {
             CallCount++;
-            LastAcceptedLanguages = acceptedLanguages;
+            LastAcceptedLanguages = languageChoices;
             var items = serviceResources
                 .Select(urn => new ServiceResourceMetadataItemDto
                 {

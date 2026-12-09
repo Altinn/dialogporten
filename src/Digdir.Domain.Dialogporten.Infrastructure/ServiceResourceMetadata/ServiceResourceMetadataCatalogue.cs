@@ -1,7 +1,7 @@
 using Digdir.Domain.Dialogporten.Application.Externals;
+using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
-using Microsoft.Extensions.DependencyInjection;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 
@@ -13,53 +13,46 @@ namespace Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 /// </summary>
 internal sealed class ServiceResourceMetadataCatalogue : IServiceResourceMetadataCatalogue
 {
-    internal const string CacheName = "ServiceResourceMetadataCatalogue";
-    private const string CacheKey = "all";
-
-    private readonly IFusionCache _cache;
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IServiceResourceMetadataItemBuilder _serviceResourceMetadataItemBuilder;
+    private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
 
     public ServiceResourceMetadataCatalogue(
-        IFusionCacheProvider cacheProvider,
-        IServiceScopeFactory scopeFactory)
+        IServiceResourceMetadataItemBuilder serviceResourceMetadataItemBuilder,
+        IPartyResourceReferenceRepository partyResourceReferenceRepository)
     {
-        ArgumentNullException.ThrowIfNull(cacheProvider);
-        ArgumentNullException.ThrowIfNull(scopeFactory);
-
-        var cache = cacheProvider.GetCache(CacheName);
-        ArgumentNullException.ThrowIfNull(cache);
-
-        _cache = cache;
-        _scopeFactory = scopeFactory;
+        _serviceResourceMetadataItemBuilder = serviceResourceMetadataItemBuilder;
+        _partyResourceReferenceRepository = partyResourceReferenceRepository;
     }
 
-    public async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(CancellationToken cancellationToken) =>
-        await _cache.GetOrSetAsync<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
-            CacheKey,
-            BuildCatalogue,
-            token: cancellationToken);
-
-    private async Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> BuildCatalogue(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ServiceResourceMetadataItemDto>> GetEntries(
+        AuthorizedServiceResources resources,
+        IReadOnlyList<string>? languages,
+        CancellationToken cancellationToken)
     {
-        // Build in a fresh DI scope rather than via injected (request-scoped) dependencies. This cache uses
-        // eager refresh, so the factory can run on a background task that outlives the request that triggered
-        // it; the item builder transitively resolves the request-scoped DialogDbContext (via
-        // SubjectResourceRepository), which would already be disposed by then -> ObjectDisposedException. A
-        // dedicated scope gives the (possibly background) build its own DbContext for its full lifetime.
-        await using var scope = _scopeFactory.CreateAsyncScope();
-        var itemBuilder = scope.ServiceProvider.GetRequiredService<IServiceResourceMetadataItemBuilder>();
-        var partyResourceReferenceRepository = scope.ServiceProvider.GetRequiredService<IPartyResourceReferenceRepository>();
+        var referencedResources = resources.IncludeFullCatalogue
+            ? await _partyResourceReferenceRepository.GetReferencedResources(cancellationToken)
+            : resources.ResourceUrns;
 
-        var referencedResources = await partyResourceReferenceRepository.GetReferencedResources(cancellationToken);
-
-        // acceptedLanguages: null => build the full, all-language items. Per-request language pruning is
-        // applied by the query handlers via PrunedCopy, so these cached items are never mutated.
-        var items = await itemBuilder.BuildItems(referencedResources, acceptedLanguages: null, cancellationToken);
+        var items = await _serviceResourceMetadataItemBuilder.BuildItems(
+            referencedResources,
+            languages,
+            cancellationToken
+        );
 
         return items
-            .Select(item => new ServiceResourceMetadataCatalogueEntry(
-                Domain.Common.Constants.ServiceResourcePrefix + item.ServiceResource.Id,
-                item))
+            .OrderBy(item => GetSortName(item.ServiceResource.Name), StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.ServiceResource.Id, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    /// <summary>
+    /// The display name to sort a localized name list by: prefers nb, then en, then the first entry, then empty.
+    /// Used both when building the all-language catalogue and when re-sorting per-request pruned copies, so the
+    /// two stay consistent.
+    /// </summary>
+    private static string GetSortName(List<LocalizationDto> localizations) =>
+        localizations.FirstOrDefault(x => x.LanguageCode is "nb")?.Value
+        ?? localizations.FirstOrDefault(x => x.LanguageCode is "en")?.Value
+        ?? localizations.FirstOrDefault()?.Value
+        ?? string.Empty;
 }

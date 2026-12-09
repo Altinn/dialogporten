@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 using System.Xml;
 using Altinn.Authorization.ABAC.Utils;
 using Altinn.Authorization.ABAC.Xacml;
@@ -46,8 +47,9 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
         string orgNumber,
         CancellationToken cancellationToken)
     {
-        var resources = await FetchServiceResources(cancellationToken);
-        return resources
+        var cache = await FetchServiceResources(cancellationToken);
+        return cache
+            .ServiceResourceInformation
             .Where(x => x.OwnerOrgNumber == orgNumber)
             .ToList();
     }
@@ -59,30 +61,15 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
         string serviceResourceId,
         CancellationToken cancellationToken)
     {
-        var resources = await GetResourceInformation([serviceResourceId], cancellationToken);
+        var resources = await GetResourceInformation(cancellationToken);
         return resources.GetValueOrDefault(serviceResourceId);
     }
 
     public async Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
-        IReadOnlyCollection<string> serviceResourceIds,
         CancellationToken cancellationToken)
     {
-        var requestedServiceResourceIds = serviceResourceIds
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        if (requestedServiceResourceIds.Count == 0)
-        {
-            return new Dictionary<string, ServiceResourceInformation>(StringComparer.OrdinalIgnoreCase);
-        }
-
-        var resources = await FetchServiceResources(cancellationToken);
-        return resources
-            .Where(x => requestedServiceResourceIds.Contains(x.ResourceId))
-            .ToDictionary(
-                x => x.ResourceId,
-                x => x,
-                StringComparer.OrdinalIgnoreCase);
+        var cache = await FetchServiceResources(cancellationToken);
+        return cache.ServiceResourceInformationByResourceId;
     }
 
     /// <summary>
@@ -147,6 +134,7 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
     {
         // Until we have an API in RR to fetch updated resources only, we have to fetch them all
         return (await FetchServiceResources(cancellationToken))
+            .ServiceResourceInformation
             .Select(x => new UpdatedResource(new Uri(x.ResourceId), DateTimeOffset.MinValue))
             .ToList();
     }
@@ -205,7 +193,7 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
 
     internal static int? GetMinimumSystemUserAuthenticationLevel(XacmlPolicy policy) => GetObligationIntValue(policy, AuthenticationLevelSystemUserCategory);
 
-    private async Task<ServiceResourceInformation[]> FetchServiceResources(CancellationToken cancellationToken)
+    private async Task<ServiceResourceInformationCache> FetchServiceResources(CancellationToken cancellationToken)
     {
         const string searchEndpoint = $"{ResourceRegistryResourceEndpoint}resourcelist?includeMigratedApps=true";
 
@@ -217,7 +205,7 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
                     .GetFromJsonEnsuredAsync<List<ResourceListResponse>>(searchEndpoint,
                         cancellationToken: cToken);
 
-                return response
+                var serviceResourceInformation = response
                     .Where(x => !string.IsNullOrWhiteSpace(x.HasCompetentAuthority.Organization))
                     .Where(x => !string.IsNullOrWhiteSpace(x.HasCompetentAuthority.OrgCode))
                     .Where(x => Application.Common.Authorization.Constants.SupportedResourceTypes.Contains(x.ResourceType))
@@ -231,8 +219,22 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
                         x.Delegable,
                         x.Status ?? string.Empty))
                     .ToArray();
+
+                return new ServiceResourceInformationCache(serviceResourceInformation);
             },
             token: cancellationToken);
+    }
+
+    private record ServiceResourceInformationCache(ServiceResourceInformation[] ServiceResourceInformation)
+    {
+        [JsonIgnore]
+        private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(
+            ServiceResourceInformation.ToDictionary(x => x.ResourceId)
+        );
+
+        [JsonIgnore]
+        public IReadOnlyDictionary<string, ServiceResourceInformation> ServiceResourceInformationByResourceId
+            => _byResourceId.Value;
     }
 
     private sealed class ResourceRegistryEntry

@@ -3,6 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 
 namespace Digdir.Domain.Dialogporten.Application.Unit.Tests;
@@ -51,7 +52,9 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
 
     private sealed class StubCatalogue(IReadOnlyList<string> resourceUrns) : IServiceResourceMetadataCatalogue
     {
-        public Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(
+            AuthorizedServiceResources authorized, List<AcceptedLanguage>? requestAcceptedLanguages,
+            CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
                 resourceUrns.Select(urn => new ServiceResourceMetadataCatalogueEntry(urn, CreateItem(urn))).ToList());
     }

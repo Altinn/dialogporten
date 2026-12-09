@@ -1,9 +1,12 @@
+using System.Collections.Frozen;
 using Digdir.Domain.Dialogporten.Application.Externals;
+using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Domain.SubjectResources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using ZiggyCreatures.Caching.Fusion;
+using static System.StringComparison;
 
 namespace Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories;
 
@@ -11,7 +14,7 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
 {
     internal const string ReferencedPartyResourcesCacheName = "SubjectResourceReferencedPartyResources";
 
-    private const string ReferencedPartyResourcesCacheKey = ReferencedPartyResourcesCacheName;
+    private const string ReferencedPartyResourcesCacheKey = ReferencedPartyResourcesCacheName + ":v1";
 
     private readonly DialogDbContext _dbContext;
     private readonly IServiceScopeFactory _scopeFactory;
@@ -56,18 +59,18 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
                 StringComparer.OrdinalIgnoreCase);
     }
 
-    public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> GetSubjectsForReferencedPartyResources(
+    public async Task<SubjectsForReferencedPartyResources> GetSubjectsForReferencedPartyResources(
         CancellationToken cancellationToken)
     {
         // The cached dictionary is treated as immutable and returned directly (no per-request copy).
         // Callers receive a read-only view, so the cached instance is protected from mutation.
-        return await _referencedPartyResourcesCache.GetOrSetAsync<Dictionary<string, IReadOnlyList<string>>>(
+        return await _referencedPartyResourcesCache.GetOrSetAsync<SubjectsForReferencedPartyResources>(
             ReferencedPartyResourcesCacheKey,
             FetchSubjectsForReferencedPartyResources,
             token: cancellationToken);
     }
 
-    private async Task<Dictionary<string, IReadOnlyList<string>>> FetchSubjectsForReferencedPartyResources(
+    private async Task<SubjectsForReferencedPartyResources> FetchSubjectsForReferencedPartyResources(
         CancellationToken cancellationToken)
     {
         const string sql =
@@ -84,9 +87,25 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
         await using var scope = _scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<DialogDbContext>();
 
-        return (await dbContext.Database
-                .SqlQueryRaw<SubjectResourceRow>(sql)
-                .ToListAsync(cancellationToken))
+        var rows = await dbContext.Database
+            .SqlQueryRaw<SubjectResourceRow>(sql)
+            .ToListAsync(cancellationToken);
+
+        var split = rows.ToLookup(x =>
+            x.Resource.StartsWith(AltinnAuthorizationConstants.RolePrefix, OrdinalIgnoreCase) ? 'R' :
+            x.Resource.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase) ? 'P'
+            : '\0' // matches neither: ignored
+        );
+
+        return new SubjectsForReferencedPartyResources(
+            RolesByResource: ToResourceMap(split['R']),
+            AccessPackagesByResource: ToResourceMap(split['P'])
+        );
+    }
+
+    private static Dictionary<string, IReadOnlyList<string>> ToResourceMap(IEnumerable<SubjectResourceRow> rows)
+    {
+        return rows
             .GroupBy(x => x.Resource, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 x => x.Key,

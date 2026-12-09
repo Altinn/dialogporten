@@ -31,7 +31,6 @@ using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogS
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Selection;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Strategies;
-using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using FluentValidation;
 using HotChocolate.Subscriptions;
 using MassTransit;
@@ -163,7 +162,6 @@ public static class InfrastructureExtensions
             .AddTransient<IResourcePolicyInformationRepository, ResourcePolicyInformationRepository>()
             .AddTransient<IMetadataLinkProvider, MetadataLinkProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
-            .AddTransient<IServiceResourceMetadataCatalogue, ServiceResourceMetadataCatalogue>()
 
             // Singleton
             .AddSingleton<INotificationProcessingContextFactory, NotificationProcessingContextFactory>()

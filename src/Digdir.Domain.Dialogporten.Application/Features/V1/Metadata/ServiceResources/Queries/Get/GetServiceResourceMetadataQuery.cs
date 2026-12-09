@@ -14,12 +14,12 @@ public sealed class GetServiceResourceMetadataQuery : IRequest<GetServiceResourc
 
 internal sealed class GetServiceResourceMetadataQueryHandler : IRequestHandler<GetServiceResourceMetadataQuery, GetServiceResourceMetadataDto>
 {
-    private readonly IServiceResourceMetadataCatalogue _catalogue;
+    private readonly IServiceResourceMetadataCatalogueBuilder _catalogueBuilder;
 
-    public GetServiceResourceMetadataQueryHandler(IServiceResourceMetadataCatalogue catalogue)
+    public GetServiceResourceMetadataQueryHandler(IServiceResourceMetadataCatalogueBuilder catalogueBuilder)
     {
-        ArgumentNullException.ThrowIfNull(catalogue);
-        _catalogue = catalogue;
+        ArgumentNullException.ThrowIfNull(catalogueBuilder);
+        _catalogueBuilder = catalogueBuilder;
     }
 
     public async Task<GetServiceResourceMetadataDto> Handle(
@@ -28,7 +28,7 @@ internal sealed class GetServiceResourceMetadataQueryHandler : IRequestHandler<G
     {
         var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         var resources = new AuthorizedServiceResources(IncludeFullCatalogue: true, ResourceUrns: []);
-        var items = await _catalogue.GetEntries(resources, languages, cancellationToken);
+        var items = await _catalogueBuilder.BuildCatalogueItems(resources, languages, cancellationToken);
         return Mapper.Map(items);
     }
 }

@@ -8,6 +8,10 @@ public static class ResourceLocalizationMapper
 {
     public static List<LocalizationDto> ToLocalizationDtos(
         IReadOnlyList<ResourceLocalization>? localizations,
+        string fallback) => ToLocalizationDtos(localizations, null, fallback);
+
+    public static List<LocalizationDto> ToLocalizationDtos(
+        IReadOnlyList<ResourceLocalization>? localizations,
         IReadOnlyList<string>? languages,
         string fallback
     )
@@ -28,7 +32,7 @@ public static class ResourceLocalizationMapper
 
     public static List<LocalizationDto> ToLocalizationDtos(
         IReadOnlyList<ResourceLocalization>? localizations,
-        IReadOnlyList<string>? languages
+        IReadOnlyList<string>? languages = null
     )
     {
         if (localizations is null) return [];

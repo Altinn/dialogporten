@@ -5,6 +5,7 @@ using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using FluentValidation.Results;
 using Mediator;
@@ -95,12 +96,12 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             languages,
             cancellationToken);
 
-        var title = IdentifierLookupTitleResolver.ToLocalizations(dialogData.Title);
+        var title = ResourceLocalizationMapper.ToLocalizationDtos(dialogData.Title);
         title.PruneLocalizations(languages);
 
         var nonSensitiveTitle = dialogData.NonSensitiveTitle is null
             ? null
-            : IdentifierLookupTitleResolver.ToLocalizations(dialogData.NonSensitiveTitle);
+            : ResourceLocalizationMapper.ToLocalizationDtos(dialogData.NonSensitiveTitle);
         nonSensitiveTitle?.PruneLocalizations(languages);
 
         return new ServiceOwnerIdentifierLookupDto

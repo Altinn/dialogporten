@@ -2,6 +2,7 @@ using Digdir.Domain.Dialogporten.Application.Common.Authorization;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
@@ -38,10 +39,10 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         IReadOnlyList<string>? languages,
         CancellationToken cancellationToken)
     {
-        var resourceInformation = await _resourceRegistry.GetResourceInformation(serviceResource, cancellationToken);
+        var resourceInfo = await _resourceRegistry.GetResourceInformation(serviceResource, cancellationToken);
 
-        var ownerOrgNumber = resourceInformation?.OwnerOrgNumber ?? string.Empty;
-        var ownerCode = resourceInformation?.OwnOrgShortName ?? orgCode;
+        var ownerOrgNumber = resourceInfo?.OwnerOrgNumber ?? string.Empty;
+        var ownerCode = resourceInfo?.OwnOrgShortName ?? orgCode;
 
         var ownerInfo = string.IsNullOrWhiteSpace(ownerOrgNumber)
             ? null
@@ -53,8 +54,8 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         }
 
         var resourceId = StripPrefix(serviceResource);
-        var serviceResourceName = ToLocalizationDtos(resourceInformation?.DisplayName, resourceId);
-        var serviceOwnerName = ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
+        var serviceResourceName = ResourceLocalizationMapper.ToLocalizationDtos(resourceInfo?.DisplayName, resourceId);
+        var serviceOwnerName = ResourceLocalizationMapper.ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
         var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
             .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
 
@@ -65,7 +66,7 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
             new IdentifierLookupServiceResourcePresentation(
                 resourceId,
                 serviceResourceName,
-                resourceInformation?.Delegable ?? false,
+                resourceInfo?.Delegable ?? false,
                 minimumAuthenticationLevels),
             new IdentifierLookupServiceOwnerDto
             {
@@ -81,28 +82,4 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
             ? serviceResource[Domain.Common.Constants.ServiceResourcePrefix.Length..]
             : serviceResource;
 
-    private static List<LocalizationDto> ToLocalizationDtos(
-        IReadOnlyList<ResourceLocalization>? values,
-        string fallback)
-    {
-        var localizations = values
-            ?.Where(x => !string.IsNullOrWhiteSpace(x.LanguageCode) && !string.IsNullOrWhiteSpace(x.Value))
-            .Select(x => new LocalizationDto
-            {
-                LanguageCode = x.LanguageCode,
-                Value = x.Value
-            })
-            .ToList() ?? [];
-
-        return localizations.Count > 0
-            ? localizations
-            :
-            [
-                new LocalizationDto
-                {
-                    LanguageCode = "nb",
-                    Value = fallback
-                }
-            ];
-    }
 }

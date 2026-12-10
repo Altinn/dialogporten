@@ -1,5 +1,5 @@
-using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
 
@@ -9,17 +9,8 @@ internal static class IdentifierLookupTitleResolver
         IdentifierLookupDialogData dialogData,
         int currentAuthenticationLevel,
         int minimumAuthenticationLevel) =>
-        ToLocalizations(
+       ResourceLocalizationMapper.ToLocalizationDtos(
             currentAuthenticationLevel < minimumAuthenticationLevel && dialogData.NonSensitiveTitle is not null
                 ? dialogData.NonSensitiveTitle
                 : dialogData.Title);
-
-    public static List<LocalizationDto> ToLocalizations(IEnumerable<ResourceLocalization> localizations) =>
-        localizations
-            .Select(x => new LocalizationDto
-            {
-                LanguageCode = x.LanguageCode,
-                Value = x.Value
-            })
-            .ToList();
 }

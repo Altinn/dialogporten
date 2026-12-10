@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.129.0](https://github.com/Altinn/dialogporten/compare/v1.128.1...v1.129.0) (2026-12-10)
+
+
+### Features
+
+* Add new endpoint for getting Label Logs as Service Owner ([#4649](https://github.com/Altinn/dialogporten/issues/4649)) ([9c0313c](https://github.com/Altinn/dialogporten/commit/9c0313c7225f55ccb21651cce844e22dd215052f))
+
+
+### Miscellaneous Chores
+
+* **ci:** use GitHub App token for manifest dispatch ([#4713](https://github.com/Altinn/dialogporten/issues/4713)) ([07349e5](https://github.com/Altinn/dialogporten/commit/07349e5b26e0b0dca02a62f80c0c1c78ebaec811))
+* **deps:** update aspnet base image to 10.0.16 and pin Microsoft.Bcl.Cryptography ([#4720](https://github.com/Altinn/dialogporten/issues/4720)) ([7c89512](https://github.com/Altinn/dialogporten/commit/7c8951206fcd505223a4df00fb9184142845fa64))
+* **deps:** update dependency microsoft.aspnetcore.mvc.newtonsoftjson to 10.0.16 [security] ([#4716](https://github.com/Altinn/dialogporten/issues/4716)) ([5f2fd3a](https://github.com/Altinn/dialogporten/commit/5f2fd3a9211c969a1df06c5f072bd3631cc90d2c))
+
 ## [1.128.1](https://github.com/Altinn/dialogporten/compare/v1.128.0...v1.128.1) (2026-12-09)
 
 

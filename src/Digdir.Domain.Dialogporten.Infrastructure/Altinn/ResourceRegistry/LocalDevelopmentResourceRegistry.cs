@@ -79,11 +79,24 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
                 LocalStatus));
     }
 
-    public virtual Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
-        CancellationToken cancellationToken
-    ) => throw new NotImplementedException(
-        $"{nameof(GetResourceInformation)} is not supported in {nameof(LocalDevelopmentResourceRegistry)}"
-    );
+    /// <summary>
+    /// Returns local fallback metadata for all service resources referenced by known dialogs.
+    /// </summary>
+    public virtual async Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
+        CancellationToken cancellationToken)
+    {
+        var serviceResources = await _db.Dialogs
+            .Select(x => x.ServiceResource)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        var resources = await Task.WhenAll(serviceResources.Select(x => GetResourceInformation(x, cancellationToken)));
+
+        return resources
+            .OfType<ServiceResourceInformation>()
+            .DistinctBy(x => x.ResourceId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.ResourceId, StringComparer.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Returns an empty subject-resource change stream in local development.

@@ -16,6 +16,8 @@
         <PackageReference Include="NSec.Cryptography" Version="25.4.0" />
         <PackageReference Include="Refit.HttpClientFactory" Version="10.2.0" />
         <PackageReference Include="Refit" Version="10.2.0" />
+        <!-- Pin transitive Microsoft.Bcl.Cryptography, a dependency of Microsoft.IdentityModel.Tokens, to a patched version. Remove once Microsoft.IdentityModel.Tokens' own Microsoft.Bcl.Cryptography dependency is at or above the version pinned here. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>

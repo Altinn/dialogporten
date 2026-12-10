@@ -1,5 +1,4 @@
 using AwesomeAssertions;
-using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResources.Queries.Get;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.Create;
 using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common;
@@ -7,7 +6,6 @@ using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common.Applicatio
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
-using NSubstitute;
 
 namespace Digdir.Domain.Dialogporten.Application.Integration.Tests.Features.V1.Metadata.ServiceResources.Queries.Get;
 
@@ -23,27 +21,6 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
         const string accessPackageSubject = "urn:altinn:accesspackage:dialog_lookup_package";
 
         await FlowBuilder.For(Application)
-            .ConfigureResourceRegistry(x =>
-                {
-                    var info = new ServiceResourceInformation(
-                        ResourceId: serviceResource,
-                        ResourceType: "type",
-                        OwnerOrgNumber: "123456789",
-                        OwnOrgShortName: "Name",
-                        DisplayName: [],
-                        Description: [],
-                        Delegable: false,
-                        Status: "active"
-                    );
-                    x.GetResourceInformation(serviceResource, Arg.Any<CancellationToken>()).Returns(info);
-                    x
-                        .GetResourceInformation(Arg.Any<CancellationToken>())
-                        .Returns(new Dictionary<string, ServiceResourceInformation>
-                        {
-                            [serviceResource] = info
-                        });
-                }
-            )
             .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
             .ExecuteAndAssert<CreateDialogSuccess>();
 

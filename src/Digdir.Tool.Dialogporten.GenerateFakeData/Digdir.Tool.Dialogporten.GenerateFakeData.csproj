@@ -17,6 +17,8 @@
 
     <ItemGroup>
         <PackageReference Include="Altinn.ApiClients.Maskinporten" Version="10.2.1" PrivateAssets="all" />
+        <!-- Pin transitive Microsoft.Bcl.Cryptography, a dependency of Microsoft.IdentityModel.Tokens, to a patched version. Remove once Microsoft.IdentityModel.Tokens' own Microsoft.Bcl.Cryptography dependency is at or above the version pinned here. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" PrivateAssets="all" />
         <ProjectReference Include="..\Digdir.Domain.Dialogporten.Application\Digdir.Domain.Dialogporten.Application.csproj"/>
     </ItemGroup>
 

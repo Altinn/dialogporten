@@ -69,5 +69,8 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
         Assert.False(roles.ContainsKey(referencedResourceForAccessPackageSubject));
         Assert.True(accessPackages.TryGetValue(referencedResourceForAccessPackageSubject, out var packageSubjects));
         Assert.Equal([accessPackageSubject], packageSubjects);
+
+        Assert.False(roles.ContainsKey(unreferencedResource));
+        Assert.False(accessPackages.ContainsKey(unreferencedResource));
     }
 }

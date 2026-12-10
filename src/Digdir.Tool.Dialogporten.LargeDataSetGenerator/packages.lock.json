@@ -29,10 +29,13 @@
           "Microsoft.Extensions.Logging.Abstractions": "10.0.0"
         }
       },
-      "MediatR.Contracts": {
+      "Mediator.Abstractions": {
         "type": "Transitive",
-        "resolved": "2.0.1",
-        "contentHash": "FYv95bNT4UwcNA+G/J1oX5OpRiSUxteXaUt2BJbRSdRNiIUNbggJF69wy6mnk2wYToaanpdXZdCwVylt96MpwQ=="
+        "resolved": "3.0.2",
+        "contentHash": "TytjnyN8gLObZBxkM7HHPFJF3LHtk6Y8mHW56ONuXRuVEK6Fmed3f0z79H9TpmoZQP2zQAIS4/0O9R2w0v02qw==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.0"
+        }
       },
       "Medo.Uuid7": {
         "type": "Transitive",
@@ -57,13 +60,13 @@
         "dependencies": {
           "DeterministicGuids": "[1.0.12, )",
           "Digdir.Library.Entity.Abstractions": "[1.0.0, )",
+          "Mediator.Abstractions": "[3.0.2, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, )"
         }
       },
       "digdir.library.entity.abstractions": {
         "type": "Project",
         "dependencies": {
-          "MediatR.Contracts": "[2.0.1, )",
           "Medo.Uuid7": "[3.4.0, )"
         }
       }

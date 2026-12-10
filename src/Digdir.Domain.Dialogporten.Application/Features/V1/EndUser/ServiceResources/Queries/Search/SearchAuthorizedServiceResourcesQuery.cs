@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 
@@ -34,7 +34,7 @@ internal sealed class SearchAuthorizedServiceResourcesQueryHandler
         _catalogueBuilder = catalogueBuilder;
     }
 
-    public async Task<SearchAuthorizedServiceResourcesDto> Handle(
+    public async ValueTask<SearchAuthorizedServiceResourcesDto> Handle(
         SearchAuthorizedServiceResourcesQuery request,
         CancellationToken cancellationToken)
     {

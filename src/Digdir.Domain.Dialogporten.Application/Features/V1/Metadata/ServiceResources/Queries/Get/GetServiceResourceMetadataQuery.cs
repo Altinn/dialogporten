@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResources.Queries.Get;
 
@@ -22,7 +22,7 @@ internal sealed class GetServiceResourceMetadataQueryHandler : IRequestHandler<G
         _catalogueBuilder = catalogueBuilder;
     }
 
-    public async Task<GetServiceResourceMetadataDto> Handle(
+    public async ValueTask<GetServiceResourceMetadataDto> Handle(
         GetServiceResourceMetadataQuery request,
         CancellationToken cancellationToken)
     {

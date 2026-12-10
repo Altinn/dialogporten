@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Domain.Common.EventPublisher;
 using MassTransit;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Service.Consumers;
 
@@ -17,7 +17,7 @@ public sealed class DomainEventConsumer<THandler, TEvent> : IConsumer<TEvent>
         _handler = handler;
     }
 
-    public Task Consume(ConsumeContext<TEvent> context) => _handler.Handle(context.Message, context.CancellationToken);
+    public Task Consume(ConsumeContext<TEvent> context) => _handler.Handle(context.Message, context.CancellationToken).AsTask();
 }
 
 public sealed class DomainEventConsumerDefinition<THandler, TEvent> : ConsumerDefinition<DomainEventConsumer<THandler, TEvent>>

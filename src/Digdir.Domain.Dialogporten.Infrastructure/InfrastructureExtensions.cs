@@ -34,7 +34,7 @@ using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogS
 using FluentValidation;
 using HotChocolate.Subscriptions;
 using MassTransit;
-using MediatR;
+using Mediator;
 using MessagePack.Resolvers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -161,6 +161,7 @@ public static class InfrastructureExtensions
             .AddTransient<ISubjectResourceRepository, SubjectResourceRepository>()
             .AddTransient<IResourcePolicyInformationRepository, ResourcePolicyInformationRepository>()
             .AddTransient<IMetadataLinkProvider, MetadataLinkProvider>()
+            .AddTransient<AuthorizedServiceResourcesProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
             .AddTransient<IAltinnAuthorization, AltinnAuthorizationClient>()
 
@@ -169,9 +170,6 @@ public static class InfrastructureExtensions
 
             // HttpClient
             .AddHttpClients(infrastructureSettings)
-
-            // Decorators
-            .Decorate(typeof(INotificationHandler<>), typeof(IdempotentNotificationHandler<>))
 
             // Feature Metrics
             .AddScoped<IFeatureMetricServiceResourceCache, FeatureMetricServiceResourceCache>();

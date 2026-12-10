@@ -8,7 +8,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using FluentValidation.Results;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 using OneOf;
 
@@ -51,7 +51,7 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         _logger = logger;
     }
 
-    public async Task<GetDialogLookupResult> Handle(GetDialogLookupQuery request, CancellationToken cancellationToken)
+    public async ValueTask<GetDialogLookupResult> Handle(GetDialogLookupQuery request, CancellationToken cancellationToken)
     {
         if (!InstanceRef.TryParse(request.InstanceRef, out var parsedInstanceRef))
         {

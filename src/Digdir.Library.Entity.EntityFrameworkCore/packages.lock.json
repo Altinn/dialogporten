@@ -14,11 +14,6 @@
           "Microsoft.Extensions.Logging": "10.0.15"
         }
       },
-      "MediatR.Contracts": {
-        "type": "Transitive",
-        "resolved": "2.0.1",
-        "contentHash": "FYv95bNT4UwcNA+G/J1oX5OpRiSUxteXaUt2BJbRSdRNiIUNbggJF69wy6mnk2wYToaanpdXZdCwVylt96MpwQ=="
-      },
       "Medo.Uuid7": {
         "type": "Transitive",
         "resolved": "3.4.0",
@@ -121,7 +116,6 @@
       "digdir.library.entity.abstractions": {
         "type": "Project",
         "dependencies": {
-          "MediatR.Contracts": "[2.0.1, )",
           "Medo.Uuid7": "[3.4.0, )"
         }
       }

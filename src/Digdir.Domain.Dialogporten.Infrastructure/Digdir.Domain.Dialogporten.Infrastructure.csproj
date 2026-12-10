@@ -35,6 +35,8 @@
         <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.NeueccMessagePack" Version="2.10.0" />
         <!-- Pin transitive MessagePack above the version NeueccMessagePack references, to pick up MessagePack security fixes. Remove once NeueccMessagePack's own MessagePack dependency is at or above the version pinned here. -->
         <PackageReference Include="MessagePack" Version="3.1.12" />
+        <!-- Pin transitive Microsoft.Bcl.Cryptography, a dependency of Microsoft.IdentityModel.Tokens, to a patched version. Remove once Microsoft.IdentityModel.Tokens' own Microsoft.Bcl.Cryptography dependency is at or above the version pinned here. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>

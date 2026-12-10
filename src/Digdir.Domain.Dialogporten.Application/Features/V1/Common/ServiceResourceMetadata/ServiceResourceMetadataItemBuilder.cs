@@ -14,7 +14,7 @@ public interface IServiceResourceMetadataCatalogueBuilder
     /// <summary>
     /// Builds enriched service resource metadata items for the given (full URN) resources.
     /// </summary>
-    Task<List<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
+    Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
         AuthorizedServiceResources authorizedServiceResources,
         IReadOnlyList<string>? languages,
         CancellationToken ct
@@ -46,6 +46,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
         ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
         ArgumentNullException.ThrowIfNull(accessManagementMetadata);
         ArgumentNullException.ThrowIfNull(metadataLinkProvider);
+        ArgumentNullException.ThrowIfNull(partyResourceReferenceRepository);
 
         _subjectResourceRepository = subjectResourceRepository;
         _resourceRegistry = resourceRegistry;
@@ -56,7 +57,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
         _partyResourceReferenceRepository = partyResourceReferenceRepository;
     }
 
-    public async Task<List<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
+    public async Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
         AuthorizedServiceResources authorizedServiceResources,
         IReadOnlyList<string>? languages,
         CancellationToken ct)

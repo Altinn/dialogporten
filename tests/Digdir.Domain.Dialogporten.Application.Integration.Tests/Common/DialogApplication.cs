@@ -56,6 +56,7 @@ public class DialogApplication : IAsyncLifetime
     internal static TestAltinnAuthorization AltinnAuthorization { get; } = new();
     internal static TestServiceResourceAuthorizer ServiceResourceAuthorizer { get; } = new();
     internal static TestPartyNameRegistry PartyNameRegistry { get; } = new();
+    internal static TestResourceRegistry ResourceRegistry { get; } = new();
     internal static TestApplicationSettings Settings { get; } = new();
 
     private readonly PostgreSqlContainer _dbContainer =
@@ -138,7 +139,9 @@ public class DialogApplication : IAsyncLifetime
             .AddScoped<IDialogDbContext>(x => x.GetRequiredService<DialogDbContext>())
             .AddTransient<ISubjectResourceRepository, SubjectResourceRepository>()
             .AddTransient<IResourcePolicyInformationRepository, ResourcePolicyInformationRepository>()
-            .AddScoped<IResourceRegistry, LocalDevelopmentResourceRegistry>()
+            .AddSingleton(ResourceRegistry)
+            .AddScoped<LocalDevelopmentResourceRegistry>()
+            .AddScoped<IResourceRegistry, RoutedResourceRegistry>()
             .AddScoped<IServiceOwnerNameRegistry>(_ => CreateServiceOwnerNameRegistrySubstitute())
             .AddScoped<IAccessManagementMetadata>(_ => CreateAccessManagementMetadataSubstitute())
             .AddScoped<IMetadataLinkProvider>(_ => CreateMetadataLinkProviderSubstitute())
@@ -300,6 +303,7 @@ public class DialogApplication : IAsyncLifetime
         AltinnAuthorization.Reset();
         ServiceResourceAuthorizer.Reset();
         PartyNameRegistry.Reset();
+        ResourceRegistry.Reset();
         Settings.Reset();
         _publishedEvents.Clear();
         await using var connection = new NpgsqlConnection(_dbContainer.GetConnectionString());

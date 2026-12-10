@@ -114,7 +114,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
         IReadOnlyDictionary<string, ServiceResourceInformation> resourceInformationByResource,
         IReadOnlyDictionary<string, ServiceOwnerInfo> ownerInfoByOrgNumber,
         IReadOnlyDictionary<string, MinimumAuthenticationLevels> minimumAuthenticationLevels,
-        IReadOnlyList<string>? langauges
+        IReadOnlyList<string>? languages
     )
     {
         var resourceId = StripResourcePrefix(serviceResource);
@@ -148,7 +148,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
                     .AuthenticationLevel,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: resourceInformation?.DisplayName,
-                    languages: langauges,
+                    languages: languages,
                     fallback: resourceId
                 ),
                 Links = new LinkDto { Metadata = _metadataLinkProvider.GetServiceResourceMetadataLink(resourceId) }
@@ -160,7 +160,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
                 .Select(x => new ServiceResourceMetadataRoleDto
                 {
                     Urn = x.Urn,
-                    Name = x.Name.Pruned(langauges),
+                    Name = x.Name.PrunedCopy(languages),
                     Links = new LinkDto { Metadata = x.Link }
                 })
                 .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
@@ -172,7 +172,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
                 .Select(x => new ServiceResourceMetadataAccessPackageDto
                 {
                     Urn = x.Urn,
-                    Name = x.Name.Pruned(langauges),
+                    Name = x.Name.PrunedCopy(languages),
                     Links = new LinkDto { Metadata = x.Link }
                 })
                 .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
@@ -183,7 +183,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
                 Code = ownerCode,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: ownerInfo?.DisplayName,
-                    languages: langauges,
+                    languages: languages,
                     fallback: ownerCode
                 ),
             }

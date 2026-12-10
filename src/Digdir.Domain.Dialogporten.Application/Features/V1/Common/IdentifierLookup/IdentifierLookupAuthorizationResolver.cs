@@ -174,14 +174,14 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
             case IdentifierLookupGrantType.Role:
                 if (metadata.RolesBySubject.TryGetValue(evidenceItem.Subject, out var role))
                 {
-                    evidenceItem.Name = role.Name.Pruned(languages);
+                    evidenceItem.Name = role.Name.PrunedCopy(languages);
                     evidenceItem.Links = new LinkDto { Metadata = role.Link };
                 }
                 break;
             case IdentifierLookupGrantType.AccessPackage:
                 if (metadata.AccessPackagesBySubject.TryGetValue(evidenceItem.Subject, out var accessPackage))
                 {
-                    evidenceItem.Name = accessPackage.Name.Pruned(languages);
+                    evidenceItem.Name = accessPackage.Name.PrunedCopy(languages);
                     evidenceItem.Links = new LinkDto { Metadata = accessPackage.Link };
                 }
                 break;

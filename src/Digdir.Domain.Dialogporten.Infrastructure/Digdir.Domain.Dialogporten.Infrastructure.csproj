@@ -52,10 +52,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="ServiceResourceMetadata\" />
-    </ItemGroup>
-
-    <ItemGroup>
         <EmbeddedResource Include="Persistence/Sql/**/*.sql" />
     </ItemGroup>
 

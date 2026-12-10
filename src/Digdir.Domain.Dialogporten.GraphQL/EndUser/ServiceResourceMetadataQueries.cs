@@ -29,7 +29,7 @@ public partial class Queries
 
             return new SearchAuthorizedServiceResourcesDto
             {
-                IsFullCatalogueFallback = includeUnauthorized,
+                IsFullCatalogueFallback = null,
                 Items = publicResult.Items
             };
         }

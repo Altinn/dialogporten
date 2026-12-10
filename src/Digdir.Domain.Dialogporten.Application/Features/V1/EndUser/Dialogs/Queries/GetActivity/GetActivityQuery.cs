@@ -85,7 +85,7 @@ internal sealed class GetActivityQueryHandler : IRequestHandler<GetActivityQuery
             return new EntityNotFound<DialogActivity>(request.ActivityId);
         }
 
-        activity.FilterActivityLocalizations(request.AcceptedLanguages);
+        activity.FilterActivityLocalizations(request.AcceptedLanguages?.GetPrioritizedLanguages());
         return activity.ToDto();
     }
 }

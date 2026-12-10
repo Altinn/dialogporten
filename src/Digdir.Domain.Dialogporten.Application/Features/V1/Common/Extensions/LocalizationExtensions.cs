@@ -97,7 +97,12 @@ internal static class LocalizationExtensions
     {
         var copy = localizations.ToList();
         copy.PruneLocalizations(acceptedLanguages);
-        return copy;
+        return copy.Select(x => new LocalizationDto
+        {
+            Value = x.Value,
+            LanguageCode = x.LanguageCode
+        })
+        .ToList();
     }
 
     public static void PruneLocalizations(this List<LocalizationDto>? localizations, IReadOnlyList<string>? acceptedLanguages)

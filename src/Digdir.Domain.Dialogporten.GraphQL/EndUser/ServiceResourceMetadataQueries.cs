@@ -10,31 +10,31 @@ namespace Digdir.Domain.Dialogporten.GraphQL.EndUser;
 
 public partial class Queries
 {
-    public async Task<GetServiceResourceMetadataDto> GetServiceResources(
+    public async Task<SearchAuthorizedServiceResourcesDto> GetServiceResources(
         [Service] ISender mediator,
         [Service] IOptionsSnapshot<ApplicationSettings> applicationSettings,
         [GlobalState(AcceptLanguage)] AcceptedLanguages? acceptLanguage,
+        string[]? parties = null,
+        bool includeUnauthorized = false,
         CancellationToken cancellationToken = default)
     {
-        if (!applicationSettings.Value.FeatureToggle.EnableGraphQlAuthorizedServiceResources)
+        if (includeUnauthorized || !applicationSettings.Value.FeatureToggle.EnableGraphQlAuthorizedServiceResources)
         {
-            throw new InvalidOperationException("EnableGraphQlAuthorizedServiceResources is disabled.");
+            // Full public catalogue: returns every referenced resource regardless of the caller's
+            // authorizations. Parties filter is ignored on this branch.
+            var publicResult = await mediator.Send(new GetServiceResourceMetadataQuery
+            {
+                AcceptedLanguages = acceptLanguage?.AcceptedLanguage
+            }, cancellationToken);
+
+            return new SearchAuthorizedServiceResourcesDto
+            {
+                IsFullCatalogueFallback = includeUnauthorized,
+                Items = publicResult.Items
+            };
         }
 
-        // Full public catalogue: returns every referenced resource regardless of the caller's
-        // authorizations. Parties filter is ignored on this branch.
-        return await mediator.Send(new GetServiceResourceMetadataQuery
-        {
-            AcceptedLanguages = acceptLanguage?.AcceptedLanguage
-        }, cancellationToken);
-    }
-
-    public async Task<SearchAuthorizedServiceResourcesDto> SearchServiceResources(
-        [Service] ISender mediator,
-        [GlobalState(AcceptLanguage)] AcceptedLanguages? acceptLanguage,
-        string[]? parties = null,
-        CancellationToken cancellationToken = default)
-    {
+        // Authorized branch: filtered to the caller's resources.
         return await mediator.Send(new SearchAuthorizedServiceResourcesQuery
         {
             AcceptedLanguages = acceptLanguage?.AcceptedLanguage,

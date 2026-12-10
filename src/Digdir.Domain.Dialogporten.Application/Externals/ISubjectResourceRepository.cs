@@ -16,7 +16,7 @@ public interface ISubjectResourceRepository
     Task<DateTimeOffset> GetLastUpdatedAt(TimeSpan? timeSkew = null, CancellationToken cancellationToken = default);
 }
 
-public record SubjectsForReferencedPartyResources(
+public sealed record SubjectsForReferencedPartyResources(
     Dictionary<string, IReadOnlyList<string>> RolesByResource,
     Dictionary<string, IReadOnlyList<string>> AccessPackagesByResource
 );

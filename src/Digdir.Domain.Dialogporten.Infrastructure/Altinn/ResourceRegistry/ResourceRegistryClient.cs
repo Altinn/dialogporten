@@ -225,7 +225,7 @@ internal sealed class ResourceRegistryClient : IResourceRegistry
             token: cancellationToken);
     }
 
-    private record ServiceResourceInformationCache(ServiceResourceInformation[] ServiceResourceInformation)
+    private sealed record ServiceResourceInformationCache(ServiceResourceInformation[] ServiceResourceInformation)
     {
         [IgnoreDataMember]
         private readonly Lazy<Dictionary<string, ServiceResourceInformation>> _byResourceId = new(() =>

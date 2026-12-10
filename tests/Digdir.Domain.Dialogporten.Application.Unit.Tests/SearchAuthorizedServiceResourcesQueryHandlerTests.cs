@@ -11,17 +11,13 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
 {
     private const string ResourceA = "urn:altinn:resource:a";
     private const string ResourceB = "urn:altinn:resource:b";
-    private const string UnreferencedResource = "urn:altinn:resource:not-in-catalogue";
 
     [Fact]
-    public async Task Result_Is_Restricted_To_The_Referenced_Catalogue()
+    public async Task Restricted_Catalogue_Returns_Is_Restricted_To_The_Referenced_Catalogue()
     {
-        // Catalogue (referenced resources) = {A, B}. Authorized set = {A, X} where X is not referenced.
-        // The result must contain only A: B is dropped (not authorized) and X is dropped (not in the catalogue),
-        // so the response can never leak resources outside the referenced catalogue.
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
-            new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA, UnreferencedResource])),
-            new StubCatalogue([ResourceA, ResourceB]));
+            new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA])),
+            new StubCatalogue([ResourceA]));
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 

@@ -293,6 +293,7 @@ public static class InfrastructureExtensions
             x.UsingAzureServiceBus((context, cfg) =>
             {
                 cfg.Host(builderContext.InfraSettings.MassTransit.Host);
+                cfg.ExcludeMediatorInterfacesFromTopology();
                 cfg.ConfigureEndpoints(context);
             });
         });
@@ -326,7 +327,7 @@ public static class InfrastructureExtensions
                 return;
             }
 
-            x.UsingAzureServiceBus();
+            x.UsingAzureServiceBus((_, cfg) => cfg.ExcludeMediatorInterfacesFromTopology());
         });
 
         new DummyRequestExecutorBuilder { Services = builderContext.Services }

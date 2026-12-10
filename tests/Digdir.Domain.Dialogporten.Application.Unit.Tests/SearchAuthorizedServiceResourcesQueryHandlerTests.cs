@@ -13,7 +13,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
     private const string ResourceB = "urn:altinn:resource:b";
 
     [Fact]
-    public async Task Restricted_Catalogue_Returns_Is_Restricted_To_The_Referenced_Catalogue()
+    public async Task Restricted_Catalogue_Returns_Null_As_IsFullCatalogueFallback()
     {
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
             new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA])),

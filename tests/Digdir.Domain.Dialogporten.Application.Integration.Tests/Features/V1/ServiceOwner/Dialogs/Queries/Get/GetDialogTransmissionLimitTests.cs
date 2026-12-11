@@ -90,7 +90,10 @@ public class GetDialogTransmissionLimitTests(DialogApplication application) : Ap
     [Fact]
     public async Task Get_And_Update_In_One_Scope_Should_Keep_Transmissions_Outside_The_Limit()
     {
-        // PATCH runs the GET and the update in one scope, so the update sees the dialog the GET loaded.
+        // PATCH runs the GET and the update in one scope, and FullDialogAggregateDataLoader is scoped and
+        // caches the dialogs it loads. The GET loads only the latest transmissions, so if it shared a cache
+        // with the update, the update would validate against that trimmed aggregate. Application.Send makes a
+        // new scope per request, so this test opens one scope itself and sends both requests through it.
         SetMaxTransmissions(1);
         var transmissions = CreateTransmissionTimes(count: 3);
         const string idempotentKey = "outside-the-limit";
@@ -99,6 +102,9 @@ public class GetDialogTransmissionLimitTests(DialogApplication application) : Ap
         var createResult = await Application.Send(createCommand, TestContext.Current.CancellationToken);
         var dialogId = createResult.AsT0.DialogId;
 
+        // The key belongs to the oldest transmission, which the GET leaves out. The update only answers
+        // Conflict if it checks the key against every transmission; against the GET's trimmed aggregate it
+        // misses the duplicate, and the unique index rejects the save as a DomainError instead.
         await using (var scope = Application.GetServiceProvider().CreateAsyncScope())
         {
             var sender = scope.ServiceProvider.GetRequiredService<ISender>();
@@ -112,6 +118,7 @@ public class GetDialogTransmissionLimitTests(DialogApplication application) : Ap
             duplicateKeyResult.Value.Should().BeOfType<Conflict>();
         }
 
+        // An update built from the trimmed GET must still succeed and keep the transmissions it did not see.
         await using (var scope = Application.GetServiceProvider().CreateAsyncScope())
         {
             var sender = scope.ServiceProvider.GetRequiredService<ISender>();

@@ -62,15 +62,14 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
         IReadOnlyList<string>? languages,
         CancellationToken ct)
     {
+        if (authorizedServiceResources is { IncludeFullCatalogue: false, ResourceUrns.Count: 0 }) return [];
+
         var referencedResources = await _partyResourceReferenceRepository.GetReferencedResources(ct);
         var serviceResources = authorizedServiceResources.IncludeFullCatalogue
             ? referencedResources
             : [.. referencedResources.Intersect(authorizedServiceResources.ResourceUrns, OrdinalIgnoreCase)];
 
-        if (serviceResources.Count == 0)
-        {
-            return [];
-        }
+        if (serviceResources.Count == 0) return [];
 
         var subjectsByResourceTask = _subjectResourceRepository.GetSubjectsForReferencedPartyResources(ct);
         var metadataTask = _accessManagementMetadata.GetMetadata(ct);

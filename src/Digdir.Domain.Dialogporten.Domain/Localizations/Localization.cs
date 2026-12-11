@@ -52,7 +52,7 @@ public sealed class Localization
     [return: NotNullIfNotNull(nameof(cultureCode))]
     public static string? NormalizeCultureCode(string? cultureCode)
     {
-        cultureCode = cultureCode?.Trim().Replace('_', '-').ToLowerInvariant().Split('-').FirstOrDefault();
+        cultureCode = cultureCode?.Trim().Replace('_', '-').ToLowerInvariant().Split('-').First();
         return cultureCode;
     }
 

@@ -16,11 +16,13 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
     private const string LocalStatus = "Active";
     private static readonly HashSet<ServiceResourceInformation> CachedResourceIds = new(new ServiceResourceInformationEqualityComparer());
     private readonly IDialogDbContext _db;
+    private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
 
-    public LocalDevelopmentResourceRegistry(IDialogDbContext db)
+    public LocalDevelopmentResourceRegistry(IDialogDbContext db, IPartyResourceReferenceRepository partyResourceReferenceRepository)
     {
         ArgumentNullException.ThrowIfNull(db);
         _db = db;
+        _partyResourceReferenceRepository = partyResourceReferenceRepository;
     }
 
     /// <summary>
@@ -85,11 +87,7 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
     public virtual async Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
         CancellationToken cancellationToken)
     {
-        var serviceResources = await _db.Dialogs
-            .Select(x => x.ServiceResource)
-            .Distinct()
-            .ToListAsync(cancellationToken);
-
+        var serviceResources = await _partyResourceReferenceRepository.GetReferencedResources(cancellationToken);
         var resources = await Task.WhenAll(serviceResources.Select(x => GetResourceInformation(x, cancellationToken)));
 
         return resources

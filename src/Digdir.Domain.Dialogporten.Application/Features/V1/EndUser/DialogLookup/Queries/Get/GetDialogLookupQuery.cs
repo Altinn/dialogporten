@@ -104,9 +104,9 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
 
         var title = IdentifierLookupTitleResolver.ResolveEndUserTitle(
             dialogData,
+            languages,
             authorization.Evidence.CurrentAuthenticationLevel,
             serviceResource.MinimumAuthenticationLevels.RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _)));
-        title.PruneLocalizations(languages);
 
         return new EndUserIdentifierLookupDto
         {

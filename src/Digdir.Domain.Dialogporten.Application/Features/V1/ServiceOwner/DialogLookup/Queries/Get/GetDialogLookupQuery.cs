@@ -96,13 +96,11 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             languages,
             cancellationToken);
 
-        var title = ResourceLocalizationMapper.ToLocalizationDtos(dialogData.Title);
-        title.PruneLocalizations(languages);
+        var title = ResourceLocalizationMapper.ToLocalizationDtos(dialogData.Title, languages);
 
         var nonSensitiveTitle = dialogData.NonSensitiveTitle is null
             ? null
-            : ResourceLocalizationMapper.ToLocalizationDtos(dialogData.NonSensitiveTitle);
-        nonSensitiveTitle?.PruneLocalizations(languages);
+            : ResourceLocalizationMapper.ToLocalizationDtos(dialogData.NonSensitiveTitle, languages);
 
         return new ServiceOwnerIdentifierLookupDto
         {

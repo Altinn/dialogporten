@@ -32,7 +32,7 @@ public static class ResourceLocalizationMapper
 
     public static List<LocalizationDto> ToLocalizationDtos(
         IReadOnlyList<ResourceLocalization>? localizations,
-        IReadOnlyList<string>? languages = null
+        IReadOnlyList<string>? languages
     )
     {
         if (localizations is null) return [];

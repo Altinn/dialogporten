@@ -9,7 +9,7 @@ using Constants = Digdir.Domain.Dialogporten.Domain.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 
-public interface IServiceResourceMetadataCatalogueBuilder
+public interface IServiceResourceMetadataItemBuilder
 {
     /// <summary>
     /// Builds enriched service resource metadata items for the given (full URN) resources.
@@ -21,7 +21,7 @@ public interface IServiceResourceMetadataCatalogueBuilder
     );
 }
 
-internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResourceMetadataCatalogueBuilder
+internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetadataItemBuilder
 {
     private readonly ISubjectResourceRepository _subjectResourceRepository;
     private readonly IResourceRegistry _resourceRegistry;
@@ -31,7 +31,7 @@ internal sealed class ServiceResourceMetadataCatalogueBuilder : IServiceResource
     private readonly IMetadataLinkProvider _metadataLinkProvider;
     private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
 
-    public ServiceResourceMetadataCatalogueBuilder(
+    public ServiceResourceMetadataItemBuilder(
         ISubjectResourceRepository subjectResourceRepository,
         IResourceRegistry resourceRegistry,
         IServiceOwnerNameRegistry serviceOwnerNameRegistry,

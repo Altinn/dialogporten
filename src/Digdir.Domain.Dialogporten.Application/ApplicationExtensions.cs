@@ -81,7 +81,7 @@ public static class ApplicationExtensions
             // Transient
             .AddTransient<IServiceResourceAuthorizer, ServiceResourceAuthorizer>()
             .AddTransient<IServiceResourceMinimumAuthenticationLevelResolver, ServiceResourceMinimumAuthenticationLevelResolver>()
-            .AddTransient<IServiceResourceMetadataCatalogueBuilder, ServiceResourceMetadataCatalogueBuilder>()
+            .AddTransient<IServiceResourceMetadataItemBuilder, ServiceResourceMetadataItemBuilder>()
             .AddTransient<IUserResourceRegistry, UserResourceRegistry>()
             .AddTransient<IUserRegistry, UserRegistry>()
             .AddTransient<IUserParties, UserParties>()

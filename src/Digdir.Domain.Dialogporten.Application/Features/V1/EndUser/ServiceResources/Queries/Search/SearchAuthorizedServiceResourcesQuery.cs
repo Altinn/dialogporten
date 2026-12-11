@@ -21,17 +21,17 @@ internal sealed class SearchAuthorizedServiceResourcesQueryHandler
     : IRequestHandler<SearchAuthorizedServiceResourcesQuery, SearchAuthorizedServiceResourcesDto>
 {
     private readonly IAuthorizedServiceResourcesProvider _authorizedServiceResourcesProvider;
-    private readonly IServiceResourceMetadataCatalogueBuilder _catalogueBuilder;
+    private readonly IServiceResourceMetadataItemBuilder _itemBuilder;
 
     public SearchAuthorizedServiceResourcesQueryHandler(
         IAuthorizedServiceResourcesProvider authorizedServiceResourcesProvider,
-        IServiceResourceMetadataCatalogueBuilder catalogueBuilder)
+        IServiceResourceMetadataItemBuilder itemBuilder)
     {
         ArgumentNullException.ThrowIfNull(authorizedServiceResourcesProvider);
-        ArgumentNullException.ThrowIfNull(catalogueBuilder);
+        ArgumentNullException.ThrowIfNull(itemBuilder);
 
         _authorizedServiceResourcesProvider = authorizedServiceResourcesProvider;
-        _catalogueBuilder = catalogueBuilder;
+        _itemBuilder = itemBuilder;
     }
 
     public async ValueTask<SearchAuthorizedServiceResourcesDto> Handle(
@@ -47,7 +47,7 @@ internal sealed class SearchAuthorizedServiceResourcesQueryHandler
         );
 
         var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
-        var items = await _catalogueBuilder.BuildCatalogueItems(resources, languages, cancellationToken);
+        var items = await _itemBuilder.BuildCatalogueItems(resources, languages, cancellationToken);
 
         return Mapper.Map(items, resources.IncludeFullCatalogue ? true : null);
     }

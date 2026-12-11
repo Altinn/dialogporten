@@ -13,7 +13,7 @@ namespace Digdir.Domain.Dialogporten.Application.Unit.Tests.Features.V1.Common.S
 /// the same instances on every call, and verify that the built items never reuse (and therefore can never
 /// mutate) any of the cached references.
 /// </summary>
-public class ServiceResourceMetadataCatalogueBuilderTest
+public class ServiceResourceMetadataItemBuilderTest
 {
     private const string Resource = "urn:altinn:resource:some-service";
     private const string RoleSubject = "urn:altinn:rolecode:dagl";
@@ -158,7 +158,7 @@ public class ServiceResourceMetadataCatalogueBuilderTest
 
         public IReadOnlyCollection<string> ReferencedResources { get; } = [Resource];
 
-        public ServiceResourceMetadataCatalogueBuilder CreateBuilder()
+        public ServiceResourceMetadataItemBuilder CreateBuilder()
         {
             var subjectResourceRepository = Substitute.For<ISubjectResourceRepository>();
             subjectResourceRepository
@@ -195,7 +195,7 @@ public class ServiceResourceMetadataCatalogueBuilderTest
                 .GetReferencedResources(Arg.Any<CancellationToken>())
                 .Returns(ReferencedResources);
 
-            return new ServiceResourceMetadataCatalogueBuilder(
+            return new ServiceResourceMetadataItemBuilder(
                 subjectResourceRepository,
                 resourceRegistry,
                 serviceOwnerNameRegistry,

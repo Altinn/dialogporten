@@ -17,7 +17,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
     {
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
             new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA])),
-            new StubCatalogue([ResourceA]));
+            new StubItem([ResourceA]));
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
@@ -31,7 +31,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
     {
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
             new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: true, [])),
-            new StubCatalogue([ResourceA, ResourceB]));
+            new StubItem([ResourceA, ResourceB]));
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
@@ -45,7 +45,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
             Task.FromResult(result);
     }
 
-    private sealed class StubCatalogue(IReadOnlyList<string> resourceUrns) : IServiceResourceMetadataCatalogueBuilder
+    private sealed class StubItem(IReadOnlyList<string> resourceUrns) : IServiceResourceMetadataItemBuilder
     {
         public Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
             AuthorizedServiceResources authorized,

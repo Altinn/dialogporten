@@ -91,15 +91,13 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
             .SqlQueryRaw<SubjectResourceRow>(sql)
             .ToListAsync(cancellationToken);
 
-        var split = rows.ToLookup(x =>
-            x.Subject.StartsWith(AltinnAuthorizationConstants.RolePrefix, OrdinalIgnoreCase) ? 'R' :
-            x.Subject.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase) ? 'P'
-            : '\0' // matches neither: ignored
-        );
+        var roles = rows.Where(x => x.Subject.StartsWith(AltinnAuthorizationConstants.RolePrefix, OrdinalIgnoreCase));
+        var accessPackages = rows
+            .Where(x => x.Subject.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase));
 
         return new SubjectsForReferencedPartyResources(
-            RolesByResource: ToResourceMap(split['R']),
-            AccessPackagesByResource: ToResourceMap(split['P'])
+            RolesByResource: ToResourceMap(roles),
+            AccessPackagesByResource: ToResourceMap(accessPackages)
         );
     }
 

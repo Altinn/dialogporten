@@ -9,14 +9,12 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 
 internal static class LocalizationExtensions
 {
-    public static void FilterDialogLocalizations(this DialogEntity dialog, List<AcceptedLanguage>? acceptedLanguages)
+    public static void FilterDialogLocalizations(this DialogEntity dialog, IReadOnlyList<string>? languages)
     {
-        if (acceptedLanguages is null or [])
+        if (languages is null or [])
         {
             return;
         }
-
-        var languages = acceptedLanguages.GetPrioritizedLanguages();
 
         foreach (var dialogContent in dialog.Content)
         {

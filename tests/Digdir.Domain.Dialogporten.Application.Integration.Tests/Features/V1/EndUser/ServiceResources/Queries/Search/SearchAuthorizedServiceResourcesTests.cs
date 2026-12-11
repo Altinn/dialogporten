@@ -85,7 +85,7 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         result.Items.Should().BeEmpty();
     }
 
-    [Fact(Skip = "Until we can mock Authorization on a lower level, this cant be checked.")]
+    [Fact]
     public async Task Does_Not_Return_Resources_Not_Referenced_By_Dialogporten()
     {
         // No dialog seeded for ResourceA, so it is not in the referenced catalogue. Even though the caller is

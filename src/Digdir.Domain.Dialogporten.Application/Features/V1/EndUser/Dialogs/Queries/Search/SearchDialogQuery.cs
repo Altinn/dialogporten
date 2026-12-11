@@ -236,9 +236,11 @@ internal sealed class SearchDialogQueryHandler : IRequestHandler<SearchDialogQue
             .Concat(contentByDialogIdTask.Result.Values.Select(x => x.Summary?.Value))
             .Concat(contentByDialogIdTask.Result.Values.Select(x => x.Title.Value))
             .Concat(latestActivitiesByDialogIdTask.Result.Values.Select(x => x?.Description));
+
+        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         foreach (var localizationSet in localizationSets)
         {
-            localizationSet.PruneLocalizations(request.AcceptedLanguages);
+            localizationSet.PruneLocalizations(languages);
         }
 
         var result = dialogs.ConvertTo(dialog =>

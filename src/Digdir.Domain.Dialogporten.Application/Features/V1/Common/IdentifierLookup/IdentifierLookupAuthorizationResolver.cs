@@ -1,3 +1,4 @@
+using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
@@ -41,7 +42,7 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
     /// </summary>
     public async Task<IdentifierLookupAuthorizationResolution> Resolve(IdentifierLookupDialogData dialogData,
         InstanceRef responseInstanceRef,
-        List<AcceptedLanguage>? acceptedLanguages,
+        IReadOnlyList<string>? languages,
         CancellationToken cancellationToken)
     {
         var currentAuthenticationLevel = _user.GetPrincipal().GetAuthenticationLevel();
@@ -92,7 +93,7 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
                 Subject = subject
             };
 
-            EnrichEvidenceItem(evidenceItem, metadata, acceptedLanguages);
+            EnrichEvidenceItem(evidenceItem, metadata, languages);
             evidenceItems.Add(evidenceItem);
         }
 
@@ -166,22 +167,22 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
     private static void EnrichEvidenceItem(
         IdentifierLookupAuthorizationEvidenceItemDto evidenceItem,
         AccessManagementMetadata metadata,
-        List<AcceptedLanguage>? acceptedLanguages)
+        IReadOnlyList<string>? languages)
     {
         switch (evidenceItem.GrantType)
         {
             case IdentifierLookupGrantType.Role:
                 if (metadata.RolesBySubject.TryGetValue(evidenceItem.Subject, out var role))
                 {
-                    evidenceItem.Name = role.Name.Pruned(acceptedLanguages);
-                    evidenceItem.Links = role.Links;
+                    evidenceItem.Name = role.Name.PrunedCopy(languages);
+                    evidenceItem.Links = new LinkDto { Metadata = role.Link };
                 }
                 break;
             case IdentifierLookupGrantType.AccessPackage:
                 if (metadata.AccessPackagesBySubject.TryGetValue(evidenceItem.Subject, out var accessPackage))
                 {
-                    evidenceItem.Name = accessPackage.Name.Pruned(acceptedLanguages);
-                    evidenceItem.Links = accessPackage.Links;
+                    evidenceItem.Name = accessPackage.Name.PrunedCopy(languages);
+                    evidenceItem.Links = new LinkDto { Metadata = accessPackage.Link };
                 }
                 break;
             case IdentifierLookupGrantType.ResourceDelegation:

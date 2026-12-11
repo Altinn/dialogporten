@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResources.Queries.Get;
+using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.Create;
 using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common;
 using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common.ApplicationFlow;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence;
@@ -21,7 +22,7 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
 
         await FlowBuilder.For(Application)
             .CreateSimpleDialog((x, _) => x.Dto.ServiceResource = serviceResource)
-            .ExecuteAsync();
+            .ExecuteAndAssert<CreateDialogSuccess>();
 
         using (var scope = Application.GetServiceProvider().CreateScope())
         {

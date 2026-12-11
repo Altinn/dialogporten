@@ -11,17 +11,13 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
 {
     private const string ResourceA = "urn:altinn:resource:a";
     private const string ResourceB = "urn:altinn:resource:b";
-    private const string UnreferencedResource = "urn:altinn:resource:not-in-catalogue";
 
     [Fact]
-    public async Task Result_Is_Restricted_To_The_Referenced_Catalogue()
+    public async Task Restricted_Catalogue_Returns_Null_As_IsFullCatalogueFallback()
     {
-        // Catalogue (referenced resources) = {A, B}. Authorized set = {A, X} where X is not referenced.
-        // The result must contain only A: B is dropped (not authorized) and X is dropped (not in the catalogue),
-        // so the response can never leak resources outside the referenced catalogue.
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
-            new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA, UnreferencedResource])),
-            new StubCatalogue([ResourceA, ResourceB]));
+            new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: false, [ResourceA])),
+            new StubItem([ResourceA]));
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
@@ -35,7 +31,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
     {
         var handler = new SearchAuthorizedServiceResourcesQueryHandler(
             new StubProvider(new AuthorizedServiceResources(IncludeFullCatalogue: true, [])),
-            new StubCatalogue([ResourceA, ResourceB]));
+            new StubItem([ResourceA, ResourceB]));
 
         var result = await handler.Handle(new SearchAuthorizedServiceResourcesQuery(), TestContext.Current.CancellationToken);
 
@@ -49,11 +45,13 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
             Task.FromResult(result);
     }
 
-    private sealed class StubCatalogue(IReadOnlyList<string> resourceUrns) : IServiceResourceMetadataCatalogue
+    private sealed class StubItem(IReadOnlyList<string> resourceUrns) : IServiceResourceMetadataItemBuilder
     {
-        public Task<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>> GetEntries(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<ServiceResourceMetadataCatalogueEntry>>(
-                resourceUrns.Select(urn => new ServiceResourceMetadataCatalogueEntry(urn, CreateItem(urn))).ToList());
+        public Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
+            AuthorizedServiceResources authorized,
+            IReadOnlyList<string>? languages,
+            CancellationToken ct
+        ) => Task.FromResult<IReadOnlyList<ServiceResourceMetadataItemDto>>(resourceUrns.Select(CreateItem).ToList());
     }
 
     private static ServiceResourceMetadataItemDto CreateItem(string fullUrn) => new()

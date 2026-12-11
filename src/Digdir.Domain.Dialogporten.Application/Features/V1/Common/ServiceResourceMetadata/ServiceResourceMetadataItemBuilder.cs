@@ -4,23 +4,21 @@ using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
-using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
+using static System.StringComparer;
+using Constants = Digdir.Domain.Dialogporten.Domain.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 
 public interface IServiceResourceMetadataItemBuilder
 {
     /// <summary>
-    /// Builds enriched service resource metadata items for the given (full URN) resources. The items are not
-    /// ordered here; display ordering (and per-request language pruning) is applied by the query handlers via
-    /// <c>ServiceResourceMetadataPruneExtensions.ToSortedPrunedItems</c>. Pass <paramref name="acceptedLanguages"/>
-    /// = null to build the full, all-language items (the form cached by
-    /// <see cref="IServiceResourceMetadataCatalogue"/>); pruning copies, so the shared cached items are never mutated.
+    /// Builds enriched service resource metadata items for the given (full URN) resources.
     /// </summary>
-    Task<List<ServiceResourceMetadataItemDto>> BuildItems(
-        IReadOnlyCollection<string> serviceResources,
-        List<AcceptedLanguage>? acceptedLanguages,
-        CancellationToken cancellationToken);
+    Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
+        AuthorizedServiceResources authorizedServiceResources,
+        IReadOnlyList<string>? languages,
+        CancellationToken ct
+    );
 }
 
 internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetadataItemBuilder
@@ -28,139 +26,112 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
     private readonly ISubjectResourceRepository _subjectResourceRepository;
     private readonly IResourceRegistry _resourceRegistry;
     private readonly IServiceOwnerNameRegistry _serviceOwnerNameRegistry;
-    private readonly IServiceResourceMinimumAuthenticationLevelResolver _minimumAuthenticationLevelResolver;
+    private readonly IResourcePolicyInformationRepository _resourcePolicyInformationRepository;
     private readonly IAccessManagementMetadata _accessManagementMetadata;
     private readonly IMetadataLinkProvider _metadataLinkProvider;
+    private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
 
     public ServiceResourceMetadataItemBuilder(
         ISubjectResourceRepository subjectResourceRepository,
         IResourceRegistry resourceRegistry,
         IServiceOwnerNameRegistry serviceOwnerNameRegistry,
-        IServiceResourceMinimumAuthenticationLevelResolver minimumAuthenticationLevelResolver,
+        IResourcePolicyInformationRepository resourcePolicyInformationRepository,
         IAccessManagementMetadata accessManagementMetadata,
-        IMetadataLinkProvider metadataLinkProvider)
+        IMetadataLinkProvider metadataLinkProvider,
+        IPartyResourceReferenceRepository partyResourceReferenceRepository)
     {
         ArgumentNullException.ThrowIfNull(subjectResourceRepository);
         ArgumentNullException.ThrowIfNull(resourceRegistry);
         ArgumentNullException.ThrowIfNull(serviceOwnerNameRegistry);
-        ArgumentNullException.ThrowIfNull(minimumAuthenticationLevelResolver);
+        ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
         ArgumentNullException.ThrowIfNull(accessManagementMetadata);
         ArgumentNullException.ThrowIfNull(metadataLinkProvider);
+        ArgumentNullException.ThrowIfNull(partyResourceReferenceRepository);
 
         _subjectResourceRepository = subjectResourceRepository;
         _resourceRegistry = resourceRegistry;
         _serviceOwnerNameRegistry = serviceOwnerNameRegistry;
-        _minimumAuthenticationLevelResolver = minimumAuthenticationLevelResolver;
+        _resourcePolicyInformationRepository = resourcePolicyInformationRepository;
         _accessManagementMetadata = accessManagementMetadata;
         _metadataLinkProvider = metadataLinkProvider;
+        _partyResourceReferenceRepository = partyResourceReferenceRepository;
     }
 
-    public async Task<List<ServiceResourceMetadataItemDto>> BuildItems(
-        IReadOnlyCollection<string> serviceResources,
-        List<AcceptedLanguage>? acceptedLanguages,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
+        AuthorizedServiceResources authorizedServiceResources,
+        IReadOnlyList<string>? languages,
+        CancellationToken ct)
     {
-        if (serviceResources.Count == 0)
-        {
-            return [];
-        }
+        if (authorizedServiceResources is { IncludeFullCatalogue: false, ResourceUrns.Count: 0 }) return [];
 
-        // These are awaited sequentially, not via Task.WhenAll: several of these dependencies resolve over
-        // the same scoped DbContext, which is not thread-safe. Running them concurrently throws
-        // "A second operation was started on this context instance". The underlying calls are cached, so
-        // the sequential cost is negligible.
-        var subjectsByResource = await _subjectResourceRepository.GetSubjectsForReferencedPartyResources(cancellationToken);
-        var metadata = await _accessManagementMetadata.GetMetadata(cancellationToken);
-        var resourceInformationByResource = await _resourceRegistry.GetResourceInformation(serviceResources, cancellationToken);
-        var minimumAuthenticationLevels = await _minimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevels(serviceResources, cancellationToken);
+        var referencedResources = await _partyResourceReferenceRepository.GetReferencedResources(ct);
+        var serviceResources = authorizedServiceResources.IncludeFullCatalogue
+            ? referencedResources
+            : [.. referencedResources.Intersect(authorizedServiceResources.ResourceUrns, OrdinalIgnoreCase)];
 
-        var ownerOrgNumbers = resourceInformationByResource.Values
-            .Select(x => x.OwnerOrgNumber)
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        var ownerInfoByOrgNumber = await _serviceOwnerNameRegistry.GetServiceOwnerInfo(ownerOrgNumbers, cancellationToken);
+        if (serviceResources.Count == 0) return [];
+
+        var subjectsByResourceTask = _subjectResourceRepository.GetSubjectsForReferencedPartyResources(ct);
+        var metadataTask = _accessManagementMetadata.GetMetadata(ct);
+        var resourceInformationByResourceTask = _resourceRegistry.GetResourceInformation(ct);
+        var ownerInfoByOrgNumberTask = _serviceOwnerNameRegistry.GetServiceOwnerInfo(ct);
+        var minimumAuthenticationLevelsTask = _resourcePolicyInformationRepository.GetMinimumAuthenticationLevels(ct);
+
+        await Task.WhenAll(
+            subjectsByResourceTask,
+            metadataTask,
+            resourceInformationByResourceTask,
+            ownerInfoByOrgNumberTask,
+            minimumAuthenticationLevelsTask
+        );
+
+        var subjectsByResource = await subjectsByResourceTask;
+        var metadata = await metadataTask;
+        var resourceInformationByResource = await resourceInformationByResourceTask;
+        var ownerInfoByOrgNumber = await ownerInfoByOrgNumberTask;
+        var minimumAuthenticationLevels = await minimumAuthenticationLevelsTask;
 
         return serviceResources
             .Select(resource => CreateItem(
-                resource,
-                subjectsByResource,
-                metadata,
-                resourceInformationByResource,
-                ownerInfoByOrgNumber,
-                minimumAuthenticationLevels,
-                acceptedLanguages))
-            // No ordering applied here: BuildItems feeds the cached catalogue, and the query handlers order per
-            // request (by the pruned, requested-language name) via ToSortedPrunedItems, so any order set here
-            // would just be discarded.
+                    resource,
+                    subjectsByResource,
+                    metadata,
+                    resourceInformationByResource,
+                    ownerInfoByOrgNumber,
+                    minimumAuthenticationLevels,
+                    languages
+                )
+            )
+            .OrderBy(item => GetSortName(item.ServiceResource.Name), CurrentCultureIgnoreCase)
+            .ThenBy(item => item.ServiceResource.Id, OrdinalIgnoreCase)
             .ToList();
     }
 
     private ServiceResourceMetadataItemDto CreateItem(
         string serviceResource,
-        IReadOnlyDictionary<string, IReadOnlyList<string>> subjectsByResource,
+        SubjectsForReferencedPartyResources subjects,
         AccessManagementMetadata metadata,
         IReadOnlyDictionary<string, ServiceResourceInformation> resourceInformationByResource,
         IReadOnlyDictionary<string, ServiceOwnerInfo> ownerInfoByOrgNumber,
         IReadOnlyDictionary<string, MinimumAuthenticationLevels> minimumAuthenticationLevels,
-        List<AcceptedLanguage>? acceptedLanguages)
+        IReadOnlyList<string>? languages
+    )
     {
-        resourceInformationByResource.TryGetValue(serviceResource, out var resourceInformation);
-        var ownerOrgNumber = resourceInformation?.OwnerOrgNumber ?? string.Empty;
-        var ownerCode = resourceInformation?.OwnOrgShortName ?? string.Empty;
-        ownerInfoByOrgNumber.TryGetValue(ownerOrgNumber, out var ownerInfo);
-
-        if (!string.IsNullOrWhiteSpace(ownerInfo?.ShortName))
-        {
-            ownerCode = ownerInfo.ShortName;
-        }
-
         var resourceId = StripResourcePrefix(serviceResource);
-        var serviceResourceName = ToLocalizationDtos(resourceInformation?.DisplayName, resourceId);
-        var serviceOwnerName = ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
-        serviceResourceName.PruneLocalizations(acceptedLanguages);
-        serviceOwnerName.PruneLocalizations(acceptedLanguages);
 
-        var subjects = subjectsByResource.GetValueOrDefault(serviceResource) ?? [];
-        var roles = subjects
-            .Where(x => x.StartsWith(AltinnAuthorizationConstants.RolePrefix, StringComparison.OrdinalIgnoreCase))
-            .Select(x => metadata.RolesBySubject.GetValueOrDefault(x))
-            .OfType<AccessManagementRoleMetadata>()
-            .DistinctBy(x => x.Urn, StringComparer.OrdinalIgnoreCase)
-            .Select(x => new
-            {
-                x.Urn,
-                Name = x.Name.Pruned(acceptedLanguages),
-                x.Links
-            })
-            // Roles/access packages are (re)ordered per request by PrunedCopy, so no ordering here.
-            .Select(x => new ServiceResourceMetadataRoleDto
-            {
-                Urn = x.Urn,
-                Name = x.Name,
-                Links = x.Links
-            })
-            .ToList();
+        resourceInformationByResource.TryGetValue(serviceResource, out var resourceInformation);
 
-        var accessPackages = subjects
-            .Where(x => x.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, StringComparison.OrdinalIgnoreCase))
-            .Select(x => metadata.AccessPackagesBySubject.GetValueOrDefault(x))
-            .OfType<AccessManagementAccessPackageMetadata>()
-            .DistinctBy(x => x.Urn, StringComparer.OrdinalIgnoreCase)
-            .Select(x => new
-            {
-                x.Urn,
-                Name = x.Name.Pruned(acceptedLanguages),
-                x.Links
-            })
-            .Select(x => new ServiceResourceMetadataAccessPackageDto
-            {
-                Urn = x.Urn,
-                Name = x.Name,
-                Links = x.Links
-            })
-            .ToList();
+        var ownerOrgNumber = resourceInformation?.OwnerOrgNumber;
+        var ownerInfo = ownerOrgNumber is not null
+            ? ownerInfoByOrgNumber.GetValueOrDefault(ownerOrgNumber)
+            : null;
+
+        var ownerCode = !string.IsNullOrWhiteSpace(ownerInfo?.ShortName)
+            ? ownerInfo.ShortName
+            : resourceInformation?.OwnOrgShortName ?? string.Empty;
+
+        var rolesForService = subjects.RolesByResource.GetValueOrDefault(serviceResource) ?? [];
+        var accessPackagesForService = subjects.AccessPackagesByResource.GetValueOrDefault(serviceResource) ?? [];
 
         return new ServiceResourceMetadataItemDto
         {
@@ -170,48 +141,66 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 ResourceType = resourceInformation?.ResourceType ?? string.Empty,
                 Status = resourceInformation?.Status ?? string.Empty,
                 IsDelegable = resourceInformation?.Delegable ?? false,
-                MinimumAuthenticationLevel = minimumAuthenticationLevels.GetValueOrDefault(serviceResource)?.AuthenticationLevel ?? 0,
-                Name = serviceResourceName,
+                MinimumAuthenticationLevel = minimumAuthenticationLevels.GetValueOrDefault(
+                        serviceResource,
+                        ServiceResourceMinimumAuthenticationLevelResolver.DefaultMinimumAuthenticationLevel
+                    )
+                    .AuthenticationLevel,
+                Name = ResourceLocalizationMapper.ToLocalizationDtos(
+                    localizations: resourceInformation?.DisplayName,
+                    languages: languages,
+                    fallback: resourceId
+                ),
                 Links = new LinkDto { Metadata = _metadataLinkProvider.GetServiceResourceMetadataLink(resourceId) }
             },
-            Roles = roles,
-            AccessPackages = accessPackages,
+            Roles = rolesForService
+                .Select(x => metadata.RolesBySubject.GetValueOrDefault(x))
+                .OfType<AccessManagementRoleMetadata>()
+                .DistinctBy(x => x.Urn, OrdinalIgnoreCase)
+                .Select(x => new ServiceResourceMetadataRoleDto
+                {
+                    Urn = x.Urn,
+                    Name = x.Name.PrunedCopy(languages),
+                    Links = new LinkDto { Metadata = x.Link }
+                })
+                .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
+                .ToList(),
+            AccessPackages = accessPackagesForService
+                .Select(x => metadata.AccessPackagesBySubject.GetValueOrDefault(x))
+                .OfType<AccessManagementAccessPackageMetadata>()
+                .DistinctBy(x => x.Urn, OrdinalIgnoreCase)
+                .Select(x => new ServiceResourceMetadataAccessPackageDto
+                {
+                    Urn = x.Urn,
+                    Name = x.Name.PrunedCopy(languages),
+                    Links = new LinkDto { Metadata = x.Link }
+                })
+                .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
+                .ToList(),
             ServiceOwner = new ServiceResourceMetadataServiceOwnerDto
             {
-                OrgNumber = ownerOrgNumber,
+                OrgNumber = ownerOrgNumber ?? string.Empty,
                 Code = ownerCode,
-                Name = serviceOwnerName
+                Name = ResourceLocalizationMapper.ToLocalizationDtos(
+                    localizations: ownerInfo?.DisplayName,
+                    languages: languages,
+                    fallback: ownerCode
+                ),
             }
         };
     }
 
     private static string StripResourcePrefix(string serviceResource)
-        => serviceResource.StartsWith(Domain.Common.Constants.ServiceResourcePrefix, StringComparison.OrdinalIgnoreCase)
-            ? serviceResource[Domain.Common.Constants.ServiceResourcePrefix.Length..]
+        => serviceResource.StartsWith(Constants.ServiceResourcePrefix, StringComparison.OrdinalIgnoreCase)
+            ? serviceResource[Constants.ServiceResourcePrefix.Length..]
             : serviceResource;
 
-    private static List<LocalizationDto> ToLocalizationDtos(
-        IReadOnlyList<ResourceLocalization>? values,
-        string fallback)
-    {
-        var localizations = values
-            ?.Where(x => !string.IsNullOrWhiteSpace(x.LanguageCode) && !string.IsNullOrWhiteSpace(x.Value))
-            .Select(x => new LocalizationDto
-            {
-                LanguageCode = x.LanguageCode,
-                Value = x.Value
-            })
-            .ToList() ?? [];
-
-        return localizations.Count > 0
-            ? localizations
-            :
-            [
-                new LocalizationDto
-                {
-                    LanguageCode = "nb",
-                    Value = fallback
-                }
-            ];
-    }
+    /// <summary>
+    /// The display name to sort a localized name list by: prefers nb, then en, then the first entry, then empty.
+    /// </summary>
+    private static string GetSortName(List<LocalizationDto> localizations) =>
+        localizations.FirstOrDefault(x => x.LanguageCode is "nb")?.Value
+        ?? localizations.FirstOrDefault(x => x.LanguageCode is "en")?.Value
+        ?? localizations.FirstOrDefault()?.Value
+        ?? string.Empty;
 }

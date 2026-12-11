@@ -16,6 +16,6 @@ public sealed class LocalizationDto
     public required string LanguageCode
     {
         get;
-        init => field = Localization.NormalizeCultureCode(value)!;
+        init => field = Localization.NormalizeCultureCode(value);
     } = null!;
 }

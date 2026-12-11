@@ -589,13 +589,19 @@ type ServiceOwnerSearchLimits {
 }
 
 type ServiceResourceMetadata {
+  """
+  Set to true only when Items is the full referenced catalogue returned as a fallback
+  instead of the caller's authorized subset: this happens when the caller is authorized to a very large
+  number of parties on an unfiltered request, so the authorized union is not computed. Absent/null for a
+  normal authorization-scoped result — supply a party filter to always get an authorization-scoped result.
+  """
   isFullCatalogueFallback: Boolean
   items: [ServiceResourceMetadataItem!]!
 }
 
 type ServiceResourceMetadataAccessPackage {
   urn: String!
-  name: [Localization!]!
+  name: [ServiceResourceMetadataLocalization!]!
   links: ServiceResourceMetadataLinks!
 }
 
@@ -610,16 +616,23 @@ type ServiceResourceMetadataLinks {
   metadata: String!
 }
 
+type ServiceResourceMetadataLocalization {
+  "The localized text (or URL if a front-channel embed)."
+  value: String!
+  "The language code of the localization in ISO 639-1 format."
+  languageCode: String!
+}
+
 type ServiceResourceMetadataRole {
   urn: String!
-  name: [Localization!]!
+  name: [ServiceResourceMetadataLocalization!]!
   links: ServiceResourceMetadataLinks!
 }
 
 type ServiceResourceMetadataServiceOwner {
   orgNumber: String!
   code: String!
-  name: [Localization!]!
+  name: [ServiceResourceMetadataLocalization!]!
 }
 
 type ServiceResourceMetadataServiceResource {
@@ -628,7 +641,7 @@ type ServiceResourceMetadataServiceResource {
   status: String!
   isDelegable: Boolean!
   minimumAuthenticationLevel: Int!
-  name: [Localization!]!
+  name: [ServiceResourceMetadataLocalization!]!
   links: ServiceResourceMetadataLinks!
 }
 

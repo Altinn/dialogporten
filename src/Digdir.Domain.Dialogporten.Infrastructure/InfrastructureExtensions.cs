@@ -31,7 +31,6 @@ using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogS
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Selection;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Strategies;
-using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using FluentValidation;
 using HotChocolate.Subscriptions;
 using MassTransit;
@@ -164,7 +163,7 @@ public static class InfrastructureExtensions
             .AddTransient<IMetadataLinkProvider, MetadataLinkProvider>()
             .AddTransient<AuthorizedServiceResourcesProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
-            .AddTransient<IServiceResourceMetadataCatalogue, ServiceResourceMetadataCatalogue>()
+            .AddTransient<IAltinnAuthorization, AltinnAuthorizationClient>()
 
             // Singleton
             .AddSingleton<INotificationProcessingContextFactory, NotificationProcessingContextFactory>()
@@ -371,7 +370,7 @@ public static class InfrastructureExtensions
             })
             .AddPolicyHandlerFromRegistry(PollyPolicy.DefaultHttpRetryPolicy);
 
-        services.AddMaskinportenHttpClient<IAltinnAuthorization, AltinnAuthorizationClient, SettingsJwkClientDefinition>(
+        services.AddMaskinportenHttpClient<IAltinnAuthorizationTransport, AltinnAuthorizationTransport, SettingsJwkClientDefinition>(
                 infrastructureSettings,
                 x => x.ClientSettings.ExhangeToAltinnToken = true)
             .ConfigureHttpClient((services, client) =>

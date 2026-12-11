@@ -1,61 +1,56 @@
-using Digdir.Domain.Dialogporten.GraphQL.EndUser.Common;
+using Digdir.Domain.Dialogporten.Application.Common;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.ServiceResourceMetadata;
 
-public sealed class ServiceResourceMetadata
+public sealed class ServiceResourceMetadataType : ObjectType<SearchAuthorizedServiceResourcesDto>
 {
-    /// <summary>
-    /// Set to <c>true</c> only when <see cref="Items"/> is the full referenced catalogue returned as a fallback
-    /// instead of the caller's authorized subset (the caller is authorized to too many parties on an unfiltered
-    /// request). Null otherwise — including when the full catalogue was explicitly requested (includeUnauthorized)
-    /// or for the public catalogue query. Supply a party filter for an authorization-scoped result.
-    /// </summary>
-    public bool? IsFullCatalogueFallback { get; set; }
-
-    public List<ServiceResourceMetadataItem> Items { get; set; } = [];
+    protected override void Configure(IObjectTypeDescriptor<SearchAuthorizedServiceResourcesDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadata");
 }
 
-public sealed class ServiceResourceMetadataItem
+public sealed class ServiceResourceMetadataItemType : ObjectType<ServiceResourceMetadataItemDto>
 {
-    public ServiceResourceMetadataServiceResource ServiceResource { get; set; } = null!;
-    public List<ServiceResourceMetadataRole> Roles { get; set; } = [];
-    public List<ServiceResourceMetadataAccessPackage> AccessPackages { get; set; } = [];
-    public ServiceResourceMetadataServiceOwner ServiceOwner { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<ServiceResourceMetadataItemDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataItem");
 }
 
-public sealed class ServiceResourceMetadataServiceResource
+public sealed class ServiceResourceMetadataServiceResourceType : ObjectType<ServiceResourceMetadataServiceResourceDto>
 {
-    public string Id { get; set; } = null!;
-    public string ResourceType { get; set; } = null!;
-    public string Status { get; set; } = null!;
-    public bool IsDelegable { get; set; }
-    public int MinimumAuthenticationLevel { get; set; }
-    public List<Localization> Name { get; set; } = [];
-    public ServiceResourceMetadataLinks Links { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<ServiceResourceMetadataServiceResourceDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataServiceResource");
 }
 
-public sealed class ServiceResourceMetadataRole
+public sealed class ServiceResourceMetadataRoleType : ObjectType<ServiceResourceMetadataRoleDto>
 {
-    public string Urn { get; set; } = null!;
-    public List<Localization> Name { get; set; } = [];
-    public ServiceResourceMetadataLinks Links { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<ServiceResourceMetadataRoleDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataRole");
 }
 
-public sealed class ServiceResourceMetadataAccessPackage
+public sealed class ServiceResourceMetadataAccessPackageType : ObjectType<ServiceResourceMetadataAccessPackageDto>
 {
-    public string Urn { get; set; } = null!;
-    public List<Localization> Name { get; set; } = [];
-    public ServiceResourceMetadataLinks Links { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<ServiceResourceMetadataAccessPackageDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataAccessPackage");
 }
 
-public sealed class ServiceResourceMetadataServiceOwner
+public sealed class ServiceResourceMetadataServiceOwnerType : ObjectType<ServiceResourceMetadataServiceOwnerDto>
 {
-    public string OrgNumber { get; set; } = null!;
-    public string Code { get; set; } = null!;
-    public List<Localization> Name { get; set; } = [];
+    protected override void Configure(IObjectTypeDescriptor<ServiceResourceMetadataServiceOwnerDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataServiceOwner");
 }
 
-public sealed class ServiceResourceMetadataLinks
+public sealed class ServiceResourceMetadataLinksType : ObjectType<LinkDto>
 {
-    public string Metadata { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<LinkDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataLinks");
+}
+
+// "Localization" is already taken by EndUser.Common.Localization, so the application
+// LocalizationDto gets its own name.
+public sealed class CatalogueLocalizationType : ObjectType<LocalizationDto>
+{
+    protected override void Configure(IObjectTypeDescriptor<LocalizationDto> descriptor) =>
+        descriptor.Name("ServiceResourceMetadataLocalization");
 }

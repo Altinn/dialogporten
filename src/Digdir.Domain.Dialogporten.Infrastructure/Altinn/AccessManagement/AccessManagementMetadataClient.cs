@@ -1,4 +1,3 @@
-using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
@@ -12,7 +11,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
     private const string AccessPackagesEndpoint = "accessmanagement/api/v1/meta/info/accesspackages/export";
     public const string CacheName = "AccessManagementMetadata";
     private const string CacheKeyPrefix = "access-management-metadata:";
-    private const string MetadataCacheKey = CacheKeyPrefix + "assembled";
+    private const string MetadataCacheKey = CacheKeyPrefix + "assembled_V1";
 
     private static readonly string[] SupportedLanguages = ["nb", "en", "nn"];
 
@@ -62,7 +61,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
                                 first.Id,
                                 first.Urn,
                                 names,
-                                new LinkDto { Metadata = _metadataLinkProvider.GetRoleMetadataLink(first.Id) });
+                                _metadataLinkProvider.GetRoleMetadataLink(first.Id));
                         },
                         StringComparer.OrdinalIgnoreCase);
 
@@ -82,7 +81,7 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
                             return new AccessManagementAccessPackageMetadata(
                                 first.Urn,
                                 names,
-                                new LinkDto { Metadata = _metadataLinkProvider.GetAccessPackageMetadataLink(first.Urn) });
+                                _metadataLinkProvider.GetAccessPackageMetadataLink(first.Urn));
                         },
                         StringComparer.OrdinalIgnoreCase);
 

@@ -1,4 +1,5 @@
-﻿namespace Digdir.Domain.Dialogporten.Domain.Localizations;
+﻿using System.Diagnostics.CodeAnalysis;
+namespace Digdir.Domain.Dialogporten.Domain.Localizations;
 
 public sealed class Localization
 {
@@ -41,16 +42,17 @@ public sealed class Localization
     public string LanguageCode
     {
         get;
-        set => field = NormalizeCultureCode(value)!;
+        set => field = NormalizeCultureCode(value);
     } = null!;
 
     // === Dependent relationships ===
     public Guid LocalizationSetId { get; set; }
     public LocalizationSet LocalizationSet { get; set; } = null!;
 
+    [return: NotNullIfNotNull(nameof(cultureCode))]
     public static string? NormalizeCultureCode(string? cultureCode)
     {
-        cultureCode = cultureCode?.Trim().Replace('_', '-').ToLowerInvariant().Split('-').FirstOrDefault();
+        cultureCode = cultureCode?.Trim().Replace('_', '-').ToLowerInvariant().Split('-').First();
         return cultureCode;
     }
 

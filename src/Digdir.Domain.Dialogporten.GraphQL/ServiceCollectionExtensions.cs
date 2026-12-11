@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         .AddQueryType<Queries>()
         .AddMutationType<Mutations>()
         .AddErrorTypes()
+        .AddServiceResourceMetadataTypes()
         .AddMaxExecutionDepthRule(12)
         .AddInstrumentation()
         // In HotChocolate 16 the root span is owned by ASP.NET Core, so we capture the operation name

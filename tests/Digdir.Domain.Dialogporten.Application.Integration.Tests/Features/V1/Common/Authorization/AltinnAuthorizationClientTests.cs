@@ -303,7 +303,6 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
         user.GetPrincipal().Returns(principal);
 
         return new AltinnAuthorizationClient(
-            new HttpClient(),
             cacheProvider,
             user,
             db,
@@ -311,12 +310,18 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
                 new ResourcePolicyInformationRepository(
                     db,
                     Application.GetServiceProvider().GetRequiredService<IServiceScopeFactory>(),
-                    cacheProvider)),
+                    cacheProvider
+                )
+            ),
             Substitute.For<IPartyResourceReferenceRepository>(),
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),
             Substitute.For<IOptionsMonitor<ApplicationSettings>>(),
-            Substitute.For<IPartyNameRegistry>()
+            Substitute.For<IPartyNameRegistry>(),
+            new AltinnAuthorizationTransport(
+                Substitute.For<ILogger<AltinnAuthorizationTransport>>(),
+                new HttpClient()
+            )
         );
     }
 
@@ -337,10 +342,6 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
         applicationSettings.CurrentValue.Returns(TestApplicationSettings.CreateDefault(featureToggle: featureToggle));
 
         return new AltinnAuthorizationClient(
-            new HttpClient(handler)
-            {
-                BaseAddress = new Uri("https://altinn.test")
-            },
             cacheProvider,
             user,
             Substitute.For<IDialogDbContext>(),
@@ -349,7 +350,11 @@ public class AltinnAuthorizationClientTests(DialogApplication application) : App
             Substitute.For<ILogger<AltinnAuthorizationClient>>(),
             Substitute.For<IServiceScopeFactory>(),
             applicationSettings,
-            Substitute.For<IPartyNameRegistry>()
+            Substitute.For<IPartyNameRegistry>(),
+            new AltinnAuthorizationTransport(
+                Substitute.For<ILogger<AltinnAuthorizationTransport>>(),
+                new HttpClient(handler) { BaseAddress = new Uri("https://altinn.test") }
+            )
         );
     }
 

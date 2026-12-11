@@ -5,6 +5,7 @@ using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using FluentValidation.Results;
 using Mediator;
@@ -88,19 +89,18 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             throw new UnreachableException("Resolved response instance reference is invalid.");
         }
 
+        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         var (serviceResource, serviceOwner) = await _presentationResolver.Resolve(
             dialogData.ServiceResource,
             dialogData.Org,
-            request.AcceptedLanguages,
+            languages,
             cancellationToken);
 
-        var title = IdentifierLookupTitleResolver.ToLocalizations(dialogData.Title);
-        title.PruneLocalizations(request.AcceptedLanguages);
+        var title = ResourceLocalizationMapper.ToLocalizationDtos(dialogData.Title, languages);
 
         var nonSensitiveTitle = dialogData.NonSensitiveTitle is null
             ? null
-            : IdentifierLookupTitleResolver.ToLocalizations(dialogData.NonSensitiveTitle);
-        nonSensitiveTitle?.PruneLocalizations(request.AcceptedLanguages);
+            : ResourceLocalizationMapper.ToLocalizationDtos(dialogData.NonSensitiveTitle, languages);
 
         return new ServiceOwnerIdentifierLookupDto
         {

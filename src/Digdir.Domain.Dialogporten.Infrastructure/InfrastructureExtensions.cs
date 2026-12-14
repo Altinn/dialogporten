@@ -276,6 +276,7 @@ public static class InfrastructureExtensions
             }
 
             ConfigureServiceBusHealthCheck(x);
+            x.DisableFaultPublishing();
 
             if (builderContext.Environment.IsDevelopment() && builderContext.DevSettings.UseInMemoryServiceBusTransport)
             {

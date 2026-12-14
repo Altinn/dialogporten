@@ -5,6 +5,6 @@ internal interface IIdentifierLookupPresentationResolver
     Task<(IdentifierLookupServiceResourcePresentation ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
         string serviceResource,
         string orgCode,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken cancellationToken);
 }

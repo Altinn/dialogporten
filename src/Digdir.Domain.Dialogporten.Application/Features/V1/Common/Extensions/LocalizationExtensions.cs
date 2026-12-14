@@ -9,74 +9,76 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 
 internal static class LocalizationExtensions
 {
-    public static void FilterDialogLocalizations(this DialogEntity dialog, IReadOnlyList<string>? languages)
+    public static void FilterDialogLocalizations(this DialogEntity dialog, IReadOnlyList<string>? acceptedLanguages)
     {
-        if (languages is null or [])
+        if (acceptedLanguages is null or [])
         {
             return;
         }
 
         foreach (var dialogContent in dialog.Content)
         {
-            dialogContent.Value.Localizations.PruneLocalizations(languages);
+            dialogContent.Value.Localizations.PruneLocalizations(acceptedLanguages);
         }
 
         foreach (var attachment in dialog.Attachments)
         {
-            attachment.DisplayName?.Localizations.PruneLocalizations(languages);
+            attachment.DisplayName?.Localizations.PruneLocalizations(acceptedLanguages);
         }
 
         foreach (var guiAction in dialog.GuiActions)
         {
-            guiAction.Title?.Localizations.PruneLocalizations(languages);
-            guiAction.Prompt?.Localizations.PruneLocalizations(languages);
+            guiAction.Title?.Localizations.PruneLocalizations(acceptedLanguages);
+            guiAction.Prompt?.Localizations.PruneLocalizations(acceptedLanguages);
         }
 
         foreach (var transmission in dialog.Transmissions)
         {
-            transmission.FilterTransmissionLocalizations(languages);
+            transmission.FilterTransmissionLocalizations(acceptedLanguages);
         }
 
         foreach (var activity in dialog.Activities)
         {
-            activity.FilterActivityLocalizations(languages);
+            activity.FilterActivityLocalizations(acceptedLanguages);
         }
     }
 
     public static void FilterTransmissionLocalizations(
         this DialogTransmission transmission,
-        IReadOnlyList<string>? languages
+        IReadOnlyList<string>? acceptedLanguages
     )
     {
-        if (languages is null or [])
+        if (acceptedLanguages is null or [])
         {
             return;
         }
 
         foreach (var dialogTransmissionContent in transmission.Content)
         {
-            dialogTransmissionContent.Value.Localizations.PruneLocalizations(languages);
+            dialogTransmissionContent.Value.Localizations.PruneLocalizations(acceptedLanguages);
         }
 
         foreach (var attachment in transmission.Attachments)
         {
-            attachment.DisplayName?.Localizations.PruneLocalizations(languages);
+            attachment.DisplayName?.Localizations.PruneLocalizations(acceptedLanguages);
         }
 
         foreach (var navigationalAction in transmission.NavigationalActions)
         {
-            navigationalAction.Title.Localizations.PruneLocalizations(languages);
+            navigationalAction.Title.Localizations.PruneLocalizations(acceptedLanguages);
         }
     }
 
-    public static void FilterActivityLocalizations(this DialogActivity activity, IReadOnlyList<string>? languages) =>
-            activity.Description?.Localizations.PruneLocalizations(languages);
+    public static void FilterActivityLocalizations(
+        this DialogActivity activity,
+        IReadOnlyList<string>? acceptedLanguages
+    ) => activity.Description?.Localizations.PruneLocalizations(acceptedLanguages);
 
-    public static void PruneLocalizations(this List<Localization>? localizations, IReadOnlyList<string>? languages)
+    public static void PruneLocalizations(this List<Localization>? localizations, IReadOnlyList<string>? acceptedLanguages)
     {
-        if (localizations is null or [] || languages is null or []) return;
+        if (localizations is null or [] || acceptedLanguages is null or []) return;
 
-        var preferredLanguage = FindPreferredLocalization(localizations, languages, x => x.LanguageCode);
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
 
         if (preferredLanguage is null) return;
 
@@ -84,11 +86,14 @@ internal static class LocalizationExtensions
         localizations.Add(preferredLanguage);
     }
 
-    public static void PruneLocalizations(this List<LocalizationDto>? localizations, IReadOnlyList<string>? languages)
+    public static void PruneLocalizations(
+        this List<LocalizationDto>? localizations,
+        IReadOnlyList<string>? acceptedLanguages
+    )
     {
         if (localizations is null or []) return;
 
-        var preferredLanguage = FindPreferredLocalization(localizations, languages, x => x.LanguageCode);
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
 
         if (preferredLanguage is null) return;
 
@@ -97,10 +102,10 @@ internal static class LocalizationExtensions
     }
     public static List<LocalizationDto> PrunedCopy(
         this IReadOnlyList<LocalizationDto> localizations,
-        IReadOnlyList<string>? languages)
+        IReadOnlyList<string>? acceptedLanguages)
     {
         if (localizations.Count == 0) return [];
-        var preferredLanguage = FindPreferredLocalization(localizations, languages, x => x.LanguageCode);
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
 
         if (preferredLanguage is not null)
         {
@@ -126,13 +131,13 @@ internal static class LocalizationExtensions
 
     public static T? FindPreferredLocalization<T>(
         IReadOnlyList<T> localizations,
-        IReadOnlyList<string>? languageChoices,
+        IReadOnlyList<string>? acceptedLanguages,
         Func<T, string> getLanguage
     ) where T : class
     {
-        if (languageChoices is null || localizations.Count == 0) return null;
+        if (acceptedLanguages is null || localizations.Count == 0) return null;
 
-        foreach (var language in languageChoices)
+        foreach (var language in acceptedLanguages)
         {
             foreach (var localization in localizations)
             {

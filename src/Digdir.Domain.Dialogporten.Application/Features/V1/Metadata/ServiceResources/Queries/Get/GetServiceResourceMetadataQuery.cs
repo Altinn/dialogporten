@@ -26,9 +26,9 @@ internal sealed class GetServiceResourceMetadataQueryHandler : IRequestHandler<G
         GetServiceResourceMetadataQuery request,
         CancellationToken cancellationToken)
     {
-        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
+        var acceptedLanguages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         var resources = new AuthorizedServiceResources(IncludeFullCatalogue: true, ResourceUrns: []);
-        var items = await _itemBuilder.BuildCatalogueItems(resources, languages, cancellationToken);
+        var items = await _itemBuilder.BuildCatalogueItems(resources, acceptedLanguages, cancellationToken);
         return Mapper.Map(items);
     }
 }

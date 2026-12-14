@@ -46,8 +46,8 @@ internal sealed class SearchAuthorizedServiceResourcesQueryHandler
             cancellationToken
         );
 
-        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
-        var items = await _itemBuilder.BuildCatalogueItems(resources, languages, cancellationToken);
+        var acceptedLanguages = request.AcceptedLanguages?.GetPrioritizedLanguages();
+        var items = await _itemBuilder.BuildCatalogueItems(resources, acceptedLanguages, cancellationToken);
 
         return Mapper.Map(items, resources.IncludeFullCatalogue ? true : null);
     }

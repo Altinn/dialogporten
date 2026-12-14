@@ -7,13 +7,13 @@ internal static class IdentifierLookupTitleResolver
 {
     public static List<LocalizationDto> ResolveEndUserTitle(
         IdentifierLookupDialogData dialogData,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         int currentAuthenticationLevel,
         int minimumAuthenticationLevel)
     {
         var title = currentAuthenticationLevel < minimumAuthenticationLevel && dialogData.NonSensitiveTitle is not null
             ? dialogData.NonSensitiveTitle
             : dialogData.Title;
-        return ResourceLocalizationMapper.ToLocalizationDtos(title, languages);
+        return ResourceLocalizationMapper.ToLocalizationDtos(title, acceptedLanguages);
     }
 }

@@ -84,11 +84,11 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             throw new UnreachableException("Resolved response instance reference is invalid.");
         }
 
-        var languages = request.AcceptedLanguages?.GetPrioritizedLanguages();
+        var acceptedLanguages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         var authorization = await _authorizationResolver.Resolve(
             dialogData,
             parsedResponseInstanceRef.Value,
-            languages,
+            acceptedLanguages,
             cancellationToken);
 
         if (!authorization.HasAccess)
@@ -99,12 +99,12 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         var (serviceResource, serviceOwner) = await _presentationResolver.Resolve(
             dialogData.ServiceResource,
             dialogData.Org,
-            languages,
+            acceptedLanguages,
             cancellationToken);
 
         var title = IdentifierLookupTitleResolver.ResolveEndUserTitle(
             dialogData,
-            languages,
+            acceptedLanguages,
             authorization.Evidence.CurrentAuthenticationLevel,
             serviceResource.MinimumAuthenticationLevel.RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _)));
 

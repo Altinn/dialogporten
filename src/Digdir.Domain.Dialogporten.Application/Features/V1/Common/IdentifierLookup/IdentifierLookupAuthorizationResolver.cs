@@ -42,7 +42,7 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
     /// </summary>
     public async Task<IdentifierLookupAuthorizationResolution> Resolve(IdentifierLookupDialogData dialogData,
         InstanceRef responseInstanceRef,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken cancellationToken)
     {
         var currentAuthenticationLevel = _user.GetPrincipal().GetAuthenticationLevel();
@@ -93,7 +93,7 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
                 Subject = subject
             };
 
-            EnrichEvidenceItem(evidenceItem, metadata, languages);
+            EnrichEvidenceItem(evidenceItem, metadata, acceptedLanguages);
             evidenceItems.Add(evidenceItem);
         }
 
@@ -167,21 +167,21 @@ internal sealed class IdentifierLookupAuthorizationResolver : IIdentifierLookupA
     private static void EnrichEvidenceItem(
         IdentifierLookupAuthorizationEvidenceItemDto evidenceItem,
         AccessManagementMetadata metadata,
-        IReadOnlyList<string>? languages)
+        IReadOnlyList<string>? acceptedLanguages)
     {
         switch (evidenceItem.GrantType)
         {
             case IdentifierLookupGrantType.Role:
                 if (metadata.RolesBySubject.TryGetValue(evidenceItem.Subject, out var role))
                 {
-                    evidenceItem.Name = role.Name.PrunedCopy(languages);
+                    evidenceItem.Name = role.Name.PrunedCopy(acceptedLanguages);
                     evidenceItem.Links = new LinkDto { Metadata = role.Link };
                 }
                 break;
             case IdentifierLookupGrantType.AccessPackage:
                 if (metadata.AccessPackagesBySubject.TryGetValue(evidenceItem.Subject, out var accessPackage))
                 {
-                    evidenceItem.Name = accessPackage.Name.PrunedCopy(languages);
+                    evidenceItem.Name = accessPackage.Name.PrunedCopy(acceptedLanguages);
                     evidenceItem.Links = new LinkDto { Metadata = accessPackage.Link };
                 }
                 break;

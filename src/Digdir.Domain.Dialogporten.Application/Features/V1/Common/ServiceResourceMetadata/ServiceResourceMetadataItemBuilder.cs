@@ -16,7 +16,7 @@ public interface IServiceResourceMetadataItemBuilder
     /// </summary>
     Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
         AuthorizedServiceResources authorizedServiceResources,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken ct
     );
 }
@@ -59,7 +59,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
 
     public async Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
         AuthorizedServiceResources authorizedServiceResources,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken ct)
     {
         if (authorizedServiceResources is { IncludeFullCatalogue: false, ResourceUrns.Count: 0 }) return [];
@@ -99,7 +99,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                     resourceInformationByResource,
                     ownerInfoByOrgNumber,
                     minimumAuthenticationLevels,
-                    languages
+                    acceptedLanguages
                 )
             )
             .OrderBy(item => GetSortName(item.ServiceResource.Name), CurrentCultureIgnoreCase)
@@ -114,7 +114,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
         IReadOnlyDictionary<string, ServiceResourceInformation> resourceInformationByResource,
         IReadOnlyDictionary<string, ServiceOwnerInfo> ownerInfoByOrgNumber,
         MinimumAuthenticationLevels minimumAuthenticationLevels,
-        IReadOnlyList<string>? languages
+        IReadOnlyList<string>? acceptedLanguages
     )
     {
         var resourceId = StripResourcePrefix(serviceResource);
@@ -146,7 +146,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                     .AuthenticationLevel,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: resourceInformation?.DisplayName,
-                    languages: languages,
+                    acceptedLanguages: acceptedLanguages,
                     fallback: resourceId
                 ),
                 Links = new LinkDto { Metadata = _metadataLinkProvider.GetServiceResourceMetadataLink(resourceId) }
@@ -158,7 +158,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 .Select(x => new ServiceResourceMetadataRoleDto
                 {
                     Urn = x.Urn,
-                    Name = x.Name.PrunedCopy(languages),
+                    Name = x.Name.PrunedCopy(acceptedLanguages),
                     Links = new LinkDto { Metadata = x.Link }
                 })
                 .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
@@ -170,7 +170,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 .Select(x => new ServiceResourceMetadataAccessPackageDto
                 {
                     Urn = x.Urn,
-                    Name = x.Name.PrunedCopy(languages),
+                    Name = x.Name.PrunedCopy(acceptedLanguages),
                     Links = new LinkDto { Metadata = x.Link }
                 })
                 .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
@@ -181,7 +181,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 Code = ownerCode,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: ownerInfo?.DisplayName,
-                    languages: languages,
+                    acceptedLanguages: acceptedLanguages,
                     fallback: ownerCode
                 ),
             }

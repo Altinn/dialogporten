@@ -12,11 +12,11 @@ public static class ResourceLocalizationMapper
 
     public static List<LocalizationDto> ToLocalizationDtos(
         IReadOnlyList<ResourceLocalization>? localizations,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         string fallback
     )
     {
-        var dtos = ToLocalizationDtos(localizations, languages);
+        var dtos = ToLocalizationDtos(localizations, acceptedLanguages);
 
         return dtos.Count > 0
             ? dtos
@@ -32,14 +32,14 @@ public static class ResourceLocalizationMapper
 
     public static List<LocalizationDto> ToLocalizationDtos(
         IReadOnlyList<ResourceLocalization>? localizations,
-        IReadOnlyList<string>? languages
+        IReadOnlyList<string>? acceptedLanguages
     )
     {
         if (localizations is null) return [];
         var validLocalizations = localizations.Where(IsValid).ToList();
         var preferred = LocalizationExtensions.FindPreferredLocalization(
             validLocalizations,
-            languages,
+            acceptedLanguages,
             x => x.LanguageCode
         );
 

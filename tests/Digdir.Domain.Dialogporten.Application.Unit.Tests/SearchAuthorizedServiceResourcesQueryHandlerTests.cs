@@ -49,7 +49,7 @@ public class SearchAuthorizedServiceResourcesQueryHandlerTests
     {
         public Task<IReadOnlyList<ServiceResourceMetadataItemDto>> BuildCatalogueItems(
             AuthorizedServiceResources authorized,
-            IReadOnlyList<string>? languages,
+            IReadOnlyList<string>? acceptedLanguages,
             CancellationToken ct
         ) => Task.FromResult<IReadOnlyList<ServiceResourceMetadataItemDto>>(resourceUrns.Select(CreateItem).ToList());
     }

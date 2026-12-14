@@ -7,7 +7,7 @@ internal interface IIdentifierLookupAuthorizationResolver
     Task<IdentifierLookupAuthorizationResolution> Resolve(
         IdentifierLookupDialogData dialogData,
         InstanceRef responseInstanceRef,
-        IReadOnlyList<string>? languages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken cancellationToken);
 }
 

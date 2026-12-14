@@ -70,12 +70,17 @@ agentctl apply --wait
 
 The agent works in its own clone of this repository.
 
+The boot unit writes the Maskinporten client into the agent's user secrets with the values the agent was created
+with. `agentctl apply` and `agentctl restart` change them only for the agent's shell and sessions, so after you give,
+change or remove the client, create the agent again: push its work first, since it starts on a new disk, then run
+`agentctl delete agent/dialogporten-backend` and apply again.
+
 ## Change it
 
 Change these files in a pull request. The `build` variant builds the image from your checkout, to try a change before CI
 publishes it. Changes to the instructions and skills, and to secrets, reach an agent when you run `agentctl apply`
-again from an updated checkout. A new image reaches it only when it is created again. After an agentctl release,
-`agentctl update` in a checkout proposes the changes the definition needs for it. The agent that proposes them reads
-the checkout's personal variants and can read `~/agents`, which it also mounts, and yours can hold the Maskinporten
-key. So run `agentctl update --rm` in a fresh clone, keep your variant out of that clone and out of `~/agents`, and
-update it yourself.
+again from an updated checkout. A new image, or a changed Maskinporten client in your variant, reaches it only when it
+is created again. After an agentctl release, `agentctl update` in a checkout proposes the changes the definition needs
+for it. The agent that proposes them reads the checkout's personal variants and can read `~/agents`, which it also
+mounts, and yours can hold the Maskinporten key. So run `agentctl update --rm` in a fresh clone, keep your variant out
+of that clone and out of `~/agents`, and update it yourself.

@@ -9,7 +9,9 @@
   on a fresh boot wait until `systemctl show -P SubState agent-dialogporten-dev-init` says `exited` before you run
   the apps. After you change those secrets by hand, keep in mind that rerunning the unit keeps the generated values
   you have. It treats the agent's two Maskinporten values as one client: it replaces any client you set with the
-  agent's when the agent has both, removes it when either is `none`, and otherwise leaves it as it is.
+  agent's when the agent has both, removes it when either is `none`, and otherwise leaves it as it is. It gets the
+  values the agent was created with, which can differ from the ones in your environment: only creating the agent
+  again changes them, so tell the user when they differ.
   `sudo journalctl -u agent-dialogporten-dev-init` names a value it was given but did not write.
 - The E2E tests run against AT23. `TokenGeneratorUser` and `TokenGeneratorPassword` for the E2E tests and
   `Infrastructure__Altinn__SubscriptionKey` for the apps are in the environment as placeholders, which the host

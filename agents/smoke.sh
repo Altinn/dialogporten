@@ -105,7 +105,10 @@ maskinporten_settings() {
         | select($p | map(tostring) | join(":") | ascii_downcase | startswith("infrastructure:maskinporten:"))
         | "\($p | tojson)=\(getpath($p))"' "$secrets" | LC_ALL=C sort
 }
-value() { [[ "$1" == empty ]] || printf '%s' "$1"; }
+value() {
+    local given="$1"
+    [[ "$given" == empty ]] || printf '%s' "$given"
+}
 # A jq that records its command line, which other processes can read, first on the unit's PATH.
 mkdir "$work/bin"
 cat >"$work/bin/jq" <<EOF
@@ -134,6 +137,7 @@ while read -r client_id jwk start leaves named; do
             "[\"Infrastructure:Maskinporten:EncodedJwk\"]=$jwk" | sed '/^$/d' | LC_ALL=C sort)" ;;
         none) expected="$others" ;;
         kept) expected="$before" ;;
+        *) fail "$row: the table gives no outcome called $leaves" ;;
     esac
     [[ "$(maskinporten_settings)" == "$expected" ]] \
         || fail "$row: the user secrets do not hold what the run must leave, $leaves"

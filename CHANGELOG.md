@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.129.1](https://github.com/Altinn/dialogporten/compare/v1.129.0...v1.129.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** use a Dialogporten-owned resource in the k6 external resource test ([#4721](https://github.com/Altinn/dialogporten/issues/4721)) ([7884e5a](https://github.com/Altinn/dialogporten/commit/7884e5a877dadd42b4d214e539b0d02ab42a2ccd))
+* Stop publishing faults from consumer endpoints ([#4732](https://github.com/Altinn/dialogporten/issues/4732)) ([af7cb27](https://github.com/Altinn/dialogporten/commit/af7cb27078df6a09258d0e0803125d480a1c506a))
+
+
+### Miscellaneous Chores
+
+* **deps:** temporarily upgrade glibc to 2.39-0ubuntu8.13 in the runtime images ([#4731](https://github.com/Altinn/dialogporten/issues/4731)) ([b13554b](https://github.com/Altinn/dialogporten/commit/b13554bc8d7fdfa82521717a5e27536b818c1014))
+* **deps:** update Altinn.ApiClients.Maskinporten to 10.2.2 ([#4723](https://github.com/Altinn/dialogporten/issues/4723)) ([a6eaa5c](https://github.com/Altinn/dialogporten/commit/a6eaa5cd301bf50b4ae348dd0accfad6688dabc0))
+* **deps:** update dependency serilog.sinks.console to 6.1.2 ([#4728](https://github.com/Altinn/dialogporten/issues/4728)) ([1a9c899](https://github.com/Altinn/dialogporten/commit/1a9c8999abd41c128e7152dbdd3d6cebe08f1bc0))
+* **deps:** update hotchocolate dependencies to 16.8.0 ([#4729](https://github.com/Altinn/dialogporten/issues/4729)) ([116fac5](https://github.com/Altinn/dialogporten/commit/116fac5dad92dcb7ac49ec9843d86ed0235d8507))
+* **deps:** update step-security/harden-runner action to v2.24.0 ([#4730](https://github.com/Altinn/dialogporten/issues/4730)) ([d87e1a7](https://github.com/Altinn/dialogporten/commit/d87e1a7259423e012d3faf51492c991a1ecb437f))
+
 ## [1.129.0](https://github.com/Altinn/dialogporten/compare/v1.128.1...v1.129.0) (2026-12-10)
 
 

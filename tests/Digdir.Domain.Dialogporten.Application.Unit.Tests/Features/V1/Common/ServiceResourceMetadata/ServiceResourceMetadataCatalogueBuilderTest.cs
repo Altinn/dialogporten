@@ -153,8 +153,8 @@ public class ServiceResourceMetadataItemBuilderTest
             new Dictionary<string, IReadOnlyList<string>> { [Resource] = [RoleSubject] },
             new Dictionary<string, IReadOnlyList<string>> { [Resource] = [AccessPackageSubject] });
 
-        public IReadOnlyDictionary<string, MinimumAuthenticationLevels> MinimumAuthenticationLevelsByResource { get; } =
-            new Dictionary<string, MinimumAuthenticationLevels> { [Resource] = new(4, null) };
+        public IReadOnlyDictionary<string, MinimumAuthenticationLevel> MinimumAuthenticationLevelsByResource { get; } =
+            new Dictionary<string, MinimumAuthenticationLevel> { [Resource] = new(4, null) };
 
         public IReadOnlyCollection<string> ReferencedResources { get; } = [Resource];
 
@@ -178,7 +178,7 @@ public class ServiceResourceMetadataItemBuilderTest
             var resourcePolicyInformationRepository = Substitute.For<IResourcePolicyInformationRepository>();
             resourcePolicyInformationRepository
                 .GetMinimumAuthenticationLevels(Arg.Any<CancellationToken>())
-                .Returns(MinimumAuthenticationLevelsByResource);
+                .Returns(new MinimumAuthenticationLevels(MinimumAuthenticationLevelsByResource));
 
             var accessManagementMetadata = Substitute.For<IAccessManagementMetadata>();
             accessManagementMetadata

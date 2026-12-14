@@ -30,7 +30,7 @@ internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
     private readonly IFusionCache _subjectResourcesCache;
     private readonly IUser _user;
     private readonly IDialogDbContext _db;
-    private readonly IServiceResourceMinimumAuthenticationLevelResolver _serviceResourceMinimumAuthenticationLevelResolver;
+    private readonly IResourcePolicyInformationRepository _resourcePolicyInformationRepository;
     private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
     private readonly ILogger _logger;
     private readonly IServiceScopeFactory _serviceScopeFactory;
@@ -42,7 +42,7 @@ internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
         IFusionCacheProvider cacheProvider,
         IUser user,
         IDialogDbContext db,
-        IServiceResourceMinimumAuthenticationLevelResolver serviceResourceMinimumAuthenticationLevelResolver,
+        IResourcePolicyInformationRepository resourcePolicyInformationRepository,
         IPartyResourceReferenceRepository partyResourceReferenceRepository,
         ILogger<AltinnAuthorizationClient> logger,
         IServiceScopeFactory serviceScopeFactory,
@@ -54,7 +54,7 @@ internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
         ArgumentNullException.ThrowIfNull(cacheProvider);
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(db);
-        ArgumentNullException.ThrowIfNull(serviceResourceMinimumAuthenticationLevelResolver);
+        ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
         ArgumentNullException.ThrowIfNull(partyResourceReferenceRepository);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(serviceScopeFactory);
@@ -76,7 +76,7 @@ internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
         _subjectResourcesCache = subjectResourcesCache;
         _user = user;
         _db = db;
-        _serviceResourceMinimumAuthenticationLevelResolver = serviceResourceMinimumAuthenticationLevelResolver;
+        _resourcePolicyInformationRepository = resourcePolicyInformationRepository;
         _partyResourceReferenceRepository = partyResourceReferenceRepository;
         _logger = logger;
         _serviceScopeFactory = serviceScopeFactory;
@@ -202,10 +202,11 @@ internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
 
     public async Task<bool> UserHasRequiredAuthLevel(string serviceResource, CancellationToken cancellationToken)
     {
-        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
+        var minimumAuthenticationLevels = await _resourcePolicyInformationRepository
+            .GetMinimumAuthenticationLevels(cancellationToken);
+        var level = minimumAuthenticationLevels.GetMinimumAuthenticationLevel(serviceResource);
         var isSystemUser = _user.GetPrincipal().TryGetSystemUserId(out _);
-        return UserHasRequiredAuthLevel(minimumAuthenticationLevels.RequiredFor(isSystemUser));
+        return UserHasRequiredAuthLevel(level.RequiredFor(isSystemUser));
     }
 
     private async Task<AuthorizedPartiesResult> PerformAuthorizedPartiesRequest(

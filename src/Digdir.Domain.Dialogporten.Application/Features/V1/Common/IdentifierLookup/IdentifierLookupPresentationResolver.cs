@@ -13,21 +13,21 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLo
 internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPresentationResolver
 {
     private readonly IResourceRegistry _resourceRegistry;
-    private readonly IServiceResourceMinimumAuthenticationLevelResolver _serviceResourceMinimumAuthenticationLevelResolver;
+    private readonly IResourcePolicyInformationRepository _resourcePolicyInformationRepository;
     private readonly IServiceOwnerNameRegistry _serviceOwnerNameRegistry;
 
     public IdentifierLookupPresentationResolver(
         IResourceRegistry resourceRegistry,
-        IServiceResourceMinimumAuthenticationLevelResolver serviceResourceMinimumAuthenticationLevelResolver,
-        IServiceOwnerNameRegistry serviceOwnerNameRegistry)
+        IServiceOwnerNameRegistry serviceOwnerNameRegistry,
+        IResourcePolicyInformationRepository resourcePolicyInformationRepository)
     {
         ArgumentNullException.ThrowIfNull(resourceRegistry);
-        ArgumentNullException.ThrowIfNull(serviceResourceMinimumAuthenticationLevelResolver);
         ArgumentNullException.ThrowIfNull(serviceOwnerNameRegistry);
+        ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
 
         _resourceRegistry = resourceRegistry;
-        _serviceResourceMinimumAuthenticationLevelResolver = serviceResourceMinimumAuthenticationLevelResolver;
         _serviceOwnerNameRegistry = serviceOwnerNameRegistry;
+        _resourcePolicyInformationRepository = resourcePolicyInformationRepository;
     }
 
     /// <summary>
@@ -56,8 +56,9 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         var resourceId = StripPrefix(serviceResource);
         var serviceResourceName = ResourceLocalizationMapper.ToLocalizationDtos(resourceInfo?.DisplayName, resourceId);
         var serviceOwnerName = ResourceLocalizationMapper.ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
-        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
+        var minimumAuthenticationLevels = await _resourcePolicyInformationRepository
+            .GetMinimumAuthenticationLevels(cancellationToken);
+        var level = minimumAuthenticationLevels.GetMinimumAuthenticationLevel(serviceResource);
 
         serviceResourceName.PruneLocalizations(languages);
         serviceOwnerName.PruneLocalizations(languages);
@@ -67,7 +68,7 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
                 resourceId,
                 serviceResourceName,
                 resourceInfo?.Delegable ?? false,
-                minimumAuthenticationLevels),
+                level),
             new IdentifierLookupServiceOwnerDto
             {
                 OrgNumber = ownerOrgNumber,

@@ -113,7 +113,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
         AccessManagementMetadata metadata,
         IReadOnlyDictionary<string, ServiceResourceInformation> resourceInformationByResource,
         IReadOnlyDictionary<string, ServiceOwnerInfo> ownerInfoByOrgNumber,
-        IReadOnlyDictionary<string, MinimumAuthenticationLevels> minimumAuthenticationLevels,
+        MinimumAuthenticationLevels minimumAuthenticationLevels,
         IReadOnlyList<string>? languages
     )
     {
@@ -141,10 +141,8 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 ResourceType = resourceInformation?.ResourceType ?? string.Empty,
                 Status = resourceInformation?.Status ?? string.Empty,
                 IsDelegable = resourceInformation?.Delegable ?? false,
-                MinimumAuthenticationLevel = minimumAuthenticationLevels.GetValueOrDefault(
-                        serviceResource,
-                        ServiceResourceMinimumAuthenticationLevelResolver.DefaultMinimumAuthenticationLevel
-                    )
+                MinimumAuthenticationLevel = minimumAuthenticationLevels
+                    .GetMinimumAuthenticationLevel(serviceResource)
                     .AuthenticationLevel,
                 Name = ResourceLocalizationMapper.ToLocalizationDtos(
                     localizations: resourceInformation?.DisplayName,

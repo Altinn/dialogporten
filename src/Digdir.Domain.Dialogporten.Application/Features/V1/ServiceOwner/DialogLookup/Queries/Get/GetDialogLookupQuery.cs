@@ -119,7 +119,7 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         Id = serviceResource.Id,
         Name = serviceResource.Name,
         IsDelegable = serviceResource.IsDelegable,
-        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.AuthenticationLevel,
-        MinimumSystemUserAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.RequiredFor(isSystemUser: true)
+        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevel.AuthenticationLevel,
+        MinimumSystemUserAuthenticationLevel = serviceResource.MinimumAuthenticationLevel.RequiredFor(isSystemUser: true)
     };
 }

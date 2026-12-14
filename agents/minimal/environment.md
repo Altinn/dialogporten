@@ -16,10 +16,11 @@
   replaces with the real values only in requests to their hosts. Never print, copy or persist them. When one of them
   or the Maskinporten client is missing, the E2E tests cannot run here: say so in the pull request rather than working
   around it, such as with the `LocalDevelopment` switches. The client is `Infrastructure:Maskinporten:ClientId` among
-  the user secrets' names. List the names only, since the values include its real key:
+  the user secrets' names, as .NET reads them. List the names only, since the values include its real key:
 
   ```sh
-  jq -r 'keys[]' ~/.microsoft/usersecrets/750256a4-f332-4783-8802-8a7d9566f9ca/secrets.json
+  jq -r '[paths(scalars) | map(tostring) | join(":")] | unique[]' \
+    ~/.microsoft/usersecrets/750256a4-f332-4783-8802-8a7d9566f9ca/secrets.json
   ```
 - The E2E tests list and label dialogs from the local copy of Altinn's subject-resource mappings and resource
   policies. `scripts/e2e/.env` turns off their sync at startup, so on a database the launcher has just created they

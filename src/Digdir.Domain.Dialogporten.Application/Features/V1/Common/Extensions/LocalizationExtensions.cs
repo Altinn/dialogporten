@@ -136,7 +136,7 @@ internal static class LocalizationExtensions
         {
             foreach (var localization in localizations)
             {
-                if (!string.Equals(getLanguage(localization), language, StringComparison.Ordinal)) continue;
+                if (!string.Equals(getLanguage(localization), language, StringComparison.OrdinalIgnoreCase)) continue;
 
                 return localization;
             }

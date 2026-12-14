@@ -106,6 +106,7 @@
   },
   "fromServiceOwnerTransmissionsCount": 1,
   "fromPartyTransmissionsCount": 0,
+  "hasMoreTransmissions": false,
   "searchTags": [
     {
       "value": "put-search-tag"

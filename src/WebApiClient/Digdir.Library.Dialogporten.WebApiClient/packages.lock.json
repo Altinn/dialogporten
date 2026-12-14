@@ -4,10 +4,11 @@
     "net10.0": {
       "Altinn.ApiClients.Maskinporten": {
         "type": "Direct",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "Qm4DboTlQsrBlBP4800qQ4u7FlyssRo/zI3z1v8K8Sj3uGPacv+KF6YVQzEgysfdNML/PSnQ62E4b/7ZyG1xFA==",
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "NcEfXhrTauogQdcKB3076EkGad0p21nhTnbdN+2XDvSGpptGgywNVfJ4+wVnWXxlk0RXDCyS81YwvBIk21caAw==",
         "dependencies": {
+          "Microsoft.Bcl.Cryptography": "10.0.16",
           "Microsoft.Extensions.Caching.Abstractions": "10.0.14",
           "Microsoft.Extensions.Caching.Memory": "10.0.14",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
@@ -64,8 +65,8 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
       },
       "Microsoft.Extensions.Caching.Abstractions": {
         "type": "Transitive",
@@ -253,7 +254,7 @@
       "Altinn.ApiClients.Dialogporten.Common": {
         "type": "Project",
         "dependencies": {
-          "Altinn.ApiClients.Maskinporten": "[10.2.1, )",
+          "Altinn.ApiClients.Maskinporten": "[10.2.2, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
           "NSec.Cryptography": "[25.4.0, )",
           "Refit": "[10.2.0, )",
@@ -264,10 +265,11 @@
     "net8.0": {
       "Altinn.ApiClients.Maskinporten": {
         "type": "Direct",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "Qm4DboTlQsrBlBP4800qQ4u7FlyssRo/zI3z1v8K8Sj3uGPacv+KF6YVQzEgysfdNML/PSnQ62E4b/7ZyG1xFA==",
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "NcEfXhrTauogQdcKB3076EkGad0p21nhTnbdN+2XDvSGpptGgywNVfJ4+wVnWXxlk0RXDCyS81YwvBIk21caAw==",
         "dependencies": {
+          "Microsoft.Bcl.Cryptography": "10.0.16",
           "Microsoft.Extensions.Caching.Abstractions": "10.0.14",
           "Microsoft.Extensions.Caching.Memory": "10.0.14",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
@@ -324,10 +326,10 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw==",
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA==",
         "dependencies": {
-          "System.Formats.Asn1": "10.0.2"
+          "System.Formats.Asn1": "10.0.16"
         }
       },
       "Microsoft.Extensions.Caching.Abstractions": {
@@ -513,8 +515,8 @@
       },
       "System.Formats.Asn1": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "9Hee6iQ74pDgdRNIL6lO8Vlx2onVWd5aDnqwk4Pvo0h5FklBd7QwcQDKgxeLuhiy0o3ibzUVO0KFQe0/hPXU+Q=="
+        "resolved": "10.0.16",
+        "contentHash": "FZ6x92fgHOP4GqR057MnW0iIJUUwPhgCnjZ098JMeZHkQKRTEJlsVTjcLzYpbI8AYbQuJjrb6OT9nNnwGvLKCQ=="
       },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "Transitive",
@@ -528,7 +530,7 @@
       "Altinn.ApiClients.Dialogporten.Common": {
         "type": "Project",
         "dependencies": {
-          "Altinn.ApiClients.Maskinporten": "[10.2.1, )",
+          "Altinn.ApiClients.Maskinporten": "[10.2.2, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
           "NSec.Cryptography": "[25.4.0, )",
           "Refit": "[10.2.0, )",
@@ -539,10 +541,11 @@
     "net9.0": {
       "Altinn.ApiClients.Maskinporten": {
         "type": "Direct",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "Qm4DboTlQsrBlBP4800qQ4u7FlyssRo/zI3z1v8K8Sj3uGPacv+KF6YVQzEgysfdNML/PSnQ62E4b/7ZyG1xFA==",
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "NcEfXhrTauogQdcKB3076EkGad0p21nhTnbdN+2XDvSGpptGgywNVfJ4+wVnWXxlk0RXDCyS81YwvBIk21caAw==",
         "dependencies": {
+          "Microsoft.Bcl.Cryptography": "10.0.16",
           "Microsoft.Extensions.Caching.Abstractions": "10.0.14",
           "Microsoft.Extensions.Caching.Memory": "10.0.14",
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
@@ -599,8 +602,8 @@
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
       },
       "Microsoft.Extensions.Caching.Abstractions": {
         "type": "Transitive",
@@ -795,7 +798,7 @@
       "Altinn.ApiClients.Dialogporten.Common": {
         "type": "Project",
         "dependencies": {
-          "Altinn.ApiClients.Maskinporten": "[10.2.1, )",
+          "Altinn.ApiClients.Maskinporten": "[10.2.2, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
           "NSec.Cryptography": "[25.4.0, )",
           "Refit": "[10.2.0, )",

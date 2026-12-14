@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <PackageReference Include="Altinn.ApiClients.Maskinporten" Version="10.2.1" />
+        <PackageReference Include="Altinn.ApiClients.Maskinporten" Version="10.2.2" />
         <PackageReference Include="Azure.Identity" Version="1.21.0" />
         <PackageReference Include="Dapper" Version="2.1.100" />
         <PackageReference Include="EntityFrameworkCore.Exceptions.PostgreSQL" Version="10.0.2" />
@@ -35,8 +35,6 @@
         <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.NeueccMessagePack" Version="2.10.0" />
         <!-- Pin transitive MessagePack above the version NeueccMessagePack references, to pick up MessagePack security fixes. Remove once NeueccMessagePack's own MessagePack dependency is at or above the version pinned here. -->
         <PackageReference Include="MessagePack" Version="3.1.12" />
-        <!-- Pin transitive Microsoft.Bcl.Cryptography, a dependency of Microsoft.IdentityModel.Tokens, to a patched version. Remove once Microsoft.IdentityModel.Tokens' own Microsoft.Bcl.Cryptography dependency is at or above the version pinned here. -->
-        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     </ItemGroup>
 
     <ItemGroup>

@@ -17,8 +17,8 @@ public interface ISubjectResourceRepository
 }
 
 public sealed record SubjectsForReferencedPartyResources(
-    IReadOnlyDictionary<string, IReadOnlyList<string>> RolesByResource,
-    IReadOnlyDictionary<string, IReadOnlyList<string>> AccessPackagesByResource
+    IReadOnlyDictionary<string, IReadOnlyList<string>> RoleSubjectsByResource,
+    IReadOnlyDictionary<string, IReadOnlyList<string>> AccessPackageSubjectsByResource
 );
 
 public sealed class MergableSubjectResource : SubjectResource

@@ -96,8 +96,8 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
             .Where(x => x.Subject.StartsWith(AltinnAuthorizationConstants.AccessPackagePrefix, OrdinalIgnoreCase));
 
         return new SubjectsForReferencedPartyResources(
-            RolesByResource: ToResourceMap(roles),
-            AccessPackagesByResource: ToResourceMap(accessPackages)
+            RoleSubjectsByResource: ToResourceMap(roles),
+            AccessPackageSubjectsByResource: ToResourceMap(accessPackages)
         );
     }
 

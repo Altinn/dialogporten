@@ -59,8 +59,8 @@ public class SubjectResourceRepositoryTests(DialogApplication application) : App
         var sut = queryScope.ServiceProvider.GetRequiredService<ISubjectResourceRepository>();
 
         var result = await sut.GetSubjectsForReferencedPartyResources(TestContext.Current.CancellationToken);
-        var roles = result.RolesByResource;
-        var accessPackages = result.AccessPackagesByResource;
+        var roles = result.RoleSubjectsByResource;
+        var accessPackages = result.AccessPackageSubjectsByResource;
 
         Assert.True(roles.TryGetValue(referencedResourceForRoleSubject, out var roleSubjects));
         Assert.False(accessPackages.ContainsKey(referencedResourceForRoleSubject));

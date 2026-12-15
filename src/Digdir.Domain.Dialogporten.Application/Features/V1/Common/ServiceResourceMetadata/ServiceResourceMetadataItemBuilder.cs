@@ -130,8 +130,8 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
             ? ownerInfo.ShortName
             : resourceInformation?.OwnOrgShortName ?? string.Empty;
 
-        var rolesForService = subjects.RolesByResource.GetValueOrDefault(serviceResource) ?? [];
-        var accessPackagesForService = subjects.AccessPackagesByResource.GetValueOrDefault(serviceResource) ?? [];
+        var roleSubjects = subjects.RoleSubjectsByResource.GetValueOrDefault(serviceResource) ?? [];
+        var accessPackageSubjects = subjects.AccessPackageSubjectsByResource.GetValueOrDefault(serviceResource) ?? [];
 
         return new ServiceResourceMetadataItemDto
         {
@@ -151,7 +151,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 ),
                 Links = new LinkDto { Metadata = _metadataLinkProvider.GetServiceResourceMetadataLink(resourceId) }
             },
-            Roles = rolesForService
+            Roles = roleSubjects
                 .Select(x => metadata.RolesBySubject.GetValueOrDefault(x))
                 .OfType<AccessManagementRoleMetadata>()
                 .DistinctBy(x => x.Urn, OrdinalIgnoreCase)
@@ -163,7 +163,7 @@ internal sealed class ServiceResourceMetadataItemBuilder : IServiceResourceMetad
                 })
                 .OrderBy(role => GetSortName(role.Name), CurrentCultureIgnoreCase)
                 .ToList(),
-            AccessPackages = accessPackagesForService
+            AccessPackages = accessPackageSubjects
                 .Select(x => metadata.AccessPackagesBySubject.GetValueOrDefault(x))
                 .OfType<AccessManagementAccessPackageMetadata>()
                 .DistinctBy(x => x.Urn, OrdinalIgnoreCase)

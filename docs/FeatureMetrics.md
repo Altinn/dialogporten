@@ -1,6 +1,6 @@
 # Feature Metrics System
 
-The Feature Metrics system tracks usage of application features to enable cost management, performance monitoring, and business intelligence. It automatically captures metrics for all MediatR requests and HTTP endpoints.
+The Feature Metrics system tracks usage of application features to enable cost management, performance monitoring, and business intelligence. It automatically captures metrics for all Mediator requests and HTTP endpoints.
 
 ## Overview
 
@@ -16,7 +16,7 @@ The system consists of several components that work together to collect, process
 ```mermaid
 graph TB
     A[HTTP Request] --> B[FeatureMetricMiddleware]
-    B --> C[MediatR Pipeline]
+    B --> C[Mediator Pipeline]
     C --> D[FeatureMetricBehaviour]
     D --> E[Service Resource Resolver]
     E --> F[FeatureMetricRecorder]
@@ -34,7 +34,7 @@ graph TB
 
 #### FeatureMetricBehaviour
 - **Location**: `src/Digdir.Domain.Dialogporten.Application/Common/Behaviours/FeatureMetric/FeatureMetricBehaviour.cs`
-- **Purpose**: MediatR pipeline behavior that captures feature usage for each request
+- **Purpose**: Mediator pipeline behavior that captures feature usage for each request
 - **Data Collected**:
   - Feature name (request type)
   - Environment
@@ -137,7 +137,7 @@ app.UseFeatureMetrics();
 ## Usage Patterns
 
 ### Adding New Requests
-All MediatR requests must implement one of the feature metric interfaces:
+All Mediator requests must implement one of the feature metric interfaces:
 
 ```csharp
 // For requests with DialogId

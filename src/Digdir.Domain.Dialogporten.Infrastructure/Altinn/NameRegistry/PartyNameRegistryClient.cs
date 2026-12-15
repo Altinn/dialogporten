@@ -83,11 +83,11 @@ internal sealed class PartyNameRegistryClient : IPartyNameRegistry
         }
     }
 
-    public void CacheName(string actorId, string name)
+    public async Task CacheName(string actorId, string name)
     {
         if (PartyIdentifier.TryParse(actorId, out var partyIdentifier))
         {
-            _cache.Set(GetCacheKey(actorId), FlipNameIfPerson(partyIdentifier, name));
+            await _cache.SetAsync(GetCacheKey(actorId), FlipNameIfPerson(partyIdentifier, name));
         }
     }
 

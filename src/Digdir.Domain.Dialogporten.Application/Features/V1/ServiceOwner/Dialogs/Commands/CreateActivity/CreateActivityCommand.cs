@@ -13,7 +13,7 @@ using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Activities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
 using Digdir.Library.Entity.Abstractions.Features.Identifiable;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 using ResourceRegistryConstants = Digdir.Domain.Dialogporten.Application.Common.ResourceRegistry.Constants;
@@ -72,7 +72,7 @@ internal sealed class CreateActivityCommandHandler : IRequestHandler<CreateActiv
         _serviceResourceAuthorizer = serviceResourceAuthorizer;
     }
 
-    public async Task<CreateActivityResult> Handle(CreateActivityCommand request, CancellationToken cancellationToken)
+    public async ValueTask<CreateActivityResult> Handle(CreateActivityCommand request, CancellationToken cancellationToken)
     {
         var dialog = await LoadDialogAsync(request.DialogId, cancellationToken);
         if (dialog == null)

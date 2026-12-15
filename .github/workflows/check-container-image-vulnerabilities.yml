@@ -3,13 +3,14 @@ name: Check container image vulnerabilities
 # Scans the container images deployed to prod for HIGH and CRITICAL vulnerabilities
 # that have a fix available: OS packages, the .NET runtime in the base image, and
 # NuGet packages including transitive ones. Scheduled runs report failures to Slack.
-# This workflow never gates a pull request or a deployment.
+# This workflow never gates a pull request or a deployment. Findings listed in
+# .trivyignore are skipped here and in the pull request scan in
+# workflow-publish-docker-images.yml, which uses the same settings.
 
 on:
   schedule:
-    # 06:00 UTC (07:00 or 08:00 in Oslo) on Mondays and Wednesdays. The Wednesday
-    # run picks up advisories from Microsoft's Patch Tuesday releases.
-    - cron: '0 6 * * 1,3'
+    # 06:00 UTC (07:00 or 08:00 in Oslo) every day.
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       version:
@@ -28,7 +29,7 @@ jobs:
     outputs:
       version: ${{ steps.resolve.outputs.version }}
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -83,9 +84,18 @@ jobs:
     env:
       IMAGE: ghcr.io/altinn/dialogporten-${{ matrix.image }}:${{ needs.resolve-version.outputs.version }}
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
+
+      # Trivy reads .trivyignore from the working directory by default. A missing file
+      # means nothing is skipped.
+      - name: Checkout ignore file
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .trivyignore
+          sparse-checkout-cone-mode: false
 
       - name: Run Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -117,7 +127,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -128,7 +138,7 @@ jobs:
           sparse-checkout: .github/slack-templates
 
       - name: Send Slack message
-        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         env:
           CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID_FOR_CI_CD_STATUS }}
           VERSION: ${{ needs.resolve-version.outputs.version || 'unknown' }}

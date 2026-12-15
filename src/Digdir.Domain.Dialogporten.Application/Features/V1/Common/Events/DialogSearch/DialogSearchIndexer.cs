@@ -1,7 +1,7 @@
 using AsyncKeyedLock;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Events;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.Events.DialogSearch;
 
@@ -17,13 +17,13 @@ internal sealed class DialogSearchIndexer : INotificationHandler<DialogCreatedDo
         _db = db;
     }
 
-    public Task Handle(DialogCreatedDomainEvent notification, CancellationToken cancellationToken) =>
+    public ValueTask Handle(DialogCreatedDomainEvent notification, CancellationToken cancellationToken) =>
         UpdateIndex(notification.DialogId, cancellationToken);
 
-    public Task Handle(DialogUpdatedDomainEvent notification, CancellationToken cancellationToken) =>
+    public ValueTask Handle(DialogUpdatedDomainEvent notification, CancellationToken cancellationToken) =>
         UpdateIndex(notification.DialogId, cancellationToken);
 
-    private async Task UpdateIndex(Guid dialogId, CancellationToken cancellationToken)
+    private async ValueTask UpdateIndex(Guid dialogId, CancellationToken cancellationToken)
     {
         using var _ = await Semaphore.LockAsync(dialogId, cancellationToken);
         await _db.UpsertFreeTextSearchIndex(dialogId, cancellationToken);

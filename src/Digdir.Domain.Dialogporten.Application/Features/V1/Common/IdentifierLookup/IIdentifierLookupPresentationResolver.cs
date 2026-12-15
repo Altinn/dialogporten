@@ -4,7 +4,7 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLo
 
 internal interface IIdentifierLookupPresentationResolver
 {
-    Task<(IdentifierLookupServiceResourceDto ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
+    Task<(IdentifierLookupServiceResourcePresentation ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
         string serviceResource,
         string orgCode,
         List<AcceptedLanguage>? acceptedLanguages,

@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.EndUserContext.Queries.SearchLabelAssignmentLog;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.LabelAssignmentLog;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser;
 

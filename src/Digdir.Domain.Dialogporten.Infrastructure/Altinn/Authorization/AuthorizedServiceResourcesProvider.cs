@@ -3,6 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Externals.Presentation;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -24,19 +25,23 @@ internal sealed class AuthorizedServiceResourcesProvider : IAuthorizedServiceRes
     private readonly IUserParties _userParties;
     private readonly IOptionsSnapshot<ApplicationSettings> _applicationSettings;
     private readonly IFusionCache _cache;
+    private readonly IServiceScopeFactory _serviceScopeFactory;
 
     public AuthorizedServiceResourcesProvider(
         IAltinnAuthorization altinnAuthorization,
         IUser user,
         IUserParties userParties,
         IOptionsSnapshot<ApplicationSettings> applicationSettings,
-        IFusionCacheProvider cacheProvider)
+        IFusionCacheProvider cacheProvider,
+        IServiceScopeFactory serviceScopeFactory
+    )
     {
         ArgumentNullException.ThrowIfNull(altinnAuthorization);
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(userParties);
         ArgumentNullException.ThrowIfNull(applicationSettings);
         ArgumentNullException.ThrowIfNull(cacheProvider);
+        ArgumentNullException.ThrowIfNull(serviceScopeFactory);
 
         var cache = cacheProvider.GetCache(CacheName);
         ArgumentNullException.ThrowIfNull(cache);
@@ -46,6 +51,7 @@ internal sealed class AuthorizedServiceResourcesProvider : IAuthorizedServiceRes
         _userParties = userParties;
         _applicationSettings = applicationSettings;
         _cache = cache;
+        _serviceScopeFactory = serviceScopeFactory;
     }
 
     public async Task<AuthorizedServiceResources> GetAuthorizedServiceResources(
@@ -71,8 +77,10 @@ internal sealed class AuthorizedServiceResourcesProvider : IAuthorizedServiceRes
                 // completion), where HttpContext — and thus IUser.GetPrincipal() — is no longer available. The
                 // downstream resolution (IUserParties / IAltinnAuthorization) needs the principal, so flow the
                 // request-thread principal into the factory's execution context.
+                await using var scope = _serviceScopeFactory.CreateAsyncScope();
                 using var _ = AmbientUserPrincipal.Use(principal);
-                return await ResolveAuthorizedServiceResources(normalizedFilter, ct);
+                var scopedProvider = scope.ServiceProvider.GetRequiredService<AuthorizedServiceResourcesProvider>();
+                return await scopedProvider.ResolveAuthorizedServiceResources(normalizedFilter, ct);
             },
             token: cancellationToken);
     }

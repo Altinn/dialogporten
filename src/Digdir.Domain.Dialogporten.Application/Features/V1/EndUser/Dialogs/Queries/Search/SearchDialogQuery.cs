@@ -16,7 +16,7 @@ using Digdir.Domain.Dialogporten.Domain.Common;
 using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Localizations;
-using MediatR;
+using Mediator;
 using OneOf;
 
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -180,7 +180,7 @@ internal sealed class SearchDialogQueryHandler : IRequestHandler<SearchDialogQue
         _user = user;
     }
 
-    public async Task<SearchDialogResult> Handle(SearchDialogQuery request, CancellationToken cancellationToken)
+    public async ValueTask<SearchDialogResult> Handle(SearchDialogQuery request, CancellationToken cancellationToken)
     {
         var authorizedResources = await _altinnAuthorization.GetAuthorizedResourcesForSearch(
             request.Party?.Select(x => x.ToLowerInvariant()).ToList() ?? [],
@@ -364,7 +364,8 @@ internal sealed class SearchDialogQueryHandler : IRequestHandler<SearchDialogQue
     private async Task<Dictionary<Guid, ContentDto>> FetchContentByDialogId(Guid[] dialogIds, CancellationToken cancellationToken)
     {
         var userAuthLevel = _user.GetPrincipal().GetAuthenticationLevel();
-        var result = await _searchRepository.FetchContentByDialogId(dialogIds, userAuthLevel, cancellationToken);
+        var systemUser = _user.GetPrincipal().TryGetSystemUserId(out _);
+        var result = await _searchRepository.FetchContentByDialogId(dialogIds, userAuthLevel, systemUser, cancellationToken);
         return result.ToDictionary(x => x.Key, x => ToContentDto(x.Value));
         static ContentDto ToContentDto(DataContentDto dataContent)
         {

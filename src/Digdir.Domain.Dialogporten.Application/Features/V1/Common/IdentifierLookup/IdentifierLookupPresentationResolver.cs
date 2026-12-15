@@ -32,7 +32,7 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
     /// <summary>
     /// Fetches presentation metadata and applies fallback and language pruning.
     /// </summary>
-    public async Task<(IdentifierLookupServiceResourceDto ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
+    public async Task<(IdentifierLookupServiceResourcePresentation ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
         string serviceResource,
         string orgCode,
         List<AcceptedLanguage>? acceptedLanguages,
@@ -55,20 +55,18 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         var resourceId = StripPrefix(serviceResource);
         var serviceResourceName = ToLocalizationDtos(resourceInformation?.DisplayName, resourceId);
         var serviceOwnerName = ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
-        var minimumAuthenticationLevel = await _serviceResourceMinimumAuthenticationLevelResolver
+        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
             .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
 
         serviceResourceName.PruneLocalizations(acceptedLanguages);
         serviceOwnerName.PruneLocalizations(acceptedLanguages);
 
         return (
-            new IdentifierLookupServiceResourceDto
-            {
-                Id = resourceId,
-                Name = serviceResourceName,
-                IsDelegable = resourceInformation?.Delegable ?? false,
-                MinimumAuthenticationLevel = minimumAuthenticationLevel
-            },
+            new IdentifierLookupServiceResourcePresentation(
+                resourceId,
+                serviceResourceName,
+                resourceInformation?.Delegable ?? false,
+                minimumAuthenticationLevels),
             new IdentifierLookupServiceOwnerDto
             {
                 OrgNumber = ownerOrgNumber,

@@ -3,7 +3,7 @@ using System.Diagnostics;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Actors;
 using Digdir.Domain.Dialogporten.Domain.Actors.Events;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -18,7 +18,7 @@ public sealed class ResyncActorName(
 {
     private const int BatchSize = 1000;
 
-    public async Task Handle(ResyncActorNameEvent resyncActorNameEvent, CancellationToken cancellationToken)
+    public async ValueTask Handle(ResyncActorNameEvent resyncActorNameEvent, CancellationToken cancellationToken)
     {
         var actorName = await db.ActorName
             .Select(x => new { x.Id, x.ActorId, HasActors = x.ActorEntities.Any() })

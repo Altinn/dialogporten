@@ -1,4 +1,4 @@
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureToggle;
 
@@ -8,21 +8,21 @@ internal sealed class ApplicationFeatureToggleBehavior<TRequest, TResponse>(
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    public Task<TResponse> Handle(TRequest request,
-        RequestHandlerDelegate<TResponse> next,
+    public ValueTask<TResponse> Handle(TRequest message,
+        MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken) =>
         featureToggle is not null && featureToggle.IsEnabled
-            ? FeatureToggle(request, cancellationToken)
-            : next(cancellationToken);
+            ? FeatureToggle(message, cancellationToken)
+            : next(message, cancellationToken);
 
-    private async Task<TResponse> FeatureToggle(TRequest request, CancellationToken cancellationToken)
+    private async ValueTask<TResponse> FeatureToggle(TRequest message, CancellationToken cancellationToken)
     {
         if (featureToggle is null || !featureToggle.IsEnabled)
         {
             throw new InvalidOperationException("FeatureToggle is disabled");
         }
 
-        var toggledRequest = featureToggle.ConvertRequest(request);
+        var toggledRequest = featureToggle.ConvertRequest(message);
         var toggledResponse = await mediator.Send(toggledRequest, cancellationToken);
         return featureToggle.ConvertResponse(toggledResponse);
     }

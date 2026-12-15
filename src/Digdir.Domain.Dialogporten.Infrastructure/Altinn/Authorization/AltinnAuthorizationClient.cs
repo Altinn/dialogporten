@@ -210,9 +210,13 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
     public bool UserHasRequiredAuthLevel(int minimumAuthenticationLevel) =>
         minimumAuthenticationLevel <= _user.GetPrincipal().GetAuthenticationLevel();
 
-    public async Task<bool> UserHasRequiredAuthLevel(string serviceResource, CancellationToken cancellationToken) =>
-        UserHasRequiredAuthLevel(await _serviceResourceMinimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken));
+    public async Task<bool> UserHasRequiredAuthLevel(string serviceResource, CancellationToken cancellationToken)
+    {
+        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
+            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
+        var isSystemUser = _user.GetPrincipal().TryGetSystemUserId(out _);
+        return UserHasRequiredAuthLevel(minimumAuthenticationLevels.RequiredFor(isSystemUser));
+    }
 
     private async Task<AuthorizedPartiesResult> PerformAuthorizedPartiesRequest(
         AuthorizedPartiesRequest authorizedPartiesRequest,
@@ -238,7 +242,7 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
         var currentUser = result.AuthorizedParties.Find(p => p.IsCurrentEndUser);
         if (currentUser is not null)
         {
-            _partyNameRegistry.CacheName(currentUser.Party, currentUser.Name);
+            await _partyNameRegistry.CacheName(currentUser.Party, currentUser.Name);
         }
 
         return result;

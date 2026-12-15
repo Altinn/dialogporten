@@ -1,5 +1,7 @@
 using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.DialogLookup.Queries.Get;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.Common;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogLookup;
@@ -17,7 +19,7 @@ internal static class DialogLookupMapExtensions
         AuthorizationEvidence = ToAuthorizationEvidence(source.AuthorizationEvidence)
     };
 
-    internal static DialogLookupServiceResource ToServiceResource(IdentifierLookupServiceResourceDto source) => new()
+    internal static DialogLookupServiceResource ToServiceResource(EndUserIdentifierLookupServiceResourceDto source) => new()
     {
         Id = source.Id,
         IsDelegable = source.IsDelegable,

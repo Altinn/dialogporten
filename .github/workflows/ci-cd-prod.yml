@@ -116,7 +116,7 @@ jobs:
       environment: prod
       image_tag: ${{ inputs.version }}
     secrets:
-      MANIFESTS_PAT: ${{ secrets.MANIFESTS_PAT }}
+      MANIFESTS_APP_PRIVATE_KEY: ${{ secrets.MANIFESTS_APP_PRIVATE_KEY }}
 
   tag-issues-with-environment:
     name: Tag deployed PRs and issues for prod

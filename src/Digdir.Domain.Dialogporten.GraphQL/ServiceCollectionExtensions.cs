@@ -4,7 +4,6 @@ using Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogById;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.MutationTypes;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence;
 using HotChocolate.AspNetCore;
-using HotChocolate.Diagnostics;
 
 namespace Digdir.Domain.Dialogporten.GraphQL;
 
@@ -25,6 +24,7 @@ public static class ServiceCollectionExtensions
         .AddQueryType<Queries>()
         .AddMutationType<Mutations>()
         .AddErrorTypes()
+        .AddGlobalTypes()
         .AddServiceResourceMetadataTypes()
         .AddMaxExecutionDepthRule(12)
         .AddInstrumentation()

@@ -1,4 +1,4 @@
-using Digdir.Domain.Dialogporten.GraphQL.EndUser.Common;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogLookup;
 
@@ -34,7 +34,7 @@ public sealed class DialogLookup
     public Guid DialogId { get; set; }
     public string InstanceRef { get; set; } = null!;
     public string Party { get; set; } = null!;
-    public List<Localization> Title { get; set; } = [];
+    public List<LocalizationDto> Title { get; set; } = [];
 
     public DialogLookupServiceResource ServiceResource { get; set; } = null!;
     public DialogLookupServiceOwner ServiceOwner { get; set; } = null!;
@@ -46,14 +46,14 @@ public sealed class DialogLookupServiceResource
     public string Id { get; set; } = null!;
     public bool IsDelegable { get; set; }
     public int MinimumAuthenticationLevel { get; set; }
-    public List<Localization> Name { get; set; } = [];
+    public List<LocalizationDto> Name { get; set; } = [];
 }
 
 public sealed class DialogLookupServiceOwner
 {
     public string OrgNumber { get; set; } = null!;
     public string Code { get; set; } = null!;
-    public List<Localization> Name { get; set; } = [];
+    public List<LocalizationDto> Name { get; set; } = [];
 }
 
 public sealed class DialogLookupAuthorizationEvidence
@@ -70,7 +70,7 @@ public sealed class DialogLookupAuthorizationEvidenceItem
 {
     public DialogLookupGrantType GrantType { get; set; }
     public string Subject { get; set; } = null!;
-    public List<Localization> Name { get; set; } = [];
+    public List<LocalizationDto> Name { get; set; } = [];
     public DialogLookupLinks? Links { get; set; }
 }
 

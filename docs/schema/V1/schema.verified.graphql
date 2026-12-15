@@ -450,7 +450,9 @@ type Limits {
 }
 
 type Localization {
+  "The localized text (or URL if a front-channel embed)."
   value: String!
+  "The language code of the localization in ISO 639-1 format."
   languageCode: String!
 }
 
@@ -601,7 +603,7 @@ type ServiceResourceMetadata {
 
 type ServiceResourceMetadataAccessPackage {
   urn: String!
-  name: [ServiceResourceMetadataLocalization!]!
+  name: [Localization!]!
   links: ServiceResourceMetadataLinks!
 }
 
@@ -616,23 +618,16 @@ type ServiceResourceMetadataLinks {
   metadata: String!
 }
 
-type ServiceResourceMetadataLocalization {
-  "The localized text (or URL if a front-channel embed)."
-  value: String!
-  "The language code of the localization in ISO 639-1 format."
-  languageCode: String!
-}
-
 type ServiceResourceMetadataRole {
   urn: String!
-  name: [ServiceResourceMetadataLocalization!]!
+  name: [Localization!]!
   links: ServiceResourceMetadataLinks!
 }
 
 type ServiceResourceMetadataServiceOwner {
   orgNumber: String!
   code: String!
-  name: [ServiceResourceMetadataLocalization!]!
+  name: [Localization!]!
 }
 
 type ServiceResourceMetadataServiceResource {
@@ -641,7 +636,7 @@ type ServiceResourceMetadataServiceResource {
   status: String!
   isDelegable: Boolean!
   minimumAuthenticationLevel: Int!
-  name: [ServiceResourceMetadataLocalization!]!
+  name: [Localization!]!
   links: ServiceResourceMetadataLinks!
 }
 

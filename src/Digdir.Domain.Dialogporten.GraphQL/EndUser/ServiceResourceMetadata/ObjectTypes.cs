@@ -46,11 +46,3 @@ public sealed class ServiceResourceMetadataLinksType : ObjectType<LinkDto>
     protected override void Configure(IObjectTypeDescriptor<LinkDto> descriptor) =>
         descriptor.Name("ServiceResourceMetadataLinks");
 }
-
-// "Localization" is already taken by EndUser.Common.Localization, so the application
-// LocalizationDto gets its own name.
-public sealed class CatalogueLocalizationType : ObjectType<LocalizationDto>
-{
-    protected override void Configure(IObjectTypeDescriptor<LocalizationDto> descriptor) =>
-        descriptor.Name("ServiceResourceMetadataLocalization");
-}

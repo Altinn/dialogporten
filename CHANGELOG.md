@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.129.2](https://github.com/Altinn/dialogporten/compare/v1.129.1...v1.129.2) (2026-12-15)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency dotnet-sdk to v10.0.405 ([#4737](https://github.com/Altinn/dialogporten/issues/4737)) ([ef64033](https://github.com/Altinn/dialogporten/commit/ef64033bec17f00af7a6bdd1a0d415895f99da28))
+
 ## [1.129.1](https://github.com/Altinn/dialogporten/compare/v1.129.0...v1.129.1) (2026-12-14)
 
 

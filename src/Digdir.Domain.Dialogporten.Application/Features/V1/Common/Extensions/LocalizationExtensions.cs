@@ -100,6 +100,7 @@ internal static class LocalizationExtensions
         localizations.Clear();
         localizations.Add(preferredLanguage);
     }
+
     public static List<LocalizationDto> PrunedCopy(
         this IReadOnlyList<LocalizationDto> localizations,
         IReadOnlyList<string>? acceptedLanguages)

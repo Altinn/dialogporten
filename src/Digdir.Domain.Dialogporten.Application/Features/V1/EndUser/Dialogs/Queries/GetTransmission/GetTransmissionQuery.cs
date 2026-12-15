@@ -11,7 +11,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.AuthorizationContexts;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 using static Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common.AuthorizationExclusion;
@@ -51,7 +51,7 @@ internal sealed class GetTransmissionQueryHandler : IRequestHandler<GetTransmiss
         _clock = clock;
     }
 
-    public async Task<GetTransmissionResult> Handle(GetTransmissionQuery request,
+    public async ValueTask<GetTransmissionResult> Handle(GetTransmissionQuery request,
         CancellationToken cancellationToken)
     {
         var dialog = await _dbContext.WrapWithRepeatableRead((dbCtx, ct) =>

@@ -1,7 +1,7 @@
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 using OneOf;
 using OneOf.Types;
@@ -38,7 +38,7 @@ internal sealed partial class SyncPolicyCommandHandler : IRequestHandler<SyncPol
         _logger = logger;
     }
 
-    public async Task<SyncPolicyResult> Handle(SyncPolicyCommand request,
+    public async ValueTask<SyncPolicyResult> Handle(SyncPolicyCommand request,
         CancellationToken cancellationToken)
     {
         // Get the last updated timestamp from parameter, or the database (with a time skew), or use a default

@@ -25,6 +25,11 @@ on:
         required: false
         default: ""
         type: string
+      scan:
+        description: "Load each image into the runner's Docker and scan it with Trivy, with the settings and .trivyignore of check-container-image-vulnerabilities.yml. Use with push: false."
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   publish-docker-images:
@@ -32,7 +37,8 @@ jobs:
       DOCKER_IMAGE_BASE_NAME: ${{ inputs.dockerImageBaseName }}
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      # A finding in one image must not cancel the scans of the others.
+      fail-fast: ${{ !inputs.scan }}
       matrix:
         include:
           - dockerfile: ./src/Digdir.Domain.Dialogporten.WebApi/Dockerfile
@@ -51,7 +57,7 @@ jobs:
       packages: write
 
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -79,6 +85,7 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: ${{ inputs.push }}
+          load: ${{ inputs.scan }}
           tags: |
             ${{ env.DOCKER_IMAGE_BASE_NAME }}${{ matrix.imageName }}:${{ inputs.version }}
           build-args: |
@@ -86,3 +93,34 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.imageName }}
           cache-to: type=gha,mode=max,scope=${{ matrix.imageName }}
+
+      - name: Scan image
+        if: ${{ inputs.scan }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Scan only the image loaded above. A registry fallback could scan another
+          # image with the same tag.
+          TRIVY_IMAGE_SRC: docker
+        # Trivy reads .trivyignore from the checkout by default. A missing file means
+        # nothing is skipped.
+        with:
+          image-ref: ${{ env.DOCKER_IMAGE_BASE_NAME }}${{ matrix.imageName }}:${{ inputs.version }}
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          output: trivy-report.txt
+
+      - name: Publish scan report
+        if: ${{ inputs.scan && !cancelled() }}
+        env:
+          IMAGE: ${{ matrix.imageName }}
+        run: |
+          [ -s trivy-report.txt ] || exit 0
+          cat trivy-report.txt
+          {
+            echo "### ${IMAGE}"
+            echo '```'
+            cat trivy-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

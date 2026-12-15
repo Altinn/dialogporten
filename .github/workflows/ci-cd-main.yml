@@ -63,7 +63,7 @@ jobs:
       environment: at23
       image_tag: ${{ needs.get-current-version.outputs.version }}-${{ needs.generate-git-short-sha.outputs.gitShortSha }}
     secrets:
-      MANIFESTS_PAT: ${{ secrets.MANIFESTS_PAT }}
+      MANIFESTS_APP_PRIVATE_KEY: ${{ secrets.MANIFESTS_APP_PRIVATE_KEY }}
 
   deploy-infra:
     name: Deploy infra to test

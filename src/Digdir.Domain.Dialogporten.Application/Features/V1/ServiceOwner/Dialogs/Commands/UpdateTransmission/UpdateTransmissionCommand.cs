@@ -12,7 +12,7 @@ using Digdir.Domain.Dialogporten.Domain.Attachments;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
 using Digdir.Library.Entity.Abstractions.Features.Identifiable;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -66,7 +66,7 @@ internal sealed class UpdateTransmissionCommandHandler : IRequestHandler<UpdateT
         _domainContext = domainContext;
     }
 
-    public async Task<UpdateTransmissionResult> Handle(UpdateTransmissionCommand request, CancellationToken cancellationToken)
+    public async ValueTask<UpdateTransmissionResult> Handle(UpdateTransmissionCommand request, CancellationToken cancellationToken)
     {
         if (!_userResourceRegistry.CurrentUserCanChangeTransmissions())
         {

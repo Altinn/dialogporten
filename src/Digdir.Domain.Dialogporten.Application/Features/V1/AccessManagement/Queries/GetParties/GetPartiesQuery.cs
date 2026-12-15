@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.AccessManagement.Queries.GetParties;
 
@@ -15,7 +15,7 @@ internal sealed class GetPartiesQueryHandler : IRequestHandler<GetPartiesQuery, 
         _userParties = userParties;
     }
 
-    public async Task<PartiesDto> Handle(GetPartiesQuery request, CancellationToken cancellationToken)
+    public async ValueTask<PartiesDto> Handle(GetPartiesQuery request, CancellationToken cancellationToken)
     {
         var authorizedPartiesResult = await _userParties.GetUserParties(cancellationToken);
         return authorizedPartiesResult.ToDto();

@@ -12,7 +12,7 @@ on:
         required: true
         type: string
     secrets:
-      MANIFESTS_PAT:
+      MANIFESTS_APP_PRIVATE_KEY:
         required: true
 
 permissions:
@@ -38,10 +38,20 @@ jobs:
             exit 1
           fi
 
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MANIFESTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MANIFESTS_APP_PRIVATE_KEY }}
+          owner: Altinn
+          repositories: dialogporten-manifests
+          permission-contents: write
+
       - name: Dispatch repository event
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          token: ${{ secrets.MANIFESTS_PAT }}
+          token: ${{ steps.app-token.outputs.token }}
           repository: altinn/dialogporten-manifests
           event-type: update_all_image_tags
           client-payload: '{"image_tag": "${{ inputs.image_tag }}", "environment": "${{ inputs.environment }}"}'

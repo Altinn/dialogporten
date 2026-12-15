@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Events;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.Events.PartyResourceReferences;
 
@@ -23,9 +23,9 @@ internal sealed class PartyResourceReferenceCacheInvalidator : INotificationHand
         _repo = repo;
     }
 
-    public async Task Handle(DialogCreatedDomainEvent notification, CancellationToken cancellationToken) =>
+    public async ValueTask Handle(DialogCreatedDomainEvent notification, CancellationToken cancellationToken) =>
         await _repo.InvalidateCachedReferencesForParty(notification.Party, cancellationToken);
 
-    public async Task Handle(DialogDeletedDomainEvent notification, CancellationToken cancellationToken) =>
+    public async ValueTask Handle(DialogDeletedDomainEvent notification, CancellationToken cancellationToken) =>
         await _repo.InvalidateCachedReferencesForParty(notification.Party, cancellationToken);
 }

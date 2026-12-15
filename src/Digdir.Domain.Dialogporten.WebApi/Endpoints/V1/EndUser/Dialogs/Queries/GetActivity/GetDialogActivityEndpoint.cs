@@ -8,7 +8,7 @@ using Digdir.Domain.Dialogporten.WebApi.Common.Extensions;
 using Digdir.Domain.Dialogporten.WebApi.Common.Swagger;
 using Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Common.Extensions;
 using FastEndpoints;
-using MediatR;
+using Mediator;
 using Constants = Digdir.Domain.Dialogporten.WebApi.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.EndUser.Dialogs.Queries.GetActivity;
@@ -56,14 +56,12 @@ public sealed class GetDialogActivityEndpoint : Endpoint<GetActivityRequest, Act
         var result = await _sender.Send(query, ct);
         await (result switch
         {
-        ActivityDto dto => Send.OkAsync(dto, ct),
-         // notFound => this.NotFoundAsync(notFound, ct),
-         //    deleted => this.GoneAsync(deleted, ct),
-         //    forbidden => this.ForbiddenAsync(forbidden, ct));
-         EntityNotFound notFound => this.NotFoundAsync(notFound, ct),
-         EntityDeleted => expr,
-         Forbidden => expr
-        }
+            ActivityDto dto => Send.OkAsync(dto, ct),
+            EntityNotFound notFound => this.NotFoundAsync(notFound, ct),
+            EntityDeleted deleted => this.GoneAsync(deleted, ct),
+            Forbidden forbidden => this.ForbiddenAsync(forbidden, ct),
+            _ => throw new ArgumentOutOfRangeException()
+        });
     }
 }
 

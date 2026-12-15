@@ -6,7 +6,7 @@ using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Common;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Activities;
 using Digdir.Library.Entity.Abstractions.Features.Versionable;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -49,7 +49,7 @@ internal sealed class BumpFormSavedCommandHandler
         _userResourceRegistry = userResourceRegistry;
     }
 
-    public async Task<UpdateFormSavedActivityTimeResult> Handle(UpdateFormSavedActivityTimeCommand request, CancellationToken cancellationToken)
+    public async ValueTask<UpdateFormSavedActivityTimeResult> Handle(UpdateFormSavedActivityTimeCommand request, CancellationToken cancellationToken)
     {
         if (!_userResourceRegistry.IsCurrentUserServiceOwnerAdmin())
         {

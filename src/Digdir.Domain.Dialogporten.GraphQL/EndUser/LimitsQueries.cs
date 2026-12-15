@@ -1,6 +1,6 @@
 using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.Limits.Queries.Get;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.Limits;
-using MediatR;
+using Mediator;
 using LimitsType = Digdir.Domain.Dialogporten.GraphQL.EndUser.Limits.Limits;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser;

@@ -84,10 +84,33 @@ jobs:
           fi
           RUN_ID="${BASH_REMATCH[1]}"
 
+          # The runs API can answer 404 for a short while after the dispatch has
+          # returned the run, so the watch is retried. gh run watch --exit-status
+          # exits 0 only when the run succeeds; after any other exit, the run is
+          # read again. A completed run ends the loop, and anything else, an
+          # unreadable run included, counts as one attempt.
           echo "Waiting for E2E purge run $RUN_ID to complete..."
-          gh run watch "$RUN_ID" \
-            --repo "$REPOSITORY" \
-            --exit-status
+          ATTEMPT=1
+          until gh run watch "$RUN_ID" --repo "$REPOSITORY" --exit-status; do
+            RUN_STATE=$(gh run view "$RUN_ID" \
+              --repo "$REPOSITORY" \
+              --json status,conclusion \
+              --jq '.status + " " + .conclusion') || RUN_STATE="unreadable"
+            if [[ "$RUN_STATE" == "completed success" ]]; then
+              break
+            fi
+            if [[ "$RUN_STATE" == "completed "* ]]; then
+              echo "Error: Purge run $RUN_ID finished with conclusion: ${RUN_STATE#completed }"
+              exit 1
+            fi
+            if [[ "$ATTEMPT" -ge 10 ]]; then
+              echo "Error: Could not watch purge run $RUN_ID to completion after $ATTEMPT attempts."
+              exit 1
+            fi
+            echo "Watching purge run $RUN_ID failed (attempt $ATTEMPT of 10, run state: $RUN_STATE). Retrying in 3 seconds..."
+            ATTEMPT=$((ATTEMPT + 1))
+            sleep 3
+          done
 
       # Disabled right before the environment closes, so the test keeps covering yt01
       # for as long as it is reachable.

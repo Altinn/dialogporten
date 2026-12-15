@@ -1,7 +1,7 @@
 ﻿using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Domain.Common.Exceptions;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours;
 
@@ -31,13 +31,13 @@ internal sealed class DomainContextBehaviour<TRequest, TResponse> : IPipelineBeh
         _domainContext = domainContext;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async ValueTask<TResponse> Handle(TRequest message, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
     {
         TResponse? response;
 
         try
         {
-            response = await next(cancellationToken);
+            response = await next(message, cancellationToken);
         }
         catch (DomainException ex)
         {

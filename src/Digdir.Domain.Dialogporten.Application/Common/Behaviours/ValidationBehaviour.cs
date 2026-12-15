@@ -2,7 +2,7 @@
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using FluentValidation;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours;
 
@@ -21,14 +21,14 @@ internal sealed class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavi
         _dataLoaderContext = dataLoaderContext;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async ValueTask<TResponse> Handle(TRequest message, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)
     {
         if (!_validators.Any())
         {
-            return await next(cancellationToken);
+            return await next(message, cancellationToken);
         }
 
-        var context = new ValidationContext<TRequest>(request);
+        var context = new ValidationContext<TRequest>(message);
         foreach (var (key, value) in _dataLoaderContext)
         {
             context.RootContextData.Add(key, value);
@@ -42,7 +42,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse> : IPipelineBehavi
 
         if (failures.Count == 0)
         {
-            return await next(cancellationToken);
+            return await next(message, cancellationToken);
         }
 
         if (OneOfExtensions.TryConvertToOneOf<TResponse>(new ValidationError(failures), out var result))

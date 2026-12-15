@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
-        <PackageReference Include="Altinn.ApiClients.Maskinporten" Version="10.2.1" />
+        <PackageReference Include="Altinn.ApiClients.Maskinporten" Version="10.2.2" />
         <PackageReference Include="Azure.Identity" Version="1.21.0" />
         <PackageReference Include="Dapper" Version="2.1.100" />
         <PackageReference Include="EntityFrameworkCore.Exceptions.PostgreSQL" Version="11.0.0" />
-        <PackageReference Include="HotChocolate.Subscriptions.Redis" Version="16.7.7" />
+        <PackageReference Include="HotChocolate.Subscriptions.Redis" Version="16.8.0" />
         <PackageReference Include="MassTransit.Azure.ServiceBus.Core" Version="[8.5.7, 9.0.0)" />
         <PackageReference Include="MassTransit.EntityFrameworkCore" Version="[8.5.7, 9.0.0)" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.0" />

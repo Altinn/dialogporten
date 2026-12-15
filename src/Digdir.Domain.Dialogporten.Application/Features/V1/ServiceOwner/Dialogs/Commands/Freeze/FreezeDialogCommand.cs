@@ -4,7 +4,7 @@ using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -42,7 +42,7 @@ internal sealed class FreezeDialogCommandHandler : IRequestHandler<FreezeDialogC
         _userResourceRegistry = userResourceRegistry;
     }
 
-    public async Task<FreezeDialogResult> Handle(FreezeDialogCommand request, CancellationToken cancellationToken)
+    public async ValueTask<FreezeDialogResult> Handle(FreezeDialogCommand request, CancellationToken cancellationToken)
     {
         if (!_userResourceRegistry.IsCurrentUserServiceOwnerAdmin())
         {

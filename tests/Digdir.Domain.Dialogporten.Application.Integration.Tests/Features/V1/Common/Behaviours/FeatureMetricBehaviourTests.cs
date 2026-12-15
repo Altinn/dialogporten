@@ -7,7 +7,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Qu
 using Digdir.Domain.Dialogporten.Application.Integration.Tests.Common;
 using Digdir.Library.Entity.Abstractions.Features.Identifiable;
 using AwesomeAssertions;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
@@ -161,7 +161,7 @@ public class FeatureMetricBehaviourTests : ApplicationCollectionFixture
 
         await behaviour.Handle(
             new FeatureMetricNoPrincipalRequest(),
-            _ => Task.FromResult(Unit.Value),
+            (_, _) => ValueTask.FromResult(Unit.Value),
             TestContext.Current.CancellationToken);
 
         var metric = recorder.Records.Should().ContainSingle().Subject;

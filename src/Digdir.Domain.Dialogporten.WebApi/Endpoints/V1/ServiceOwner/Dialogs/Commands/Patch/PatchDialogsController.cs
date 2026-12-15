@@ -7,7 +7,7 @@ using Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Common;
 using Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Common.Problem.Builder;
 using Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Common.Problem.Factory;
 using Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Common.Problem.Types;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;

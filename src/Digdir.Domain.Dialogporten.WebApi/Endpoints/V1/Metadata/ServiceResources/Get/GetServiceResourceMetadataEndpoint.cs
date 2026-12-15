@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResourc
 using Digdir.Domain.Dialogporten.WebApi.Common;
 using Digdir.Library.Utils.AspNet;
 using FastEndpoints;
-using MediatR;
+using Mediator;
 using Constants = Digdir.Domain.Dialogporten.WebApi.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.WebApi.Endpoints.V1.Metadata.ServiceResources.Get;

@@ -1,5 +1,73 @@
 # Changelog
 
+## [1.129.2](https://github.com/Altinn/dialogporten/compare/v1.129.1...v1.129.2) (2026-12-15)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency dotnet-sdk to v10.0.405 ([#4737](https://github.com/Altinn/dialogporten/issues/4737)) ([ef64033](https://github.com/Altinn/dialogporten/commit/ef64033bec17f00af7a6bdd1a0d415895f99da28))
+
+## [1.129.1](https://github.com/Altinn/dialogporten/compare/v1.129.0...v1.129.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** use a Dialogporten-owned resource in the k6 external resource test ([#4721](https://github.com/Altinn/dialogporten/issues/4721)) ([7884e5a](https://github.com/Altinn/dialogporten/commit/7884e5a877dadd42b4d214e539b0d02ab42a2ccd))
+* Stop publishing faults from consumer endpoints ([#4732](https://github.com/Altinn/dialogporten/issues/4732)) ([af7cb27](https://github.com/Altinn/dialogporten/commit/af7cb27078df6a09258d0e0803125d480a1c506a))
+
+
+### Miscellaneous Chores
+
+* **deps:** temporarily upgrade glibc to 2.39-0ubuntu8.13 in the runtime images ([#4731](https://github.com/Altinn/dialogporten/issues/4731)) ([b13554b](https://github.com/Altinn/dialogporten/commit/b13554bc8d7fdfa82521717a5e27536b818c1014))
+* **deps:** update Altinn.ApiClients.Maskinporten to 10.2.2 ([#4723](https://github.com/Altinn/dialogporten/issues/4723)) ([a6eaa5c](https://github.com/Altinn/dialogporten/commit/a6eaa5cd301bf50b4ae348dd0accfad6688dabc0))
+* **deps:** update dependency serilog.sinks.console to 6.1.2 ([#4728](https://github.com/Altinn/dialogporten/issues/4728)) ([1a9c899](https://github.com/Altinn/dialogporten/commit/1a9c8999abd41c128e7152dbdd3d6cebe08f1bc0))
+* **deps:** update hotchocolate dependencies to 16.8.0 ([#4729](https://github.com/Altinn/dialogporten/issues/4729)) ([116fac5](https://github.com/Altinn/dialogporten/commit/116fac5dad92dcb7ac49ec9843d86ed0235d8507))
+* **deps:** update step-security/harden-runner action to v2.24.0 ([#4730](https://github.com/Altinn/dialogporten/issues/4730)) ([d87e1a7](https://github.com/Altinn/dialogporten/commit/d87e1a7259423e012d3faf51492c991a1ecb437f))
+
+## [1.129.0](https://github.com/Altinn/dialogporten/compare/v1.128.1...v1.129.0) (2026-12-10)
+
+
+### Features
+
+* Add new endpoint for getting Label Logs as Service Owner ([#4649](https://github.com/Altinn/dialogporten/issues/4649)) ([9c0313c](https://github.com/Altinn/dialogporten/commit/9c0313c7225f55ccb21651cce844e22dd215052f))
+
+
+### Miscellaneous Chores
+
+* **ci:** use GitHub App token for manifest dispatch ([#4713](https://github.com/Altinn/dialogporten/issues/4713)) ([07349e5](https://github.com/Altinn/dialogporten/commit/07349e5b26e0b0dca02a62f80c0c1c78ebaec811))
+* **deps:** update aspnet base image to 10.0.16 and pin Microsoft.Bcl.Cryptography ([#4720](https://github.com/Altinn/dialogporten/issues/4720)) ([7c89512](https://github.com/Altinn/dialogporten/commit/7c8951206fcd505223a4df00fb9184142845fa64))
+* **deps:** update dependency microsoft.aspnetcore.mvc.newtonsoftjson to 10.0.16 [security] ([#4716](https://github.com/Altinn/dialogporten/issues/4716)) ([5f2fd3a](https://github.com/Altinn/dialogporten/commit/5f2fd3a9211c969a1df06c5f072bd3631cc90d2c))
+
+## [1.128.1](https://github.com/Altinn/dialogporten/compare/v1.128.0...v1.128.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* Make a scope for AuthorizedServiceResources cache ([#4695](https://github.com/Altinn/dialogporten/issues/4695)) ([b2f1866](https://github.com/Altinn/dialogporten/commit/b2f186627c353621358a06bd691a6a1fe658db19))
+
+
+### Miscellaneous Chores
+
+* **deps:** update actions/setup-node action to v7.2.0 ([#4711](https://github.com/Altinn/dialogporten/issues/4711)) ([662445a](https://github.com/Altinn/dialogporten/commit/662445a2307efcffeb0265d12372cfb725eefd96))
+* **deps:** update dependency serilog.sinks.opentelemetry to 4.3.0 ([#4704](https://github.com/Altinn/dialogporten/issues/4704)) ([d66f7df](https://github.com/Altinn/dialogporten/commit/d66f7df13b52adb48a9fd4c8fa2e3962de5af795))
+* **deps:** update grafana/loki docker tag to v3.7.11 ([#4703](https://github.com/Altinn/dialogporten/issues/4703)) ([7ded717](https://github.com/Altinn/dialogporten/commit/7ded7175a655f3098a33209d03cf54bf9c221d3d))
+* **deps:** update hotchocolate dependencies to 16.7.8 ([#4710](https://github.com/Altinn/dialogporten/issues/4710)) ([d125401](https://github.com/Altinn/dialogporten/commit/d12540105f07daef273aacbbab02c29b6fcf1bc4))
+* **deps:** update otel/opentelemetry-collector-contrib docker tag to v0.166.0 ([#4705](https://github.com/Altinn/dialogporten/issues/4705)) ([5216348](https://github.com/Altinn/dialogporten/commit/52163480b910833288f24c4a71f3c46e390510f4))
+* **deps:** update postgres docker tag to v18.7 ([#4706](https://github.com/Altinn/dialogporten/issues/4706)) ([5a4ce2f](https://github.com/Altinn/dialogporten/commit/5a4ce2fad5e3d32c8e7f0d724e5d419ee537fde4))
+* replace MediatR with Mediator ([#4688](https://github.com/Altinn/dialogporten/issues/4688)) ([5b1de82](https://github.com/Altinn/dialogporten/commit/5b1de82ce4018d386fad35b256a0f9bfd635303d))
+
+## [1.128.0](https://github.com/Altinn/dialogporten/compare/v1.127.0...v1.128.0) (2026-12-04)
+
+
+### Features
+
+* support minimum authlevel for systemuser ([#4618](https://github.com/Altinn/dialogporten/issues/4618)) ([f5bfd7e](https://github.com/Altinn/dialogporten/commit/f5bfd7effefd47625e72be433d1384fe9ec08a55))
+
+
+### Bug Fixes
+
+* Use SetAsync ([#4701](https://github.com/Altinn/dialogporten/issues/4701)) ([481a7fb](https://github.com/Altinn/dialogporten/commit/481a7fb4d426eadb087c5bfa8df454184dd70b3e))
+
 ## [1.127.0](https://github.com/Altinn/dialogporten/compare/v1.126.10...v1.127.0) (2026-12-04)
 
 

@@ -9,7 +9,7 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Actors;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.Actors;
 using Digdir.Domain.Dialogporten.Domain.DialogEndUserContexts.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 using static Digdir.Domain.Dialogporten.Domain.Actors.ActorType.Values;
@@ -60,7 +60,7 @@ internal sealed class SetSystemLabelCommandHandler : IRequestHandler<SetSystemLa
         _altinnAuthorization = altinnAuthorization;
     }
 
-    public async Task<SetSystemLabelResult> Handle(
+    public async ValueTask<SetSystemLabelResult> Handle(
         SetSystemLabelCommand request,
         CancellationToken cancellationToken)
     {

@@ -242,7 +242,7 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
         var currentUser = result.AuthorizedParties.Find(p => p.IsCurrentEndUser);
         if (currentUser is not null)
         {
-            _partyNameRegistry.CacheName(currentUser.Party, currentUser.Name);
+            await _partyNameRegistry.CacheName(currentUser.Party, currentUser.Name);
         }
 
         return result;

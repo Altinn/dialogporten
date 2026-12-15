@@ -6,7 +6,7 @@ using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
-using MediatR;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using OneOf;
 
@@ -37,7 +37,7 @@ internal sealed class SearchActivityQueryHandler : IRequestHandler<SearchActivit
         _altinnAuthorization = altinnAuthorization;
     }
 
-    public async Task<SearchActivityResult> Handle(SearchActivityQuery request, CancellationToken cancellationToken)
+    public async ValueTask<SearchActivityResult> Handle(SearchActivityQuery request, CancellationToken cancellationToken)
     {
         var dialog = await _db.WrapWithRepeatableRead((dbCtx, ct) =>
             dbCtx.Dialogs

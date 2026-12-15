@@ -1,10 +1,10 @@
 using FluentValidation;
-using MediatR;
+using Mediator;
 
 namespace Digdir.Domain.Dialogporten.Application.Common.Behaviours.DataLoader;
 
 /// <summary>
-/// Defines a contract for data loaders that can preload data for a MediatR request
+/// Defines a contract for data loaders that can preload data for a Mediator request
 /// before the request handler executes.
 /// </summary>
 /// <typeparam name="TRequest">The type of the request.</typeparam>

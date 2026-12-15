@@ -32,6 +32,8 @@ using DialogDtoEU = Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.D
 using GetDialogQueryEU = Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.Get.GetDialogQuery;
 using GetDialogResultEU =
     Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.Get.GetDialogResult;
+using GetActivityResultEU =
+    Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.GetActivity.GetActivityResult;
 using SearchDialogResultEU =
     Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.Search.SearchDialogResult;
 using SearchDialogQueryEU =
@@ -83,6 +85,8 @@ using SearchSeenLogQueryEu = Digdir.Domain.Dialogporten.Application.Features.V1.
 using SearchSeenLogResultEu = Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.SearchSeenLogs.SearchSeenLogResult;
 using SearchSeenLogQuerySo = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Queries.SearchSeenLogs.SearchSeenLogQuery;
 using SearchSeenLogResultSo = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Queries.SearchSeenLogs.SearchSeenLogResult;
+using SearchLabelAssignmentLogQuerySo = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.EndUserContext.Queries.SearchLabelAssignmentLog.SearchLabelAssignmentLogQuery;
+using SearchLabelAssignmentLogResultSo = Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.EndUserContext.Queries.SearchLabelAssignmentLog.SearchLabelAssignmentLogResult;
 
 namespace Digdir.Domain.Dialogporten.Application.Integration.Tests.Common.ApplicationFlow;
 
@@ -233,9 +237,9 @@ public static class IFlowStepExtensions
         });
 
     public static IFlowExecutor<SetSystemLabelResultSO> SetSystemLabelsServiceOwner(
-        this IFlowStep<CreateDialogResult> step,
+        this IFlowStep step,
         Action<SetSystemLabelCommandSO>? modify = null) =>
-        step.AssertResult<CreateDialogSuccess>()
+        step
             .SendCommand(x =>
             {
                 var command = new SetSystemLabelCommandSO
@@ -247,6 +251,25 @@ public static class IFlowStepExtensions
                 return command;
             });
 
+    public static IFlowExecutor<SearchLabelAssignmentLogResultSo> SearchSystemLabelsServiceOwner(
+        this IFlowStep step,
+        Action<SearchLabelAssignmentLogQuerySo>? modify = null)
+    {
+        return SearchSystemLabelsServiceOwner(step, ctx =>
+        {
+            var command = new SearchLabelAssignmentLogQuerySo
+            {
+                DialogId = ctx.GetDialogId(),
+                EndUserId = ctx.GetParty()
+            };
+            modify?.Invoke(command);
+            return command;
+        });
+    }
+
+    public static IFlowExecutor<SearchLabelAssignmentLogResultSo> SearchSystemLabelsServiceOwner(
+        this IFlowStep step,
+        Func<FlowContext, SearchLabelAssignmentLogQuerySo> query) => step.SendCommand(query.Invoke);
 
     public static IFlowExecutor<PurgeDialogResult> PurgeDialog(this IFlowStep<CreateDialogResult> step,
         Action<PurgeDialogCommand>? modify = null) =>
@@ -656,6 +679,9 @@ public static class IFlowStepExtensions
     public static Task<T> ExecuteAndAssert<T>(this IFlowStep<GetDialogResultEU> step, Action<T>? assert = null)
         => step.AssertResult(assert).ExecuteAsync();
 
+    public static Task<T> ExecuteAndAssert<T>(this IFlowStep<GetActivityResultEU> step, Action<T>? assert = null)
+        => step.AssertResult(assert).ExecuteAsync();
+
     public static Task<T> ExecuteAndAssert<T>(this IFlowStep<IOneOf> step, Action<T>? assert = null)
         => step.AssertResult(assert).ExecuteAsync();
 
@@ -687,6 +713,15 @@ public static class IFlowStepExtensions
         });
 
     public static IFlowExecutor<T> AssertResult<T>(this IFlowStep<GetDialogResultEU> step, Action<T>? assert = null) =>
+        step.Select(result =>
+        {
+            var typedResult = result.Value.Should().BeOfType<T>().Subject;
+            typedResult.Should().NotBeNull();
+            assert?.Invoke(typedResult);
+            return typedResult;
+        });
+
+    public static IFlowExecutor<T> AssertResult<T>(this IFlowStep<GetActivityResultEU> step, Action<T>? assert = null) =>
         step.Select(result =>
         {
             var typedResult = result.Value.Should().BeOfType<T>().Subject;
@@ -735,6 +770,13 @@ public static class IFlowStepExtensions
 
     public static Guid GetDialogId(this FlowContext ctx)
     {
+        if (!ctx.State.CreatedDialogs.Any())
+        {
+            throw new InvalidOperationException(
+                "Found no CreatedDialogs in the FlowContext. Did you forget to create a Dialog before using a flowStep that requires one?"
+            );
+        }
+
         return ctx.State.CreatedDialogs.Last().Command.Dto.Id!.Value;
     }
 

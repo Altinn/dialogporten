@@ -91,7 +91,7 @@ jobs:
       hasDependencyChanges: ${{ steps.filter-backend.outputs.dependencies_any_modified == 'true' }}
       hasDockerChanges: ${{ steps.filter-backend.outputs.docker_any_modified == 'true' || steps.filter-backend.outputs.dependencies_any_modified == 'true' }}
     steps:
-      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -180,12 +180,14 @@ jobs:
             # EnforceCodeStyleInBuild + TreatWarningsAsErrors, can fail the in-container
             # publish on a PR that skips build-and-test. The call site and this filter are
             # already in the dependencies filter, which hasDockerChanges ORs in, so only the
-            # image-build pipeline itself is listed here.
+            # image-build pipeline itself is listed here. .trivyignore changes what the image
+            # scan in that pipeline reports.
             docker:
               - '**/Dockerfile'
               - '**/*.dockerfile'
               - '.dockerignore'
               - '.editorconfig'
+              - '.trivyignore'
               - '.github/workflows/workflow-publish-docker-images.yml'
 
       - name: Log backend changes

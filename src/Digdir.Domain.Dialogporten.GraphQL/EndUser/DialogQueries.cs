@@ -10,7 +10,7 @@ using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogById;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.SearchDialogs;
 using FluentValidation;
-using MediatR;
+using Mediator;
 using static Digdir.Domain.Dialogporten.GraphQL.Common.Constants;
 using GetDialogDto = Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Dialogs.Queries.Get.DialogDto;
 

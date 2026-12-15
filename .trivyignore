@@ -1,0 +1,9 @@
+# Vulnerabilities the container image scans skip: the scheduled scan in
+# check-container-image-vulnerabilities.yml and the pull request scan in
+# workflow-publish-docker-images.yml.
+#
+# One vulnerability id per line. Give every entry an expiry date, after which the
+# scans report it again, and a comment saying why it is skipped:
+#
+#   # <why it is skipped>
+#   CVE-YYYY-NNNNN exp:YYYY-MM-DD

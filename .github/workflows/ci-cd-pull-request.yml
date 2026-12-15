@@ -38,9 +38,12 @@ jobs:
     permissions:
       contents: read
 
-  # These images are built with `push: false`, so on a PR they only prove the images still
-  # build. `build-and-test` already compiles the same projects, so the marginal signal is
-  # limited to the container context itself — gate on the files that can break that.
+  # These images are built with `push: false`, so on a PR they prove the images still build
+  # and, with `scan: true`, show HIGH and CRITICAL vulnerabilities with a fix available in
+  # them. The scan fails this job but is not a required check, so a newly published CVE in
+  # the base image does not block merging. `build-and-test` already compiles the same
+  # projects, so the marginal signal is limited to the container context itself — gate on
+  # the files that can break that.
   # `ci-cd-main` rebuilds and pushes them on merge regardless.
   # `build-and-test` stays in `needs` purely for ordering — don't burn five image builds on a
   # branch whose tests fail. Its gate is narrower than this one though (a `.dockerignore` or
@@ -59,6 +62,7 @@ jobs:
       dockerImageBaseName: ghcr.io/altinn/dialogporten-
       version: test
       push: false
+      scan: true
 
   validate-schema:
     name: Validate Schema

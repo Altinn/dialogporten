@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "CI/CD Production",
-  "message": "v1.128.0-hotfix141c21cb",
+  "message": "v1.129.2",
   "color": "#2ea44f",
   "labelColor": "#24292e",
   "namedLogo": "github"

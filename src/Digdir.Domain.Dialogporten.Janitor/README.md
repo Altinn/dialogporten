@@ -95,7 +95,8 @@ Below are the available commands (commands are always the first argument):
   Collects custom metrics from the Dialogporten database and emits them via OpenTelemetry to Azure Monitor.
 
 - **Current Metrics:**
-  - `dialogporten.outbox.queue_size`: Count of rows in the MassTransitOutboxState table.
+  - `dialogporten.outbox.queue_size`: Estimated count of rows in the MassTransitOutboxState table. A run that
+    cannot read the estimate reports no value, so the series shows a gap rather than 0.
 
 - **Example:**
 

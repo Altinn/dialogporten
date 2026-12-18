@@ -1,11 +1,4 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS base
-# Upgrades libc6 and libc-bin from the Ubuntu archive and fails the build if either is still
-# below 2.39-0ubuntu8.13. Remove once the pinned base image ships that version or later.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libc6 libc-bin \
-    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge 2.39-0ubuntu8.13 \
-    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc-bin)" ge 2.39-0ubuntu8.13 \
-    && rm -rf /var/lib/apt/lists/*
+﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72 AS base
 WORKDIR /app
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:8e275ae10c1e25bad09a33afd15ae38a96fb8c7b7183b3a158a35d58e4dd46da AS build

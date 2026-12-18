@@ -4,6 +4,8 @@ using Digdir.Domain.Dialogporten.Application.Features.V1.Common.AuthorizationCon
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Content;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.EndUserContext.Queries.SearchLabelAssignmentLog;
+using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.ServiceResources.Queries.Search;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Metadata.ServiceResources.Queries.Get;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Common.Actors;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.Create;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.CreateActivity;
@@ -527,6 +529,30 @@ public static class IFlowStepExtensions
             modify(query, step.Context);
             return query;
         });
+
+    public static IFlowExecutor<SearchAuthorizedServiceResourcesDto> SearchAuthorizedServiceResources(
+        this IFlowStep step,
+        Action<SearchAuthorizedServiceResourcesQuery, FlowContext> modify)
+    {
+        return step.SendCommand(_ =>
+        {
+            var query = new SearchAuthorizedServiceResourcesQuery();
+            modify(query, step.Context);
+            return query;
+        });
+    }
+
+    public static IFlowExecutor<GetServiceResourceMetadataDto> GetServiceResourceMetadata(
+        this IFlowStep step,
+        Action<GetServiceResourceMetadataQuery, FlowContext> modify)
+    {
+        return step.SendCommand(_ =>
+        {
+            var query = new GetServiceResourceMetadataQuery();
+            modify(query, step.Context);
+            return query;
+        });
+    }
 
     public static IFlowExecutor<SearchDialogResultEU> SearchEndUserDialogs(this IFlowStep step,
         Action<SearchDialogQueryEU> modify) => step.SearchEndUserDialogs((query, _) => modify(query));

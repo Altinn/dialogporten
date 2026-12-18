@@ -452,7 +452,7 @@ internal sealed class DialogSearchRepository : IDialogSearchRepository
             .GroupBy(x => new { x.DialogId, x.AuthLevel, x.SystemUserAuthLevel })
             .ToDictionary(x => x.Key.DialogId, row =>
             {
-                var requiredAuthLevel = new MinimumAuthenticationLevels(row.Key.AuthLevel, row.Key.SystemUserAuthLevel)
+                var requiredAuthLevel = new MinimumAuthenticationLevel(row.Key.AuthLevel, row.Key.SystemUserAuthLevel)
                     .RequiredFor(systemUser);
                 var hasRequiredAuth = requiredAuthLevel <= userAuthLevel;
                 var contentValues = row

@@ -244,7 +244,7 @@ internal sealed class GetDialogQueryHandler : IRequestHandler<GetDialogQuery, Ge
             conflict => throw new UnreachableException("Should not get conflict when updating SeenAt."));
 
 
-        dialog.FilterDialogLocalizations(request.AcceptedLanguages);
+        dialog.FilterDialogLocalizations(request.AcceptedLanguages?.GetPrioritizedLanguages());
 
         var dialogDto = dialog.ToDto();
 

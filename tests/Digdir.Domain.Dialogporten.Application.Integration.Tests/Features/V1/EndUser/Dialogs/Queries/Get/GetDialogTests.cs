@@ -768,23 +768,33 @@ public class GetDialogTests(DialogApplication application) : ApplicationCollecti
     [InlineData(DialogActivityType.Values.CorrespondenceOpened, false)]
     [InlineData(DialogActivityType.Values.Information, true)]
     public Task Get_Correspondence_Sets_HasUnopenedContent_Correctly_Based_On_Activities(
-        DialogActivityType.Values activityType, bool expectedHasUnOpenedContent) =>
-        FlowBuilder.For(Application, x =>
+        DialogActivityType.Values activityType, bool expectedHasUnOpenedContent)
+    {
+        var serviceResource = $"urn:altinn:resource:{Guid.NewGuid()}";
+        return FlowBuilder.For(Application)
+            .ConfigureResourceRegistry(x =>
             {
-                x.RemoveAll<IResourceRegistry>();
-                x.AddScoped<IResourceRegistry, TestResourceRegistry>();
+                x
+                    .GetResourceInformation(Arg.Any<string>(), Arg.Any<CancellationToken>())
+                    .Returns(new ServiceResourceInformation(
+                            serviceResource,
+                            CorrespondenceService,
+                            "SomeOrg",
+                            "org",
+                            [],
+                            [],
+                            false,
+                            "active"
+                        )
+                    );
             })
             .AsIntegrationTestUser(x => x.WithScope(AuthorizationScope.CorrespondenceScope))
-            .CreateSimpleDialog((x, _) => x.AddActivity(activityType))
+            .CreateSimpleDialog((x, _) =>
+            {
+                x.Dto.ServiceResource = serviceResource;
+                x.AddActivity(activityType);
+            })
             .GetEndUserDialog()
-            .ExecuteAndAssert<DialogDto>(x =>
-                x.HasUnopenedContent.Should().Be(expectedHasUnOpenedContent));
-}
-
-internal sealed class TestResourceRegistry(DialogDbContext db) : LocalDevelopmentResourceRegistry(db)
-{
-    public override Task<ServiceResourceInformation?> GetResourceInformation(string serviceResourceId,
-        CancellationToken cancellationToken) =>
-        Task.FromResult<ServiceResourceInformation?>(
-            new ServiceResourceInformation(serviceResourceId, CorrespondenceService, "SomeOrg", "org", [], [], false, "active"));
+            .ExecuteAndAssert<DialogDto>(x => x.HasUnopenedContent.Should().Be(expectedHasUnOpenedContent));
+    }
 }

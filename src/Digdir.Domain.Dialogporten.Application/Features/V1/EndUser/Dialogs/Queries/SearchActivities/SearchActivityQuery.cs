@@ -72,7 +72,7 @@ internal sealed class SearchActivityQueryHandler : IRequestHandler<SearchActivit
             return new Forbidden(Constants.AltinnAuthLevelTooLow);
         }
 
-        dialog.FilterDialogLocalizations(request.AcceptedLanguages);
+        dialog.FilterDialogLocalizations(request.AcceptedLanguages?.GetPrioritizedLanguages());
 
         return dialog.Activities
             .OrderBy(x => x.CreatedAt)

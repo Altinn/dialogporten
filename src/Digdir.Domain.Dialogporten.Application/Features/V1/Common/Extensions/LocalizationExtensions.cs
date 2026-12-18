@@ -9,7 +9,7 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
 
 internal static class LocalizationExtensions
 {
-    public static void FilterDialogLocalizations(this DialogEntity dialog, List<AcceptedLanguage>? acceptedLanguages)
+    public static void FilterDialogLocalizations(this DialogEntity dialog, IReadOnlyList<string>? acceptedLanguages)
     {
         if (acceptedLanguages is null or [])
         {
@@ -43,7 +43,10 @@ internal static class LocalizationExtensions
         }
     }
 
-    public static void FilterTransmissionLocalizations(this DialogTransmission transmission, List<AcceptedLanguage>? acceptedLanguages)
+    public static void FilterTransmissionLocalizations(
+        this DialogTransmission transmission,
+        IReadOnlyList<string>? acceptedLanguages
+    )
     {
         if (acceptedLanguages is null or [])
         {
@@ -66,24 +69,16 @@ internal static class LocalizationExtensions
         }
     }
 
-    public static void FilterActivityLocalizations(this DialogActivity activity, List<AcceptedLanguage>? acceptedLanguages) =>
-            activity.Description?.Localizations.PruneLocalizations(acceptedLanguages);
+    public static void FilterActivityLocalizations(
+        this DialogActivity activity,
+        IReadOnlyList<string>? acceptedLanguages
+    ) => activity.Description?.Localizations.PruneLocalizations(acceptedLanguages);
 
-    public static void PruneLocalizations(this List<Localization>? localizations, List<AcceptedLanguage>? acceptedLanguages)
+    public static void PruneLocalizations(this List<Localization>? localizations, IReadOnlyList<string>? acceptedLanguages)
     {
         if (localizations is null or [] || acceptedLanguages is null or []) return;
 
-        var danishOrSwedish = acceptedLanguages
-            .Select(x => x.LanguageCode)
-            .Any(x => x is "sv" or "da");
-
-        var preferredLanguage = acceptedLanguages
-            .OrderByDescending(l => l.Weight)
-            .Select(x => x.LanguageCode)
-            .Concat(danishOrSwedish ? ["nb", "en"] : ["en", "nb"])
-            .Distinct() // order is preserved, keep first occurrence
-            .Join(localizations, x => x, x => x.LanguageCode, (_, y) => y) // Order is preserved from outer side
-            .FirstOrDefault();
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
 
         if (preferredLanguage is null) return;
 
@@ -91,34 +86,84 @@ internal static class LocalizationExtensions
         localizations.Add(preferredLanguage);
     }
 
-    public static List<LocalizationDto> Pruned(
+    public static void PruneLocalizations(
+        this List<LocalizationDto>? localizations,
+        IReadOnlyList<string>? acceptedLanguages
+    )
+    {
+        if (localizations is null or []) return;
+
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
+
+        if (preferredLanguage is null) return;
+
+        localizations.Clear();
+        localizations.Add(preferredLanguage);
+    }
+
+    public static List<LocalizationDto> PrunedCopy(
         this IReadOnlyList<LocalizationDto> localizations,
-        List<AcceptedLanguage>? acceptedLanguages)
+        IReadOnlyList<string>? acceptedLanguages)
     {
-        var copy = localizations.ToList();
-        copy.PruneLocalizations(acceptedLanguages);
-        return copy;
+        if (localizations.Count == 0) return [];
+        var preferredLanguage = FindPreferredLocalization(localizations, acceptedLanguages, x => x.LanguageCode);
+
+        if (preferredLanguage is not null)
+        {
+            return
+            [
+                new LocalizationDto
+                {
+                    Value = preferredLanguage.Value,
+                    LanguageCode = preferredLanguage.LanguageCode
+                }
+            ];
+        }
+
+        return
+        [
+            .. localizations.Select(x => new LocalizationDto
+            {
+                Value = x.Value,
+                LanguageCode = x.LanguageCode
+            })
+        ];
     }
 
-    public static void PruneLocalizations(this List<LocalizationDto>? localizations, List<AcceptedLanguage>? acceptedLanguages)
+    public static T? FindPreferredLocalization<T>(
+        IReadOnlyList<T> localizations,
+        IReadOnlyList<string>? acceptedLanguages,
+        Func<T, string> getLanguage
+    ) where T : class
     {
-        if (localizations is null or [] || acceptedLanguages is null or []) return;
+        if (acceptedLanguages is null || localizations.Count == 0) return null;
+
+        foreach (var language in acceptedLanguages)
+        {
+            foreach (var localization in localizations)
+            {
+                if (!string.Equals(getLanguage(localization), language, StringComparison.OrdinalIgnoreCase)) continue;
+
+                return localization;
+            }
+        }
+
+        return null;
+    }
+
+    public static IReadOnlyList<string> GetPrioritizedLanguages(this IReadOnlyList<AcceptedLanguage> acceptedLanguages)
+    {
+        if (acceptedLanguages.Count == 0) return [];
 
         var danishOrSwedish = acceptedLanguages
             .Select(x => x.LanguageCode)
             .Any(x => x is "sv" or "da");
 
-        var preferredLanguage = acceptedLanguages
+        return acceptedLanguages
             .OrderByDescending(l => l.Weight)
             .Select(x => x.LanguageCode)
             .Concat(danishOrSwedish ? ["nb", "en"] : ["en", "nb"])
-            .Distinct() // order is preserved, keep first occurrence
-            .Join(localizations, x => x, x => x.LanguageCode, (_, y) => y) // Order is preserved from outer side
-            .FirstOrDefault();
-
-        if (preferredLanguage is null) return;
-
-        localizations.Clear();
-        localizations.Add(preferredLanguage);
+            .Distinct()
+            .ToList();
     }
 }

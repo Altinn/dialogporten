@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.129.3](https://github.com/Altinn/dialogporten/compare/v1.129.2...v1.129.3) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* **deps:** refresh the aspnet 10.0.16 base image and remove the glibc step ([#4747](https://github.com/Altinn/dialogporten/issues/4747)) ([f62a418](https://github.com/Altinn/dialogporten/commit/f62a4181a2aa1395f68f41d8c7dd396b44121e65))
+* **deps:** update dependency asynckeyedlock to 8.1.4 ([#4740](https://github.com/Altinn/dialogporten/issues/4740)) ([f870a27](https://github.com/Altinn/dialogporten/commit/f870a27eb98a7c7399ca5ab13544cc0dec2a9828))
+* **deps:** update dependency serilog.sinks.opentelemetry to 4.3.1 ([#4741](https://github.com/Altinn/dialogporten/issues/4741)) ([ecce284](https://github.com/Altinn/dialogporten/commit/ecce284fbe3a6a6a7400f32162e9020aae0f0507))
+* **deps:** update googleapis/release-please-action action to v5.0.1 ([#4742](https://github.com/Altinn/dialogporten/issues/4742)) ([f415d73](https://github.com/Altinn/dialogporten/commit/f415d73749f5c3022cac3b22d8566b3b7611a794))
+* **deps:** update hotchocolate dependencies to 16.8.1 ([#4744](https://github.com/Altinn/dialogporten/issues/4744)) ([57cb121](https://github.com/Altinn/dialogporten/commit/57cb121301c6cc0aad50699fe6f08668646b2ee9))
+
 ## [1.129.2](https://github.com/Altinn/dialogporten/compare/v1.129.1...v1.129.2) (2026-12-15)
 
 

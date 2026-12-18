@@ -1,3 +1,4 @@
+using Digdir.Domain.Dialogporten.Application.Common.Extensions.FluentValidation;
 using FluentValidation;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.CreateTransmission;
@@ -10,7 +11,8 @@ internal sealed class CreateTransmissionCommandValidator : AbstractValidator<Cre
             .NotEmpty();
 
         RuleFor(x => x.Transmissions)
-            .NotEmpty();
+            .NotEmpty()
+            .UniqueBy(x => x.Id);
 
         RuleForEach(x => x.Transmissions)
             .SetValidator(transmissionValidator);

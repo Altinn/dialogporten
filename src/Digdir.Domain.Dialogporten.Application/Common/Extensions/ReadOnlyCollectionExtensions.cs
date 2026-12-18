@@ -20,6 +20,7 @@ internal static class ReadOnlyCollectionExtensions
     /// <returns>A list of <see cref="DomainFailure"/> objects representing any validation errors found.</returns>
     /// <exception cref="InvalidOperationException">Thrown if an entity's parent key is not found in the collection.</exception>
     /// <exception cref="InvalidOperationException">Thrown if an entity's <paramref name="keySelector"/> returns default <typeparamref name="TKey"/>.</exception>
+    /// <exception cref="ArgumentException">Thrown if two entities have the same key. Callers must report repeated keys as validation or domain errors before calling.</exception>
     public static List<DomainFailure> ValidateReferenceHierarchy<TEntity, TKey>(
         this IReadOnlyCollection<TEntity> entities,
         Func<TEntity, TKey> keySelector,

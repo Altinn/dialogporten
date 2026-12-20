@@ -253,8 +253,8 @@
       },
       "AsyncKeyedLock": {
         "type": "Transitive",
-        "resolved": "8.1.4",
-        "contentHash": "I+TCG3RSngKguh4GT+w5iKc2nU6PHMaThAcgAmn71xHGfeRmm8HAlYJW0xe3fDX75XlYl402m7SqURTDJ0pd3Q=="
+        "resolved": "8.1.7",
+        "contentHash": "+q+I9BSi6mwBGZWfVv+Zlk8XO5GZ7ZSdEjkPK1HAySV7/NnthfkbwMB7FEIm0sl3EOX8zWln+QolHv8WNleKZQ=="
       },
       "Azure.Core": {
         "type": "Transitive",
@@ -1849,7 +1849,7 @@
       "digdir.domain.dialogporten.application": {
         "type": "Project",
         "dependencies": {
-          "AsyncKeyedLock": "[8.1.4, )",
+          "AsyncKeyedLock": "[8.1.7, )",
           "Digdir.Domain.Dialogporten.Domain": "[1.0.0, )",
           "Digdir.Library.Entity.EntityFrameworkCore": "[1.0.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",

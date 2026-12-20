@@ -4,9 +4,9 @@
     "net10.0": {
       "AsyncKeyedLock": {
         "type": "Direct",
-        "requested": "[8.1.4, )",
-        "resolved": "8.1.4",
-        "contentHash": "I+TCG3RSngKguh4GT+w5iKc2nU6PHMaThAcgAmn71xHGfeRmm8HAlYJW0xe3fDX75XlYl402m7SqURTDJ0pd3Q=="
+        "requested": "[8.1.7, )",
+        "resolved": "8.1.7",
+        "contentHash": "+q+I9BSi6mwBGZWfVv+Zlk8XO5GZ7ZSdEjkPK1HAySV7/NnthfkbwMB7FEIm0sl3EOX8zWln+QolHv8WNleKZQ=="
       },
       "FluentValidation.DependencyInjectionExtensions": {
         "type": "Direct",

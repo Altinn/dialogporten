@@ -199,162 +199,162 @@
       },
       "HotChocolate.Abstractions": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "weIFm3hwcU6v3umBqzz7bt4chbE9iBnBUJ0pNCF5Nuy4Z2BbF4ezvqp/zgtEieCm/B7yOPLAZSq1wrtTRfYF8Q==",
+        "resolved": "16.8.2",
+        "contentHash": "OxkLskeNvmjBw/TN8PmMgB7ng1abJZ1I1MG5CrOavc5pzNVQQnS5Z9B4/nRP38/F9xjep4QAyvb51qiGU9R9Rw==",
         "dependencies": {
-          "HotChocolate.Execution.Abstractions": "16.8.1",
-          "HotChocolate.Language": "16.8.1",
-          "HotChocolate.Primitives": "16.8.1"
+          "HotChocolate.Execution.Abstractions": "16.8.2",
+          "HotChocolate.Language": "16.8.2",
+          "HotChocolate.Primitives": "16.8.2"
         }
       },
       "HotChocolate.Execution.Abstractions": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "4qIZLfwJ4waEaXJloz7SpzZfyoyLy1AolZzR1UNqLRMnBaZ4EuEbQKaRuYiPHFP8Rhg/04W1wdTD3EvgPQ+Okw==",
+        "resolved": "16.8.2",
+        "contentHash": "DdQe7PAT1B/QJgYnHvC2ayRYbVAYwLj25m4ZX9uBZjVuXbmzyJfhMpCaZIwscAcSj5z3DjWde014K4UBZzdfSw==",
         "dependencies": {
-          "HotChocolate.Features": "16.8.1",
-          "HotChocolate.Language.SyntaxTree": "16.8.1",
-          "HotChocolate.Language.Web": "16.8.1",
-          "HotChocolate.Primitives": "16.8.1",
-          "HotChocolate.Text.Json": "16.8.1",
-          "HotChocolate.Types.Abstractions": "16.8.1",
-          "HotChocolate.Utilities.Buffers": "16.8.1",
-          "HotChocolate.Utilities.Tasks": "16.8.1",
+          "HotChocolate.Features": "16.8.2",
+          "HotChocolate.Language.SyntaxTree": "16.8.2",
+          "HotChocolate.Language.Web": "16.8.2",
+          "HotChocolate.Primitives": "16.8.2",
+          "HotChocolate.Text.Json": "16.8.2",
+          "HotChocolate.Types.Abstractions": "16.8.2",
+          "HotChocolate.Utilities.Buffers": "16.8.2",
+          "HotChocolate.Utilities.Tasks": "16.8.2",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0"
         }
       },
       "HotChocolate.Execution.Configuration.Abstractions": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "nNnEKmSXb2Z10Qmy7uLlXY4ALcM2VcWteRNWoswU3+26oQJWkrdXCtmgFSyycy5ySpchd6i6fUyEsETbyE2VmQ==",
+        "resolved": "16.8.2",
+        "contentHash": "f5HucIDQ9vL+DhuXfzWtnGZuN3xiUMobdjcWqbhqNnkGjf64nM1dYVK9L5D9VwAlz4iDuY3QzucHS0k/smHoyA==",
         "dependencies": {
-          "HotChocolate.Abstractions": "16.8.1",
+          "HotChocolate.Abstractions": "16.8.2",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0"
         }
       },
       "HotChocolate.Features": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "28TlSCm60AtgMdr078+wP1NiwhzchSzAZtECVUXs1y2onUVWwrGOXRtZwBM4DRuuwxOq9lHo4rerV7lTJ2q1xA=="
+        "resolved": "16.8.2",
+        "contentHash": "fUzw+I8LL18nk0g46gexoga7u4saPMJz9je9VPhOfU22MV9z6ZOgixes1YpN5qUF7TuOxd5xTN3xroHK6ZTu+A=="
       },
       "HotChocolate.Language": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "veKDyQZUtK7kNIsul6Oul92obPwSjnl4Qyx1vRanjC23FPabGDl1T2uIHhgagCgNoGOE1ESSeg6QDY63iXJs9g==",
+        "resolved": "16.8.2",
+        "contentHash": "SDGj3jQvNx+If5g6M/DJ/VAfvasyOUxXRpKmpb7aHiLJ0Jsf3qHGB5ErqgKzMQBjZENijkunz3VUjbfWf/6sFQ==",
         "dependencies": {
-          "HotChocolate.Language.SyntaxTree": "16.8.1",
-          "HotChocolate.Language.Utf8": "16.8.1",
-          "HotChocolate.Language.Visitors": "16.8.1",
-          "HotChocolate.Language.Web": "16.8.1"
+          "HotChocolate.Language.SyntaxTree": "16.8.2",
+          "HotChocolate.Language.Utf8": "16.8.2",
+          "HotChocolate.Language.Visitors": "16.8.2",
+          "HotChocolate.Language.Web": "16.8.2"
         }
       },
       "HotChocolate.Language.SyntaxTree": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "lfyDlqcgkNNdPBLLw7xc3ReJ+kGpIvpBi7Nh8RZ8W62HwAHGcnDa+V+ESpI41QOF4VjtPGtc+/LYFVWXkGHHZg==",
+        "resolved": "16.8.2",
+        "contentHash": "79Vg2kBXg+d2Aa9p3+KrisVr+V1sK8HeoblrhsjFN22zub2mnjZuQDFUxmuCFl7c5YWiLJjO6kbtyZEIdZBygQ==",
         "dependencies": {
-          "HotChocolate.Utilities.Buffers": "16.8.1",
+          "HotChocolate.Utilities.Buffers": "16.8.2",
           "Microsoft.Extensions.ObjectPool": "10.0.0"
         }
       },
       "HotChocolate.Language.Utf8": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "W+uiPKZQ3lEU9n3qfIUYccd7aXXtDYj9kSptCAWa7pUxZF9ImAjzJZOVytFtWWWmJPz+6+D2+2zYpPDbnG5mkg==",
+        "resolved": "16.8.2",
+        "contentHash": "6w/LEbxaeQScVfGbtTo3pnt58EARL5/vEJVgEvoi+m+L7Z1xTCm9uLVcqxnpQbo/KI/Ymk0Ykyv04iAPq6hSfQ==",
         "dependencies": {
-          "HotChocolate.Language.SyntaxTree": "16.8.1",
-          "HotChocolate.Language.Utf8.SyntaxTree": "16.8.1",
-          "HotChocolate.Utilities.Buffers": "16.8.1"
+          "HotChocolate.Language.SyntaxTree": "16.8.2",
+          "HotChocolate.Language.Utf8.SyntaxTree": "16.8.2",
+          "HotChocolate.Utilities.Buffers": "16.8.2"
         }
       },
       "HotChocolate.Language.Utf8.SyntaxTree": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "hDSV+7ecN33j7cUfwXNPUdL2Dt+eb8cbUcSCinOBcFhBRhWH7cv62OmhCVqZWLwv0dtT070ND3aUpmQ3Sjiw4Q==",
+        "resolved": "16.8.2",
+        "contentHash": "LRxvYm/oO8Mv3PBqqFBML8WcswPtyvSZS34c96As4KHd/FeL7y35Yy9wBGy4EY+qS6A8MQtbkorbFt9WSrNwmQ==",
         "dependencies": {
-          "HotChocolate.Language.SyntaxTree": "16.8.1",
-          "HotChocolate.Utilities.Buffers": "16.8.1"
+          "HotChocolate.Language.SyntaxTree": "16.8.2",
+          "HotChocolate.Utilities.Buffers": "16.8.2"
         }
       },
       "HotChocolate.Language.Visitors": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "/OqIwToovN65otX4fEoQud6npWMt593uVfp/wjRpy5yOKPAsP0+cqaLYBnUuTc+snR1YeXDfn5a6z9PLM45QnQ==",
+        "resolved": "16.8.2",
+        "contentHash": "l0A1wsO1KnOaOBawnxUKcOSF0VRhGZgLpSz28+W26F2YfbJAS0hFUR6OYOobARDp8rQ2XDPFa2APlrssbo8JLA==",
         "dependencies": {
-          "HotChocolate.Language.SyntaxTree": "16.8.1"
+          "HotChocolate.Language.SyntaxTree": "16.8.2"
         }
       },
       "HotChocolate.Language.Web": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "6Swxets2mQf2ymbBqEZPcg+7zvAKSsVqTxatUg19tcTy/YQq/0kgyMOboV2SJ634F4AO2XVkugQBIlZouxK/4g==",
+        "resolved": "16.8.2",
+        "contentHash": "XLWji6zQr4b9UKRhuK52uxm37meg2bjwFU7qAP9vjzoezdWTUNy02F6RvW9IBaSjH85H9ZEP7uaRwN/xxAr+CA==",
         "dependencies": {
-          "HotChocolate.Language.Utf8": "16.8.1",
-          "HotChocolate.Language.Visitors": "16.8.1"
+          "HotChocolate.Language.Utf8": "16.8.2",
+          "HotChocolate.Language.Visitors": "16.8.2"
         }
       },
       "HotChocolate.Primitives": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "LEI76B+lvAUA826DzgNpL4KqG+wPftIveoHk2/KA1YXCJyAq6fsk2mtGXHz+cR8XHmRQdtulOpQntZCt9KcgSw==",
+        "resolved": "16.8.2",
+        "contentHash": "1qNPTYLz/l5ofwA3ZDUJf2tMgf/gfjpNYLNIVDH8pHvqRYmjpLA8o8+aTh1L4JdS2tRdSgISHovLlFKD6cbiNA==",
         "dependencies": {
-          "HotChocolate.Language": "16.8.1"
+          "HotChocolate.Language": "16.8.2"
         }
       },
       "HotChocolate.Subscriptions": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "cfGsiifMFJF/EpzYrGbBX+eHg0fRnYz9tRz2a1tfSJaLkdlXMi0Nv4B8ivFIFT8M3dpNbJP/ss7Agxplw8K7lg==",
+        "resolved": "16.8.2",
+        "contentHash": "ToYVvaAXKHZagS7H+FpoEcQ8ZkqvDJ42crIaDA5km8zVreoWsloFi7o7HX1tSooD/X8dulhKd58/XXiDPahR4A==",
         "dependencies": {
-          "HotChocolate.Abstractions": "16.8.1",
-          "HotChocolate.Execution.Configuration.Abstractions": "16.8.1",
-          "HotChocolate.Utilities": "16.8.1"
+          "HotChocolate.Abstractions": "16.8.2",
+          "HotChocolate.Execution.Configuration.Abstractions": "16.8.2",
+          "HotChocolate.Utilities": "16.8.2"
         }
       },
       "HotChocolate.Subscriptions.Redis": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "Wv1fjePLuhSz0FUv3AQhNw05sGUI7QPQ6sMVqAxZuu/2Blr9G+J9wO/R+FpGwTKtV0llzYkOvhFukHB8f44Umw==",
+        "resolved": "16.8.2",
+        "contentHash": "sWSBN7dRH6HWo/6fQfWuW1uT18mXj9EHLXTwqRokehCFhox12Z0SO+0JR6oLdviVJQFSn6b6PBqt1ArzJegC0g==",
         "dependencies": {
-          "HotChocolate.Execution.Configuration.Abstractions": "16.8.1",
-          "HotChocolate.Subscriptions": "16.8.1",
+          "HotChocolate.Execution.Configuration.Abstractions": "16.8.2",
+          "HotChocolate.Subscriptions": "16.8.2",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0",
           "StackExchange.Redis": "2.6.80"
         }
       },
       "HotChocolate.Text.Json": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "uB67tQu2gUAW3qon323xHub6RY1jnOkf+PrgAAXwPu8OJ4Ict+YFojt7a5kkBhisXYhJJ3hdILgn6q4Lc6KwBQ=="
+        "resolved": "16.8.2",
+        "contentHash": "pSO/fyz/eYgSCll+fN82hkM1+F6RdK8OTohlEnMI5D4GBvKdL6k6EzYlOvG5h6mXNCDxq0F+ezIfSsg4SSzLfg=="
       },
       "HotChocolate.Types.Abstractions": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "jAUWgF9Q6mc9KYQ3+pyLnhpGblHpwzfDIK6ZV0FDxTJ8sYmZaoJuCFuGintnTl4m/7N0iqoye+eQ8R2+JWehiw==",
+        "resolved": "16.8.2",
+        "contentHash": "33PQ5xMFKY0PhiXEAziFxcRVNWEyMco0+Nm0uBcyXQqyfg871fhMP1hkmYvXsv53Migj5EV5vQL+mm6tmk3ehQ==",
         "dependencies": {
-          "HotChocolate.Features": "16.8.1",
-          "HotChocolate.Primitives": "16.8.1"
+          "HotChocolate.Features": "16.8.2",
+          "HotChocolate.Primitives": "16.8.2"
         }
       },
       "HotChocolate.Utilities": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "BTJrd2GsdLmNz+ElpnvF154ZPP5DXEBghnN8vQBqUkK2rBRz32gChHSJrtQ8HYNBeVhsU/53YWvUihkJ+zcvvg==",
+        "resolved": "16.8.2",
+        "contentHash": "q6d/TlC+L2AopLyupxb8FP9qN8LhDytCm7JP+rVqARzZ0DmpJdJ7DWPJuDKWKO74Ja7CappCscAFxAxuJZL5gg==",
         "dependencies": {
-          "HotChocolate.Utilities.Buffers": "16.8.1",
-          "HotChocolate.Utilities.Tasks": "16.8.1",
+          "HotChocolate.Utilities.Buffers": "16.8.2",
+          "HotChocolate.Utilities.Tasks": "16.8.2",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0"
         }
       },
       "HotChocolate.Utilities.Buffers": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "BBvog1sbJn34aVpwn1jH9OpqXlnv0TB6qCq+/eGhrUS+kKWtZgUSY92h8ZLQqMVWqfoMWwbh/RaClZBU0Z78hA=="
+        "resolved": "16.8.2",
+        "contentHash": "we9rQzJxEq5tNJ/5EVLQlCeThux/aoeguj+8Fz4MIeWmuQLDd6hk4ip6lOabKyc++JcEdhUJqnfA37ZeHfr0AA=="
       },
       "HotChocolate.Utilities.Tasks": {
         "type": "Transitive",
-        "resolved": "16.8.1",
-        "contentHash": "MXWyOVOgBcpqgkzdL8lT/i/K7J5JmhQ/qxZ97jdGIrmGZSMEgwnLFva26K1b1aD2akoQDb4ZkVqBY1odFxgeKQ=="
+        "resolved": "16.8.2",
+        "contentHash": "qhszN9YSKMifGm8QzIY1AZtK4Lz9cJbbj0VzZsAIy7/uM1iVAlAB2+W/4iSKTzLV/A9/lgYKKcdGwUBeZyjUHw=="
       },
       "HtmlAgilityPack": {
         "type": "Transitive",
@@ -1215,7 +1215,7 @@
           "Digdir.Domain.Dialogporten.Application": "[1.0.0, )",
           "Digdir.Library.Entity.EntityFrameworkCore": "[1.0.0, )",
           "EntityFrameworkCore.Exceptions.PostgreSQL": "[10.0.2, )",
-          "HotChocolate.Subscriptions.Redis": "[16.8.1, )",
+          "HotChocolate.Subscriptions.Redis": "[16.8.2, )",
           "MassTransit.Azure.ServiceBus.Core": "[8.5.7, 9.0.0)",
           "MassTransit.EntityFrameworkCore": "[8.5.7, 9.0.0)",
           "MessagePack": "[3.1.12, )",

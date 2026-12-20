@@ -5,7 +5,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:8e275ae10c1e25bad09a33afd15ae3
 WORKDIR /src
 
 ENV PATH="/root/.dotnet/tools:${PATH}"
-RUN dotnet tool install --global dotnet-ef --version 10.0.15
+RUN dotnet tool install --global dotnet-ef --version 10.0.16
 
 COPY [".editorconfig", "."]
 COPY ["Directory.Build.props", "."]

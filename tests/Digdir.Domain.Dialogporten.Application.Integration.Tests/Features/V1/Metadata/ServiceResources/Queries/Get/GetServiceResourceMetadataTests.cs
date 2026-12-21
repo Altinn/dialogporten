@@ -74,22 +74,16 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
     [Fact]
     public async Task Get_Without_AcceptedLanguages_Should_Sort_Items_By_Nb_Then_En_Then_First_Name()
     {
-        // Without accepted languages every language is kept, so the sort name is picked from the list:
-        // - prefers-nb: sorts as "Zeta" (nb), not "Aaa" (en)
-        // - prefers-en: sorts as "Mid" (en), not "Aaa" (first)
-        // - first:      sorts as "Beta" (only entry)
-        // - empty:      no display name, so the name falls back to the resource id (as nb), and sorts as
-        //               "test-service-metadata-unpruned-empty"
         const string prefersNb = "urn:altinn:resource:test-service-metadata-unpruned-prefers-nb";
         const string prefersEn = "urn:altinn:resource:test-service-metadata-unpruned-prefers-en";
         const string first = "urn:altinn:resource:test-service-metadata-unpruned-first";
         const string empty = "urn:altinn:resource:test-service-metadata-unpruned-empty";
         string[] expectedOrder =
         [
-            "test-service-metadata-unpruned-first",
-            "test-service-metadata-unpruned-prefers-en",
-            "test-service-metadata-unpruned-empty",
-            "test-service-metadata-unpruned-prefers-nb"
+            "test-service-metadata-unpruned-first", // Name = Beta
+            "test-service-metadata-unpruned-prefers-en", // Name = Mid
+            "test-service-metadata-unpruned-empty", // Name = test-service-metadata-unpruned-empty
+            "test-service-metadata-unpruned-prefers-nb" // Name = Zeta
         ];
 
         var result = await FlowBuilder.For(Application)
@@ -211,11 +205,6 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
     [Fact]
     public async Task Get_Without_AcceptedLanguages_Should_Sort_Roles_By_Nb_Then_En_Then_First_Name()
     {
-        // Without accepted languages every language is kept, so the sort name is picked from the list:
-        // - prefers_nb: sorts as "Zeta" (nb), not "Aaa" (en)
-        // - prefers_en: sorts as "Mid" (en), not "Aaa" (first)
-        // - first:      sorts as "Beta" (only entry)
-        // - empty:      sorts as "" (no entries)
         const string serviceResource = "urn:altinn:resource:test-service-metadata-sort-name";
 
         List<AccessManagementSubjectMetadata> subjects =
@@ -236,12 +225,16 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
             .GetServiceResourceMetadata((x, _) => x.AcceptedLanguages = null)
             .ExecuteAsync();
 
-        var item = result.Items.Should().ContainSingle(x => x.ServiceResource.Id == "test-service-metadata-sort-name").Subject;
+        var item = result.Items
+            .Should()
+            .ContainSingle(x => x.ServiceResource.Id == "test-service-metadata-sort-name")
+            .Subject;
+
         item.Roles.Select(x => x.Urn).Should().Equal(
-            "urn:altinn:rolecode:empty",
-            "urn:altinn:rolecode:first",
-            "urn:altinn:rolecode:prefers_en",
-            "urn:altinn:rolecode:prefers_nb");
+            "urn:altinn:rolecode:empty", // Name = ""
+            "urn:altinn:rolecode:first", // Name = Beta
+            "urn:altinn:rolecode:prefers_en", // Name = Mid
+            "urn:altinn:rolecode:prefers_nb"); // Name = Zeta
 
         // Roles have no fallback name, so the empty role keeps an empty name list (and sorts as "").
         item.Roles.Should().ContainSingle(x => x.Urn == "urn:altinn:rolecode:empty").Which.Name.Should().BeEmpty();
@@ -311,10 +304,10 @@ public class GetServiceResourceMetadataTests(DialogApplication application) : Ap
             .ContainSingle(x => x.ServiceResource.Id == "test-service-metadata-access-package-sort-name")
             .Subject;
         item.AccessPackages.Select(x => x.Urn).Should().Equal(
-            "urn:altinn:accesspackage:empty",
-            "urn:altinn:accesspackage:first",
-            "urn:altinn:accesspackage:prefers_en",
-            "urn:altinn:accesspackage:prefers_nb");
+            "urn:altinn:accesspackage:empty", // Name = ""
+            "urn:altinn:accesspackage:first", // Name = Beta
+            "urn:altinn:accesspackage:prefers_en", // Name = Mid
+            "urn:altinn:accesspackage:prefers_nb"); // Name = Zeta
 
         // Access packages have no fallback name, so the empty package keeps an empty name list (and sorts as "").
         item.AccessPackages

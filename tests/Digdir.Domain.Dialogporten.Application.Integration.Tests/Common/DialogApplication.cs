@@ -56,6 +56,7 @@ public class DialogApplication : IAsyncLifetime
     internal static TestPartyNameRegistry PartyNameRegistry { get; } = new();
     internal static TestResourceRegistry ResourceRegistry { get; } = new();
     internal static TestAccessManagementMetadata AccessManagement { get; } = new();
+    internal static TestServiceOwnerNameRegistry ServiceOwnerNameRegistry { get; } = new();
     internal static TestApplicationSettings Settings { get; } = new();
 
     private readonly PostgreSqlContainer _dbContainer =
@@ -140,7 +141,7 @@ public class DialogApplication : IAsyncLifetime
             .AddSingleton(ResourceRegistry)
             .AddScoped<LocalDevelopmentResourceRegistry>()
             .AddScoped<IResourceRegistry, RoutedResourceRegistry>()
-            .AddScoped<IServiceOwnerNameRegistry>(_ => CreateServiceOwnerNameRegistrySubstitute())
+            .AddSingleton<IServiceOwnerNameRegistry>(ServiceOwnerNameRegistry)
             .AddSingleton<IAccessManagementMetadata>(AccessManagement)
             .AddScoped<IMetadataLinkProvider>(_ => CreateMetadataLinkProviderSubstitute())
             .AddSingleton(Settings)
@@ -178,33 +179,6 @@ public class DialogApplication : IAsyncLifetime
             .AddTransient<IQueryStrategy<EndUserSearchContext>, MultiServiceStrategy>()
             .AddTransient<IPartyResourceReferenceRepository, PartyResourceRepository>()
             .AddTransient<IDialogSearchRepository, DialogSearchRepository>();
-    }
-
-    private static IServiceOwnerNameRegistry CreateServiceOwnerNameRegistrySubstitute()
-    {
-        var organizationRegistrySubstitute = Substitute.For<IServiceOwnerNameRegistry>();
-
-        organizationRegistrySubstitute
-            .GetServiceOwnerInfo(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(new ServiceOwnerInfo
-            {
-                OrgNumber = "991825827",
-                ShortName = "digdir"
-            });
-
-        organizationRegistrySubstitute
-            .GetServiceOwnerInfo(Arg.Any<CancellationToken>())
-            .Returns(
-                new Dictionary<string, ServiceOwnerInfo>
-                {
-                    ["991825827"] = new()
-                    {
-                        OrgNumber = "991825827",
-                        ShortName = "digdir"
-                    }
-                });
-
-        return organizationRegistrySubstitute;
     }
 
     private static IMetadataLinkProvider CreateMetadataLinkProviderSubstitute()
@@ -276,6 +250,7 @@ public class DialogApplication : IAsyncLifetime
         PartyNameRegistry.Reset();
         ResourceRegistry.Reset();
         AccessManagement.Reset();
+        ServiceOwnerNameRegistry.Reset();
         Settings.Reset();
         _publishedEvents.Clear();
         await using var connection = new NpgsqlConnection(_dbContainer.GetConnectionString());

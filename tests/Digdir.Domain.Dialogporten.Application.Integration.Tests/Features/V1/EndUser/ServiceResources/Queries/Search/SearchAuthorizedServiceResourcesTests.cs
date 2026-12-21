@@ -151,6 +151,76 @@ public class SearchAuthorizedServiceResourcesTests(DialogApplication application
         item.AccessPackages.Should().ContainSingle(x => x.Urn == accessPackageSubject);
     }
 
+    [Fact]
+    public async Task Does_Not_Return_Referenced_Resources_The_Caller_Is_Not_Authorized_For()
+    {
+        await SeedReferencedResource(PartyA, ResourceA, seed: 1);
+        await SeedReferencedResource(PartyB, ResourceB, seed: 2);
+
+        ConfigureAuthorizedResources(new()
+        {
+            [PartyA] = [ResourceA]
+        });
+
+        var result = await Application.Send(
+            new SearchAuthorizedServiceResourcesQuery(),
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().ContainSingle()
+            .Which.ServiceResource.Id.Should().Be("authsr-a");
+        result.IsFullCatalogueFallback.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Matches_Authorized_Resources_Ignoring_Case()
+    {
+        await SeedReferencedResource(PartyA, ResourceA, seed: 1);
+
+        ConfigureAuthorizedResources(new()
+        {
+            [PartyA] = ["urn:altinn:resource:AUTHSR-A"]
+        });
+
+        var result = await Application.Send(
+            new SearchAuthorizedServiceResourcesQuery(),
+            TestContext.Current.CancellationToken);
+
+        result.Items.Should().ContainSingle()
+            .Which.ServiceResource.Id.Should().Be("authsr-a");
+    }
+
+    [Fact]
+    public async Task Returns_Full_Catalogue_When_Caller_Has_More_Parties_Than_The_Limit()
+    {
+        await SeedReferencedResource(PartyA, ResourceA, seed: 1);
+        await SeedReferencedResource(PartyB, ResourceB, seed: 2);
+
+        DialogApplication.Settings.Set(TestApplicationSettings.CreateDefault(
+            limits: new LimitsSettings
+            {
+                AuthorizedServiceResources = new AuthorizedServiceResourceLimits
+                {
+                    MaxAuthorizedPartiesBeforeFullCatalogue = 1
+                }
+            }));
+
+        // Two authorized parties exceed the limit of one. Neither party is authorized for ResourceB, but it is
+        // referenced by Dialogporten, so it is part of the full catalogue.
+        ConfigureAuthorizedResources(new()
+        {
+            [PartyA] = [ResourceA],
+            [PartyB] = [ResourceA]
+        });
+
+        var result = await Application.Send(
+            new SearchAuthorizedServiceResourcesQuery(),
+            TestContext.Current.CancellationToken);
+
+        result.IsFullCatalogueFallback.Should().BeTrue();
+        result.Items.Select(x => x.ServiceResource.Id)
+            .Should().BeEquivalentTo("authsr-a", "authsr-b");
+    }
+
     /// <summary>
     /// Seeds a dialog so that <paramref name="resource"/> becomes referenced by Dialogporten for
     /// <paramref name="party"/> (via the partyresource trigger). Distinct seeds avoid faker collisions when

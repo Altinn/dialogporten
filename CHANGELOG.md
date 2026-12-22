@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.129.4](https://github.com/Altinn/dialogporten/compare/v1.129.3...v1.129.4) (2026-12-22)
+
+
+### Miscellaneous Chores
+
+* **deps:** pin YamlDotNet to 18.1.2 ([#4757](https://github.com/Altinn/dialogporten/issues/4757)) ([09f4bf3](https://github.com/Altinn/dialogporten/commit/09f4bf39e1a0cdd8ec0a0209232c0d4af54061e9))
+* **deps:** update dependency asynckeyedlock to 8.1.7 ([#4749](https://github.com/Altinn/dialogporten/issues/4749)) ([0cc450a](https://github.com/Altinn/dialogporten/commit/0cc450a5e925360784cb2df39ebb21a559a1f76c))
+* **deps:** update dependency dotnet-ef to 10.0.16 ([#4750](https://github.com/Altinn/dialogporten/issues/4750)) ([277228b](https://github.com/Altinn/dialogporten/commit/277228bc61d9657d030d543518673cea810f33f5))
+* **deps:** update googleapis/release-please-action action to v5.0.2 ([#4751](https://github.com/Altinn/dialogporten/issues/4751)) ([4c6b05d](https://github.com/Altinn/dialogporten/commit/4c6b05d4caa45ec70fe277b020e5a62a62a26fb4))
+* **deps:** update hotchocolate dependencies to 16.8.2 ([#4752](https://github.com/Altinn/dialogporten/issues/4752)) ([a2b41ef](https://github.com/Altinn/dialogporten/commit/a2b41ef88e4310c203624343a737af16f53c153d))
+* **deps:** update microsoft dependencies to 10.0.16 ([#4753](https://github.com/Altinn/dialogporten/issues/4753)) ([6deb29c](https://github.com/Altinn/dialogporten/commit/6deb29c91ad6a744612d40a85ee069cd8cbb76da))
+
 ## [1.129.3](https://github.com/Altinn/dialogporten/compare/v1.129.2...v1.129.3) (2026-12-18)
 
 

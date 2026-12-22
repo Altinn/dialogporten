@@ -104,6 +104,7 @@ jobs:
         # Trivy reads .trivyignore from the checkout by default. A missing file means
         # nothing is skipped.
         with:
+          version: v0.77.0
           image-ref: ${{ env.DOCKER_IMAGE_BASE_NAME }}${{ matrix.imageName }}:${{ inputs.version }}
           scanners: vuln
           severity: CRITICAL,HIGH

@@ -53,7 +53,7 @@ RUN case "${TARGETARCH}" in \
 # because the host resynchronizes the agent's home directory. Root steps that run the SDK use a scratch HOME, so no
 # root-owned cache is left in the agent's. Renovate moves it with the EF Core packages, which release together.
 # renovate: datasource=nuget depName=dotnet-ef
-ARG DOTNET_EF_VERSION=10.0.14
+ARG DOTNET_EF_VERSION=10.0.16
 
 RUN set -eu; \
     scratch="$(mktemp -d)"; \

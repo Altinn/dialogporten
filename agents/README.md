@@ -42,9 +42,16 @@ host puts each value only into requests to its hosts.
   agentctl secret set e2e-token-generator-password --hosts altinn-testtools-token-generator.azurewebsites.net
   ```
 
+Then clone this repository and go to the manifest. The agent works in a clone of its own.
+
+```sh
+git clone https://github.com/Altinn/dialogporten
+cd dialogporten/agents/minimal
+```
+
 The E2E tests also need an AT23 Maskinporten client with the scopes `Infrastructure:Maskinporten:Scope` lists in the
 WebApi's `appsettings.Development.json`. The apps sign with its JWK, so the key enters the sandbox: use a dedicated
-test client, and give it in a variant of your own beside the manifest, `minimal/agent.mine.yaml`, which Git ignores:
+test client, and give it in a variant of your own beside the manifest, `agent.mine.yaml`, which Git ignores:
 
 ```yaml
 apiVersion: agents.platform/v1alpha1
@@ -60,15 +67,11 @@ spec:
       value: <base64-encoded JWK>
 ```
 
-Then apply the manifest from a checkout, adding `--variant mine` when you have that variant:
+Apply the manifest from the same folder, adding `--variant mine` when you have that variant:
 
 ```sh
-git clone https://github.com/Altinn/dialogporten
-cd dialogporten/agents/minimal
 agentctl apply --wait
 ```
-
-The agent works in its own clone of this repository.
 
 The boot unit writes the Maskinporten client into the agent's user secrets with the values the agent was created
 with. `agentctl apply` and `agentctl restart` change them only for the agent's shell and sessions, so after you give,

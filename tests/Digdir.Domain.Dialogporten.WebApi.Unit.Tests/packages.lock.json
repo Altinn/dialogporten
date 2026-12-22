@@ -2146,8 +2146,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "16.3.0",
-        "contentHash": "SgMOdxbz8X65z8hraIs6hOEdnkH6hESTAIUa7viEngHOYaH+6q5XJmwr1+yb9vJpNQ19hCQY69xbFsLtXpobQA=="
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "Yarp.ReverseProxy": {
         "type": "Transitive",
@@ -2275,7 +2275,8 @@
           "Scalar.AspNetCore": "[2.21.0, )",
           "Serilog.AspNetCore": "[10.0.0, )",
           "Serilog.Enrichers.Environment": "[3.0.1, )",
-          "Serilog.Sinks.OpenTelemetry": "[4.3.1, )"
+          "Serilog.Sinks.OpenTelemetry": "[4.3.1, )",
+          "YamlDotNet": "[18.1.2, )"
         }
       },
       "digdir.library.entity.abstractions": {

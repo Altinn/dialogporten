@@ -122,6 +122,9 @@ public sealed class Dialog
     [GraphQLDescription("The number of transmissions sent by a party representative")]
     public int FromPartyTransmissionsCount { get; set; }
 
+    [GraphQLDescription("Whether the dialog has more transmissions than are listed in 'transmissions', which holds only the latest ones when a dialog has many.")]
+    public bool HasMoreTransmissions { get; set; }
+
     [GraphQLDescription("Indicates if this dialog is intended for API consumption only and should not be shown in frontends aimed at humans")]
     public bool IsApiOnly { get; set; }
 
@@ -165,7 +168,7 @@ public sealed class Dialog
                         """)]
     public bool IsContentSeen { get; set; }
 
-    [GraphQLDescription("The immutable list of transmissions associated with the dialog.")]
+    [GraphQLDescription("The immutable list of transmissions associated with the dialog, oldest first. When the dialog has many transmissions, only the latest are listed, and 'hasMoreTransmissions' is true.")]
     public List<Transmission> Transmissions { get; set; } = [];
 
     [GraphQLDescription("Transmissions that exist but are withheld from the authenticated user, listed by id and creation time only. A transmission is excluded rather than returned with isAuthorized=false when its authorization context sets unauthorizedPresentation to 'excluded'; its children go with it. Exclusions are reported per collection: the full set for a dialog is 'excludedAttachments', 'excludedTransmissions', 'excludedGuiActions' and 'excludedApiActions' on the dialog, plus 'excludedAttachments' and 'excludedNavigationalActions' on each transmission. Merge all six when answering 'what changed that I am not allowed to see?'; reading only one under-reports silently.")]

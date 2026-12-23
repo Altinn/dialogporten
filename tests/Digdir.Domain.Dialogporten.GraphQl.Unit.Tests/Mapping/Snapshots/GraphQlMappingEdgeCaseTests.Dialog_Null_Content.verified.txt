@@ -20,6 +20,7 @@
   HasUnopenedContent: false,
   FromServiceOwnerTransmissionsCount: 58,
   FromPartyTransmissionsCount: 59,
+  HasMoreTransmissions: false,
   IsApiOnly: true,
   Attachments: [
     {

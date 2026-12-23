@@ -63,7 +63,7 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
                 var mergeableSubjectResources = resourceBatch
                     .Select(x => x.ToMergeableSubjectResource(syncTime))
                     .GroupBy(x => new { x.Subject, x.Resource })
-                    .Select(g => g.OrderByDescending(x => x.UpdatedAt).First())
+                    .Select(g => g.OrderBy(x => x.IsDeleted).ThenByDescending(x => x.UpdatedAt).First())
                     .ToList();
 
                 var batchMergeCount = await _subjectResourceRepository.Merge(mergeableSubjectResources, cancellationToken);

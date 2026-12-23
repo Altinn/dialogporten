@@ -1,6 +1,7 @@
 using Digdir.Domain.Dialogporten.Application.Common;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Externals;
+using Digdir.Domain.Dialogporten.Domain.Common;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities;
 using Digdir.Domain.Dialogporten.Domain.Dialogs.Entities.Transmissions;
 
@@ -65,6 +66,19 @@ internal sealed class TransmissionHierarchyValidator : ITransmissionHierarchyVal
         var existingNodes = existingParentIds.Length != 0
             ? await _hierarchyRepository.GetHierarchyNodes(dialogId, existingParentIds, cancellationToken)
             : [];
+
+        // The hierarchy validation requires unique ids, so a new transmission
+        // reusing the id of a stored node is reported here instead.
+        var existingIds = existingNodes
+            .Select(x => x.Id)
+            .Intersect(newIds)
+            .ToArray();
+
+        if (existingIds.Length != 0)
+        {
+            _domainContext.AddError(DomainFailure.EntityExists<DialogTransmission>(existingIds));
+            return;
+        }
 
         var nodes = newTransmissions
             .Select(x => new TransmissionHierarchyNode(x.Id, x.RelatedTransmissionId))

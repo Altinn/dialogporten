@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.129.5](https://github.com/Altinn/dialogporten/compare/v1.129.4...v1.129.5) (2026-12-23)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency microsoft.net.test.sdk to 18.13.0 ([#4762](https://github.com/Altinn/dialogporten/issues/4762)) ([909e19d](https://github.com/Altinn/dialogporten/commit/909e19dbb9ef649bfca5b69961145555adaaf61d))
+* **deps:** update dependency pyyaml to v6.0.5 ([#4759](https://github.com/Altinn/dialogporten/issues/4759)) ([ca86ae7](https://github.com/Altinn/dialogporten/commit/ca86ae7644d5da1c8bcbc179c8babdb168304ca7))
+* **deps:** update googleapis/release-please-action action to v5.0.3 ([#4760](https://github.com/Altinn/dialogporten/issues/4760)) ([7171f3b](https://github.com/Altinn/dialogporten/commit/7171f3b5d793d0013459668aa32efe7fa2033d0f))
+* **deps:** update step-security/changed-files action to v47.0.6 ([#4761](https://github.com/Altinn/dialogporten/issues/4761)) ([c5f5fe5](https://github.com/Altinn/dialogporten/commit/c5f5fe54da558e0238a196587e3eacad3d375c20))
+
 ## [1.129.4](https://github.com/Altinn/dialogporten/compare/v1.129.3...v1.129.4) (2026-12-22)
 
 

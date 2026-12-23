@@ -68,7 +68,7 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             if (mergeCount > 0)
             {
-                await _subjectResourceRepository.InvalidateReferencedPartyResourcesCache(cancellationToken);
+                await _subjectResourceRepository.InvalidateReferencedPartyResourcesCache(CancellationToken.None);
                 LogSuccessfullySyncedSubjectResources(mergeCount);
             }
             else

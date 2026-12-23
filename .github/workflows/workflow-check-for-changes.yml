@@ -101,7 +101,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ inputs.ref }}
 
-      - uses: step-security/changed-files@2e07db73e5ccdb319b9a6c7766bd46d39d304bad # v47.0.5
+      - uses: step-security/changed-files@4f22382816c0c1e409ad3ef837abbb6e44e4da99 # v47.0.6
         id: filter
         with:
           base_sha: ${{ inputs.infra_base_sha }}
@@ -126,7 +126,7 @@ jobs:
           echo "Changed github workflows files:"
           echo "${{ steps.filter.outputs.github_workflows_modified_files }}"
 
-      - uses: step-security/changed-files@2e07db73e5ccdb319b9a6c7766bd46d39d304bad # v47.0.5
+      - uses: step-security/changed-files@4f22382816c0c1e409ad3ef837abbb6e44e4da99 # v47.0.6
         id: filter-backend
         with:
           base_sha: ${{ inputs.apps_base_sha }}

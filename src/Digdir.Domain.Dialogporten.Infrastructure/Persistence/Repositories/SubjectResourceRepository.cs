@@ -94,24 +94,9 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
                 StringComparer.OrdinalIgnoreCase);
     }
 
-    public async Task<DateTimeOffset> GetLastUpdatedAt(
-        TimeSpan? timeSkew = null,
-        CancellationToken cancellationToken = default)
-    {
-        var lastUpdatedAt = await _dbContext.SubjectResources
-            .Select(x => x.UpdatedAt)
-            .DefaultIfEmpty()
-            .MaxAsync(cancellationToken);
-
-        return timeSkew.HasValue
-            ? lastUpdatedAt.Add(timeSkew.Value)
-            : lastUpdatedAt;
-    }
-
-    public Task<DateTimeOffset> GetLastUpdatedAt(CancellationToken cancellationToken) =>
-        _dbContext.SubjectResources
-            .Select(x => x.UpdatedAt)
-            .DefaultIfEmpty()
+    public async Task<DateTimeOffset?> GetLastUpdatedAt(CancellationToken cancellationToken) =>
+        await _dbContext.SubjectResources
+            .Select(x => (DateTimeOffset?)x.UpdatedAt)
             .MaxAsync(cancellationToken);
 
     public async Task<int> Merge(List<MergableSubjectResource> subjectResource, CancellationToken cancellationToken)
@@ -127,9 +112,9 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
             using source s
             on t."{nameof(SubjectResource.Subject)}" = s.subject
             	AND t."{nameof(SubjectResource.Resource)}" = s.resource
-            when matched AND s.isDeleted then 
+            when matched AND s.isDeleted AND t."UpdatedAt" <= s.updatedAt then 
             	delete
-            when matched AND NOT s.isDeleted then
+            when matched AND NOT s.isDeleted AND t."UpdatedAt" < s.updatedAt then
               	update set "{nameof(SubjectResource.UpdatedAt)}" = s.updatedAt
             when not matched AND NOT s.isDeleted then
               	insert ("{nameof(SubjectResource.Id)}", "{nameof(SubjectResource.Subject)}", "{nameof(SubjectResource.Resource)}", "{nameof(SubjectResource.CreatedAt)}", "{nameof(SubjectResource.UpdatedAt)}")
@@ -151,11 +136,14 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
                 new NpgsqlParameter("isDeletes", subjectResource.Select(x => x.IsDeleted).ToArray())
             ], cancellationToken);
 
+        return mergeCount;
+    }
+
+    public async Task InvalidateReferencedPartyResourcesCache(CancellationToken cancellationToken)
+    {
         await _referencedPartyResourcesCache.ExpireAsync(
             ReferencedPartyResourcesCacheKey,
             token: cancellationToken);
-
-        return mergeCount;
     }
 
     private sealed class SubjectResourceRow

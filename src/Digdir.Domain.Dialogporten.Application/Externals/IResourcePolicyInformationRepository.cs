@@ -7,7 +7,15 @@ public interface IResourcePolicyInformationRepository
 {
     Task<int> Merge(IReadOnlyCollection<ResourcePolicyInformation> resourceMetadata, CancellationToken cancellationToken = default);
     Task<DateTimeOffset> GetLastUpdatedAt(TimeSpan? timeSkew = null, CancellationToken cancellationToken = default);
-    Task<IReadOnlyDictionary<string, MinimumAuthenticationLevels>> GetMinimumAuthenticationLevels(CancellationToken cancellationToken);
+    Task<MinimumAuthenticationLevels> GetMinimumAuthenticationLevels(CancellationToken cancellationToken);
+}
+
+public sealed record MinimumAuthenticationLevels(IReadOnlyDictionary<string, MinimumAuthenticationLevel> Levels)
+{
+    private static readonly MinimumAuthenticationLevel DefaultMinimumAuthenticationLevel = new(3, null);
+
+    public MinimumAuthenticationLevel GetMinimumAuthenticationLevel(string resource) =>
+        Levels.GetValueOrDefault(resource, DefaultMinimumAuthenticationLevel);
 }
 
 /// <summary>
@@ -17,7 +25,7 @@ public interface IResourcePolicyInformationRepository
 /// <param name="SystemUserAuthenticationLevel">
 /// The system-user level, from <c>urn:altinn:minimum-authenticationlevel-systemuser</c>, or null when the policy has none.
 /// </param>
-public sealed record MinimumAuthenticationLevels(int AuthenticationLevel, int? SystemUserAuthenticationLevel)
+public sealed record MinimumAuthenticationLevel(int AuthenticationLevel, int? SystemUserAuthenticationLevel)
 {
     /// <summary>
     /// Returns the level the caller must have. The system-user level can only relax the general level, never

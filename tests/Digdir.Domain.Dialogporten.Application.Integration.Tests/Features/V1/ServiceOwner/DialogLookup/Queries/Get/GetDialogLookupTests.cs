@@ -218,12 +218,3 @@ public class GetDialogLookupTests(DialogApplication application) : ApplicationCo
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 }
-
-internal sealed class CorrespondenceLookupResourceRegistry(DialogDbContext db) : LocalDevelopmentResourceRegistry(db)
-{
-    public override Task<ServiceResourceInformation?> GetResourceInformation(
-        string serviceResourceId,
-        CancellationToken cancellationToken) =>
-        Task.FromResult<ServiceResourceInformation?>(
-            new ServiceResourceInformation(serviceResourceId, CorrespondenceService, "991825827", "ttd", [], [], false, "active"));
-}

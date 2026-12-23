@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Digdir.Domain.Dialogporten.Application.Common.Behaviours.FeatureMetric;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Common.ReturnTypes;
-using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Externals.Presentation;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
@@ -85,10 +84,11 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
             throw new UnreachableException("Resolved response instance reference is invalid.");
         }
 
+        var acceptedLanguages = request.AcceptedLanguages?.GetPrioritizedLanguages();
         var authorization = await _authorizationResolver.Resolve(
             dialogData,
             parsedResponseInstanceRef.Value,
-            request.AcceptedLanguages,
+            acceptedLanguages,
             cancellationToken);
 
         if (!authorization.HasAccess)
@@ -99,14 +99,14 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         var (serviceResource, serviceOwner) = await _presentationResolver.Resolve(
             dialogData.ServiceResource,
             dialogData.Org,
-            request.AcceptedLanguages,
+            acceptedLanguages,
             cancellationToken);
 
         var title = IdentifierLookupTitleResolver.ResolveEndUserTitle(
             dialogData,
+            acceptedLanguages,
             authorization.Evidence.CurrentAuthenticationLevel,
-            serviceResource.MinimumAuthenticationLevels.RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _)));
-        title.PruneLocalizations(request.AcceptedLanguages);
+            serviceResource.MinimumAuthenticationLevel.RequiredFor(_user.GetPrincipal().TryGetSystemUserId(out _)));
 
         return new EndUserIdentifierLookupDto
         {
@@ -125,6 +125,6 @@ internal sealed class GetDialogLookupQueryHandler : IRequestHandler<GetDialogLoo
         Id = serviceResource.Id,
         Name = serviceResource.Name,
         IsDelegable = serviceResource.IsDelegable,
-        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevels.AuthenticationLevel
+        MinimumAuthenticationLevel = serviceResource.MinimumAuthenticationLevel.AuthenticationLevel
     };
 }

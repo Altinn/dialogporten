@@ -16,9 +16,9 @@ public sealed record AccessManagementRoleMetadata(
     Guid Id,
     string Urn,
     IReadOnlyList<LocalizationDto> Name,
-    LinkDto Links);
+    string Link);
 
 public sealed record AccessManagementAccessPackageMetadata(
     string Urn,
     IReadOnlyList<LocalizationDto> Name,
-    LinkDto Links);
+    string Link);

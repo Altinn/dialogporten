@@ -8,7 +8,6 @@ using Digdir.Domain.Dialogporten.Application.Common.Extensions;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Externals.AltinnAuthorization;
 using Digdir.Domain.Dialogporten.Application.Externals.Presentation;
-using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
 using Digdir.Domain.Dialogporten.Infrastructure;
 using Digdir.Domain.Dialogporten.Infrastructure.Altinn.Authorization;
@@ -22,7 +21,6 @@ using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogS
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Selection;
 using Digdir.Domain.Dialogporten.Infrastructure.Persistence.Repositories.DialogSearch.EndUser.Strategies;
-using Digdir.Domain.Dialogporten.Infrastructure.ServiceResourceMetadata;
 using Digdir.Library.Entity.Abstractions.Features.Lookup;
 using HotChocolate.Subscriptions;
 using MassTransit;
@@ -56,6 +54,9 @@ public class DialogApplication : IAsyncLifetime
     internal static TestAltinnAuthorization AltinnAuthorization { get; } = new();
     internal static TestServiceResourceAuthorizer ServiceResourceAuthorizer { get; } = new();
     internal static TestPartyNameRegistry PartyNameRegistry { get; } = new();
+    internal static TestResourceRegistry ResourceRegistry { get; } = new();
+    internal static TestAccessManagementMetadata AccessManagement { get; } = new();
+    internal static TestServiceOwnerNameRegistry ServiceOwnerNameRegistry { get; } = new();
     internal static TestApplicationSettings Settings { get; } = new();
 
     private readonly PostgreSqlContainer _dbContainer =
@@ -137,9 +138,11 @@ public class DialogApplication : IAsyncLifetime
             .AddScoped<IDialogDbContext>(x => x.GetRequiredService<DialogDbContext>())
             .AddTransient<ISubjectResourceRepository, SubjectResourceRepository>()
             .AddTransient<IResourcePolicyInformationRepository, ResourcePolicyInformationRepository>()
-            .AddScoped<IResourceRegistry, LocalDevelopmentResourceRegistry>()
-            .AddScoped<IServiceOwnerNameRegistry>(_ => CreateServiceOwnerNameRegistrySubstitute())
-            .AddScoped<IAccessManagementMetadata>(_ => CreateAccessManagementMetadataSubstitute())
+            .AddSingleton(ResourceRegistry)
+            .AddScoped<LocalDevelopmentResourceRegistry>()
+            .AddScoped<IResourceRegistry, RoutedResourceRegistry>()
+            .AddSingleton<IServiceOwnerNameRegistry>(ServiceOwnerNameRegistry)
+            .AddSingleton<IAccessManagementMetadata>(AccessManagement)
             .AddScoped<IMetadataLinkProvider>(_ => CreateMetadataLinkProviderSubstitute())
             .AddSingleton(Settings)
             .AddScoped<IOptionsSnapshot<ApplicationSettings>>(x => x.GetRequiredService<TestApplicationSettings>())
@@ -163,7 +166,6 @@ public class DialogApplication : IAsyncLifetime
             .AddScoped<IAltinnAuthorization, RoutedAltinnAuthorization>()
             .AddTransient<AuthorizedServiceResourcesProvider>()
             .AddTransient<IAuthorizedServiceResourcesProvider, AuthorizedServiceResourcesProvider>()
-            .AddTransient<IServiceResourceMetadataCatalogue, ServiceResourceMetadataCatalogue>()
             .AddSingleton<ICloudEventBus, IntegrationTestCloudBus>()
             .AddScoped<IFeatureMetricServiceResourceCache, TestFeatureMetricServiceResourceCache>()
             .AddTransient<ISearchStrategySelector<EndUserSearchContext>, DialogEndUserSearchStrategySelector>()
@@ -177,64 +179,6 @@ public class DialogApplication : IAsyncLifetime
             .AddTransient<IQueryStrategy<EndUserSearchContext>, MultiServiceStrategy>()
             .AddTransient<IPartyResourceReferenceRepository, PartyResourceRepository>()
             .AddTransient<IDialogSearchRepository, DialogSearchRepository>();
-    }
-
-    private static IServiceOwnerNameRegistry CreateServiceOwnerNameRegistrySubstitute()
-    {
-        var organizationRegistrySubstitute = Substitute.For<IServiceOwnerNameRegistry>();
-
-        organizationRegistrySubstitute
-            .GetServiceOwnerInfo(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(new ServiceOwnerInfo
-            {
-                OrgNumber = "991825827",
-                ShortName = "digdir"
-            });
-
-        organizationRegistrySubstitute
-            .GetServiceOwnerInfo(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
-            .Returns(callInfo =>
-            {
-                var orgNumbers = callInfo.ArgAt<IReadOnlyCollection<string>>(0);
-                return orgNumbers
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToDictionary(
-                        x => x,
-                        x => new ServiceOwnerInfo
-                        {
-                            OrgNumber = x,
-                            ShortName = "digdir"
-                        },
-                        StringComparer.OrdinalIgnoreCase);
-            });
-
-        return organizationRegistrySubstitute;
-    }
-
-    private static IAccessManagementMetadata CreateAccessManagementMetadataSubstitute()
-    {
-        var metadataSubstitute = Substitute.For<IAccessManagementMetadata>();
-
-        metadataSubstitute
-            .GetMetadata(Arg.Any<CancellationToken>())
-            .Returns(new AccessManagementMetadata(
-                new Dictionary<string, AccessManagementRoleMetadata>(StringComparer.OrdinalIgnoreCase)
-                {
-                    ["urn:altinn:rolecode:DIALOG_READ"] = new(
-                        Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                        "urn:altinn:rolecode:DIALOG_READ",
-                        [new LocalizationDto { LanguageCode = "nb", Value = "Dialogleser" }],
-                        new LinkDto { Metadata = "https://platform.example/accessmanagement/api/v1/meta/info/roles/11111111-1111-1111-1111-111111111111" })
-                },
-                new Dictionary<string, AccessManagementAccessPackageMetadata>(StringComparer.OrdinalIgnoreCase)
-                {
-                    ["urn:altinn:accesspackage:dialog_lookup_package"] = new(
-                        "urn:altinn:accesspackage:dialog_lookup_package",
-                        [new LocalizationDto { LanguageCode = "nb", Value = "Dialogoppslagspakke" }],
-                        new LinkDto { Metadata = "https://platform.example/accessmanagement/api/v1/meta/info/accesspackages/package/urn/urn:altinn:accesspackage:dialog_lookup_package" })
-                }));
-
-        return metadataSubstitute;
     }
 
     private static IMetadataLinkProvider CreateMetadataLinkProviderSubstitute()
@@ -304,6 +248,9 @@ public class DialogApplication : IAsyncLifetime
         AltinnAuthorization.Reset();
         ServiceResourceAuthorizer.Reset();
         PartyNameRegistry.Reset();
+        ResourceRegistry.Reset();
+        AccessManagement.Reset();
+        ServiceOwnerNameRegistry.Reset();
         Settings.Reset();
         _publishedEvents.Clear();
         await using var connection = new NpgsqlConnection(_dbContainer.GetConnectionString());

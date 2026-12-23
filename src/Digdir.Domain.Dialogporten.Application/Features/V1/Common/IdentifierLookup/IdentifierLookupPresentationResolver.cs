@@ -1,8 +1,7 @@
-using Digdir.Domain.Dialogporten.Application.Common.Authorization;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Extensions;
-using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
-using Digdir.Domain.Dialogporten.Application.Features.V1.EndUser.Common;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.ServiceResourceMetadata;
+using Digdir.Domain.Dialogporten.Domain.Common;
 
 namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLookup;
 
@@ -12,21 +11,21 @@ namespace Digdir.Domain.Dialogporten.Application.Features.V1.Common.IdentifierLo
 internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPresentationResolver
 {
     private readonly IResourceRegistry _resourceRegistry;
-    private readonly IServiceResourceMinimumAuthenticationLevelResolver _serviceResourceMinimumAuthenticationLevelResolver;
+    private readonly IResourcePolicyInformationRepository _resourcePolicyInformationRepository;
     private readonly IServiceOwnerNameRegistry _serviceOwnerNameRegistry;
 
     public IdentifierLookupPresentationResolver(
         IResourceRegistry resourceRegistry,
-        IServiceResourceMinimumAuthenticationLevelResolver serviceResourceMinimumAuthenticationLevelResolver,
-        IServiceOwnerNameRegistry serviceOwnerNameRegistry)
+        IServiceOwnerNameRegistry serviceOwnerNameRegistry,
+        IResourcePolicyInformationRepository resourcePolicyInformationRepository)
     {
         ArgumentNullException.ThrowIfNull(resourceRegistry);
-        ArgumentNullException.ThrowIfNull(serviceResourceMinimumAuthenticationLevelResolver);
         ArgumentNullException.ThrowIfNull(serviceOwnerNameRegistry);
+        ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
 
         _resourceRegistry = resourceRegistry;
-        _serviceResourceMinimumAuthenticationLevelResolver = serviceResourceMinimumAuthenticationLevelResolver;
         _serviceOwnerNameRegistry = serviceOwnerNameRegistry;
+        _resourcePolicyInformationRepository = resourcePolicyInformationRepository;
     }
 
     /// <summary>
@@ -35,13 +34,13 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
     public async Task<(IdentifierLookupServiceResourcePresentation ServiceResource, IdentifierLookupServiceOwnerDto ServiceOwner)> Resolve(
         string serviceResource,
         string orgCode,
-        List<AcceptedLanguage>? acceptedLanguages,
+        IReadOnlyList<string>? acceptedLanguages,
         CancellationToken cancellationToken)
     {
-        var resourceInformation = await _resourceRegistry.GetResourceInformation(serviceResource, cancellationToken);
+        var resourceInfo = await _resourceRegistry.GetResourceInformation(serviceResource, cancellationToken);
 
-        var ownerOrgNumber = resourceInformation?.OwnerOrgNumber ?? string.Empty;
-        var ownerCode = resourceInformation?.OwnOrgShortName ?? orgCode;
+        var ownerOrgNumber = resourceInfo?.OwnerOrgNumber ?? string.Empty;
+        var ownerCode = resourceInfo?.OwnOrgShortName ?? orgCode;
 
         var ownerInfo = string.IsNullOrWhiteSpace(ownerOrgNumber)
             ? null
@@ -53,10 +52,11 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
         }
 
         var resourceId = StripPrefix(serviceResource);
-        var serviceResourceName = ToLocalizationDtos(resourceInformation?.DisplayName, resourceId);
-        var serviceOwnerName = ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
-        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
+        var serviceResourceName = ResourceLocalizationMapper.ToLocalizationDtos(resourceInfo?.DisplayName, resourceId);
+        var serviceOwnerName = ResourceLocalizationMapper.ToLocalizationDtos(ownerInfo?.DisplayName, ownerCode);
+        var minimumAuthenticationLevels = await _resourcePolicyInformationRepository
+            .GetMinimumAuthenticationLevels(cancellationToken);
+        var level = minimumAuthenticationLevels.GetMinimumAuthenticationLevel(serviceResource);
 
         serviceResourceName.PruneLocalizations(acceptedLanguages);
         serviceOwnerName.PruneLocalizations(acceptedLanguages);
@@ -65,8 +65,8 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
             new IdentifierLookupServiceResourcePresentation(
                 resourceId,
                 serviceResourceName,
-                resourceInformation?.Delegable ?? false,
-                minimumAuthenticationLevels),
+                resourceInfo?.Delegable ?? false,
+                level),
             new IdentifierLookupServiceOwnerDto
             {
                 OrgNumber = ownerOrgNumber,
@@ -77,32 +77,8 @@ internal sealed class IdentifierLookupPresentationResolver : IIdentifierLookupPr
     }
 
     private static string StripPrefix(string serviceResource)
-        => serviceResource.StartsWith(Domain.Common.Constants.ServiceResourcePrefix, StringComparison.OrdinalIgnoreCase)
-            ? serviceResource[Domain.Common.Constants.ServiceResourcePrefix.Length..]
+        => serviceResource.StartsWith(Constants.ServiceResourcePrefix, StringComparison.OrdinalIgnoreCase)
+            ? serviceResource[Constants.ServiceResourcePrefix.Length..]
             : serviceResource;
 
-    private static List<LocalizationDto> ToLocalizationDtos(
-        IReadOnlyList<ResourceLocalization>? values,
-        string fallback)
-    {
-        var localizations = values
-            ?.Where(x => !string.IsNullOrWhiteSpace(x.LanguageCode) && !string.IsNullOrWhiteSpace(x.Value))
-            .Select(x => new LocalizationDto
-            {
-                LanguageCode = x.LanguageCode,
-                Value = x.Value
-            })
-            .ToList() ?? [];
-
-        return localizations.Count > 0
-            ? localizations
-            :
-            [
-                new LocalizationDto
-                {
-                    LanguageCode = "nb",
-                    Value = fallback
-                }
-            ];
-    }
 }

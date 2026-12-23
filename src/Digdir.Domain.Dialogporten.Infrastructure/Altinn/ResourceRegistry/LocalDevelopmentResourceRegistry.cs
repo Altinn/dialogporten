@@ -16,11 +16,13 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
     private const string LocalStatus = "Active";
     private static readonly HashSet<ServiceResourceInformation> CachedResourceIds = new(new ServiceResourceInformationEqualityComparer());
     private readonly IDialogDbContext _db;
+    private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
 
-    public LocalDevelopmentResourceRegistry(IDialogDbContext db)
+    public LocalDevelopmentResourceRegistry(IDialogDbContext db, IPartyResourceReferenceRepository partyResourceReferenceRepository)
     {
         ArgumentNullException.ThrowIfNull(db);
         _db = db;
+        _partyResourceReferenceRepository = partyResourceReferenceRepository;
     }
 
     /// <summary>
@@ -79,21 +81,19 @@ internal class LocalDevelopmentResourceRegistry : IResourceRegistry
                 LocalStatus));
     }
 
+    /// <summary>
+    /// Returns local fallback metadata for all service resources referenced by known dialogs.
+    /// </summary>
     public virtual async Task<IReadOnlyDictionary<string, ServiceResourceInformation>> GetResourceInformation(
-        IReadOnlyCollection<string> serviceResourceIds,
         CancellationToken cancellationToken)
     {
-        var resources = await Task.WhenAll(serviceResourceIds
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(x => GetResourceInformation(x, cancellationToken)));
+        var serviceResources = await _partyResourceReferenceRepository.GetReferencedResources(cancellationToken);
+        var resources = await Task.WhenAll(serviceResources.Select(x => GetResourceInformation(x, cancellationToken)));
 
         return resources
             .OfType<ServiceResourceInformation>()
-            .ToDictionary(
-                x => x.ResourceId,
-                x => x,
-                StringComparer.OrdinalIgnoreCase);
+            .DistinctBy(x => x.ResourceId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x.ResourceId, StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>

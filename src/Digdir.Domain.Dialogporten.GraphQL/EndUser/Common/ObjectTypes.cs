@@ -1,14 +1,16 @@
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
+
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.Common;
 
-public sealed class Localization
+public sealed class LocalizationType : ObjectType<LocalizationDto>
 {
-    public string Value { get; set; } = null!;
-    public string LanguageCode { get; set; } = null!;
+    protected override void Configure(IObjectTypeDescriptor<LocalizationDto> descriptor) =>
+        descriptor.Name("Localization");
 }
 
 public sealed class ContentValue
 {
-    public List<Localization> Value { get; set; } = [];
+    public List<LocalizationDto> Value { get; set; } = [];
     public string MediaType { get; set; } = null!;
     public bool? IsAuthorized { get; set; }
 }
@@ -43,7 +45,7 @@ public sealed class Activity
 
     public Actor PerformedBy { get; set; } = null!;
 
-    public List<Localization> Description { get; set; } = [];
+    public List<LocalizationDto> Description { get; set; } = [];
 }
 
 public sealed class Actor

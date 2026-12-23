@@ -101,7 +101,7 @@ internal sealed class SearchTransmissionQueryHandler : IRequestHandler<SearchTra
             return new Forbidden(Constants.AltinnAuthLevelTooLow);
         }
 
-        dialog.FilterDialogLocalizations(request.AcceptedLanguages);
+        dialog.FilterDialogLocalizations(request.AcceptedLanguages?.GetPrioritizedLanguages());
 
         var transmissions = dialog.Transmissions
             .OrderBy(x => x.CreatedAt)

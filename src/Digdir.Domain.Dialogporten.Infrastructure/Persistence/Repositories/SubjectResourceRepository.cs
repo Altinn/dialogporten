@@ -94,7 +94,7 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
                 StringComparer.OrdinalIgnoreCase);
     }
 
-    public async Task<DateTimeOffset?> GetLastUpdatedAt(CancellationToken cancellationToken) =>
+    public async Task<DateTimeOffset?> GetLastUpdatedAt(CancellationToken cancellationToken = default) =>
         await _dbContext.SubjectResources
             .Select(x => (DateTimeOffset?)x.UpdatedAt)
             .MaxAsync(cancellationToken);

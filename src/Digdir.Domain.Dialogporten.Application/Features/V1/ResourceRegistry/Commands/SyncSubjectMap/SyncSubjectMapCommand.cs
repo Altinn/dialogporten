@@ -44,26 +44,21 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
 
     public async ValueTask<SyncSubjectMapResult> Handle(SyncSubjectMapCommand request, CancellationToken cancellationToken)
     {
-        // Get the last updated timestamp from parameter, or the database (with a time skew), or use a default
-        var lastUpdated = request.Since
-            ?? await _subjectResourceRepository.GetLastUpdatedAt(
-                timeSkew: TimeSpan.FromMicroseconds(1),
-                cancellationToken: cancellationToken);
+        var since = await GetSince(request, cancellationToken);
 
-        LogFetchingUpdatedSubjectResourcesSince(lastUpdated);
+        LogFetchingUpdatedSubjectResourcesSince(since);
+
+        var mergeCount = 0;
 
         try
         {
-            var mergeCount = 0;
             var syncTime = DateTimeOffset.Now;
             await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
             await foreach (var resourceBatch in _resourceRegistry
-                .GetUpdatedSubjectResources(lastUpdated, request.BatchSize ?? DefaultBatchSize, cancellationToken))
+                .GetUpdatedSubjectResources(since, request.BatchSize ?? DefaultBatchSize, cancellationToken))
             {
                 var mergeableSubjectResources = resourceBatch
                     .Select(x => x.ToMergeableSubjectResource(syncTime))
-                    .GroupBy(x => new { x.Subject, x.Resource })
-                    .Select(g => g.OrderByDescending(x => x.UpdatedAt).First())
                     .ToList();
 
                 var batchMergeCount = await _subjectResourceRepository.Merge(mergeableSubjectResources, cancellationToken);
@@ -72,22 +67,35 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            if (mergeCount > 0)
-            {
-                LogSuccessfullySyncedSubjectResources(mergeCount);
-            }
-            else
-            {
-                _logger.LogInformation("Subject-resources are already up to date.");
-            }
-
-            return new Success();
         }
         catch (Exception e)
         {
             _logger.LogError(e, "Failed to sync subject-resources. Rolling back transaction.");
             throw;
         }
+
+        if (mergeCount > 0)
+        {
+            LogSuccessfullySyncedSubjectResources(mergeCount);
+            await _subjectResourceRepository.InvalidateReferencedPartyResourcesCache(CancellationToken.None);
+        }
+        else
+        {
+            _logger.LogInformation("Subject-resources are already up to date.");
+        }
+
+        return new Success();
+    }
+
+    private async ValueTask<DateTimeOffset> GetSince(SyncSubjectMapCommand request, CancellationToken cancellationToken)
+    {
+        if (request.Since.HasValue) return request.Since.Value;
+        var lastUpdatedAt = await _subjectResourceRepository.GetLastUpdatedAt(cancellationToken);
+        if (lastUpdatedAt == null) return DateTimeOffset.MinValue;
+
+        // In rare cases, a change in RR may be visible after its updatedAt. We add some overlap to capture all changes
+        var window = TimeSpan.FromMinutes(5);
+        return lastUpdatedAt.Value.Subtract(window);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Fetching updated subject-resources since {LastUpdated:O}.")]

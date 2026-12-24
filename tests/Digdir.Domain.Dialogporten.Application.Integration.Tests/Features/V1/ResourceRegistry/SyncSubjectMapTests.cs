@@ -207,6 +207,28 @@ public class SyncSubjectMapTests(DialogApplication application) : ApplicationCol
     }
 
     [Fact]
+    public async Task SyncSubjectMapCommand_Should_Advance_Cursor_Past_Deletes()
+    {
+        await SeedAsync(Upsert(T1));
+        var resourceRegistry = CreateResourceRegistry([[Delete(T2)]]);
+
+        await FlowBuilder
+            .For(Application, ConfigureResourceRegistry(resourceRegistry))
+            .SendCommand(_ => new SyncSubjectMapCommand())
+            .SendCommand(_ => new SyncSubjectMapCommand())
+            .ExecuteAndAssert<Success>();
+
+        (await Application.GetDbEntities<SubjectResource>()).Should().BeEmpty();
+
+        resourceRegistry
+            .Received(1)
+            .GetUpdatedSubjectResources(Arg.Is(T1.AddMinutes(-5)), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        resourceRegistry
+            .Received(1)
+            .GetUpdatedSubjectResources(Arg.Is(T2.AddMinutes(-5)), Arg.Any<int>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task SyncSubjectMapCommand_Should_Roll_Back_All_Batches_When_Resource_Registry_Fails()
     {
         var resourceRegistry = Substitute.For<IResourceRegistry>();

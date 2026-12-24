@@ -48,9 +48,10 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
 
         LogFetchingUpdatedSubjectResourcesSince(since);
 
+        var mergeCount = 0;
+
         try
         {
-            var mergeCount = 0;
             var syncTime = DateTimeOffset.Now;
             await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
             await foreach (var resourceBatch in _resourceRegistry
@@ -66,23 +67,24 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            if (mergeCount > 0)
-            {
-                await _subjectResourceRepository.InvalidateReferencedPartyResourcesCache(CancellationToken.None);
-                LogSuccessfullySyncedSubjectResources(mergeCount);
-            }
-            else
-            {
-                _logger.LogInformation("Subject-resources are already up to date.");
-            }
-
-            return new Success();
         }
         catch (Exception e)
         {
             _logger.LogError(e, "Failed to sync subject-resources. Rolling back transaction.");
             throw;
         }
+
+        if (mergeCount > 0)
+        {
+            LogSuccessfullySyncedSubjectResources(mergeCount);
+            await _subjectResourceRepository.InvalidateReferencedPartyResourcesCache(CancellationToken.None);
+        }
+        else
+        {
+            _logger.LogInformation("Subject-resources are already up to date.");
+        }
+
+        return new Success();
     }
 
     private async ValueTask<DateTimeOffset> GetSince(SyncSubjectMapCommand request, CancellationToken cancellationToken)

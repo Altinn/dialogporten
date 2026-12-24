@@ -13,6 +13,8 @@ public interface ISubjectResourceRepository
 
     Task<int> Merge(List<MergableSubjectResource> subjectResource, CancellationToken cancellationToken = default);
     Task<DateTimeOffset?> GetLastUpdatedAt(CancellationToken cancellationToken = default);
+    Task<DateTimeOffset?> GetSyncCursor(CancellationToken cancellationToken = default);
+    Task AdvanceSyncCursor(DateTimeOffset cursor, CancellationToken cancellationToken = default);
     Task InvalidateReferencedPartyResourcesCache(CancellationToken cancellationToken);
 }
 

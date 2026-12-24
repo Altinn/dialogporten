@@ -53,6 +53,8 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
         try
         {
             var syncTime = DateTimeOffset.Now;
+            DateTimeOffset? cursor = null;
+
             await _unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
             await foreach (var resourceBatch in _resourceRegistry
                 .GetUpdatedSubjectResources(since, request.BatchSize ?? DefaultBatchSize, cancellationToken))
@@ -64,6 +66,16 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
                 var batchMergeCount = await _subjectResourceRepository.Merge(mergeableSubjectResources, cancellationToken);
                 LogSubjectResourcesAddedToTransaction(batchMergeCount);
                 mergeCount += batchMergeCount;
+
+                cursor = mergeableSubjectResources
+                    .Select(x => (DateTimeOffset?)x.UpdatedAt)
+                    .Append(cursor)
+                    .Max();
+            }
+
+            if (cursor is not null)
+            {
+                await _subjectResourceRepository.AdvanceSyncCursor(cursor.Value, cancellationToken);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -90,7 +102,9 @@ internal sealed partial class SyncSubjectMapCommandHandler : IRequestHandler<Syn
     private async ValueTask<DateTimeOffset> GetSince(SyncSubjectMapCommand request, CancellationToken cancellationToken)
     {
         if (request.Since.HasValue) return request.Since.Value;
-        var lastUpdatedAt = await _subjectResourceRepository.GetLastUpdatedAt(cancellationToken);
+        // Fall back to the newest row until the first sync has stored a cursor
+        var lastUpdatedAt = await _subjectResourceRepository.GetSyncCursor(cancellationToken)
+            ?? await _subjectResourceRepository.GetLastUpdatedAt(cancellationToken);
         if (lastUpdatedAt == null) return DateTimeOffset.MinValue;
 
         // In rare cases, a change in RR may be visible after its updatedAt. We add some overlap to capture all changes

@@ -1,5 +1,7 @@
+using System.Globalization;
 using Digdir.Domain.Dialogporten.Application.Externals;
 using Digdir.Domain.Dialogporten.Domain.SubjectResources;
+using Digdir.Domain.Dialogporten.Domain.SyncCursors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -12,6 +14,7 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
     internal const string ReferencedPartyResourcesCacheName = "SubjectResourceReferencedPartyResources";
 
     private const string ReferencedPartyResourcesCacheKey = ReferencedPartyResourcesCacheName;
+    private const string SyncCursorName = nameof(SubjectResource);
 
     private readonly DialogDbContext _dbContext;
     private readonly IServiceScopeFactory _scopeFactory;
@@ -98,6 +101,44 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
         await _dbContext.SubjectResources
             .Select(x => (DateTimeOffset?)x.UpdatedAt)
             .MaxAsync(cancellationToken);
+
+    public async Task<DateTimeOffset?> GetSyncCursor(CancellationToken cancellationToken = default)
+    {
+        var value = await _dbContext.SyncCursors
+            .AsNoTracking()
+            .Where(x => x.Name == SyncCursorName)
+            .Select(x => x.Value)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return value is null
+            ? null
+            : DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+    }
+
+    // Only moves forward, so a manual sync with an older "since" never rewinds the cursor.
+    // The cursor is stored as an ISO 8601 round-trip string, so compare it as a timestamp, not as text.
+    public async Task AdvanceSyncCursor(DateTimeOffset cursor, CancellationToken cancellationToken = default)
+    {
+        const string table = nameof(SyncCursor);
+        const string value = nameof(SyncCursor.Value);
+        const string sql =
+            $"""
+            insert into "{table}" ("{nameof(SyncCursor.Name)}", "{value}", "{nameof(SyncCursor.UpdatedAt)}")
+            values (@name, @value, now())
+            on conflict ("{nameof(SyncCursor.Name)}") do update
+            set "{value}" = case
+                    when excluded."{value}"::timestamptz > "{table}"."{value}"::timestamptz then excluded."{value}"
+                    else "{table}"."{value}"
+                end,
+                "{nameof(SyncCursor.UpdatedAt)}" = excluded."{nameof(SyncCursor.UpdatedAt)}";
+            """;
+
+        await _dbContext.Database.ExecuteSqlRawAsync(sql,
+            [
+                new NpgsqlParameter("name", SyncCursorName),
+                new NpgsqlParameter("value", cursor.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture))
+            ], cancellationToken);
+    }
 
     public async Task<int> Merge(List<MergableSubjectResource> subjectResource, CancellationToken cancellationToken)
     {

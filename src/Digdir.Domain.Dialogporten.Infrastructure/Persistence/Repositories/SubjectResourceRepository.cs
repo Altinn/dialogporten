@@ -115,8 +115,10 @@ internal sealed class SubjectResourceRepository : ISubjectResourceRepository
             : DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
     }
 
-    // Only moves forward, so a manual sync with an older "since" never rewinds the cursor.
-    // The cursor is stored as an ISO 8601 round-trip string, so compare it as a timestamp, not as text.
+    /// <summary>
+    /// Updates the SyncCursor. Only moves forward
+    /// The cursor is stored as an ISO 8601 round-trip string, so compare it as a timestamp, not as text.
+    /// </summary>
     public async Task AdvanceSyncCursor(DateTimeOffset cursor, CancellationToken cancellationToken = default)
     {
         const string table = nameof(SyncCursor);

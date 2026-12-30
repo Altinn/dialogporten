@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -13,7 +14,9 @@ public sealed partial class OutboxQueueSizeMetricCollector : IMetricCollector
 {
     private readonly NpgsqlDataSource _dataSource;
     private readonly ILogger<OutboxQueueSizeMetricCollector> _logger;
-    private long _latestValue;
+
+    // Empty until a reading succeeds, so a run that cannot read the estimate exports no value instead of 0.
+    private Measurement<long>[] _latestMeasurement = [];
 
     public OutboxQueueSizeMetricCollector(
         NpgsqlDataSource dataSource,
@@ -24,9 +27,9 @@ public sealed partial class OutboxQueueSizeMetricCollector : IMetricCollector
         _dataSource = dataSource;
         _logger = logger;
 
-        CustomMetrics.Meter.CreateObservableGauge(
+        CustomMetrics.Meter.CreateObservableGauge<long>(
             MetricName,
-            () => _latestValue,
+            () => _latestMeasurement,
             unit: "items",
             description: "Estimated number of pending messages in the MassTransit outbox queue");
     }
@@ -50,7 +53,7 @@ public sealed partial class OutboxQueueSizeMetricCollector : IMetricCollector
         var result = await command.ExecuteScalarAsync(cancellationToken);
         var value = result is long count ? count : Convert.ToInt64(result, CultureInfo.InvariantCulture);
 
-        _latestValue = value;
+        _latestMeasurement = [new(value)];
 
         LogOutboxQueueSizeEstimateValue(value);
     }

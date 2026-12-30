@@ -92,36 +92,34 @@ internal sealed class AccessManagementMetadataClient : IAccessManagementMetadata
 
     private async Task<LocalizedAccessManagementMetadata> GetLocalizedMetadata(
         string language,
-        CancellationToken cancellationToken) =>
-        await _cache.GetOrSetAsync(
-            $"{CacheKeyPrefix}{language}",
-            async token =>
-            {
-                var rolesTask = _client.GetFromJsonEnsuredAsync<List<RoleResponse>>(
-                    RolesEndpoint,
-                    headers => headers.AcceptLanguage.ParseAdd(language),
-                    token);
-                var accessPackagesTask = _client.GetFromJsonEnsuredAsync<List<AreaGroupResponse>>(
-                    AccessPackagesEndpoint,
-                    headers => headers.AcceptLanguage.ParseAdd(language),
-                    token);
+        CancellationToken cancellationToken)
+    {
+        var rolesTask = _client.GetFromJsonEnsuredAsync<List<RoleResponse>>(
+            RolesEndpoint,
+            headers => headers.AcceptLanguage.ParseAdd(language),
+            cancellationToken);
+        var accessPackagesTask = _client.GetFromJsonEnsuredAsync<List<AreaGroupResponse>>(
+            AccessPackagesEndpoint,
+            headers => headers.AcceptLanguage.ParseAdd(language),
+            cancellationToken);
 
-                await Task.WhenAll(rolesTask, accessPackagesTask);
+        await Task.WhenAll(rolesTask, accessPackagesTask);
 
-                return new LocalizedAccessManagementMetadata(
-                    [.. rolesTask.Result.SelectMany(x => ToLocalizedRoles(x, language))],
-                    [.. accessPackagesTask.Result
-                        .SelectMany(FlattenPackages)
-                        .Where(x => !string.IsNullOrWhiteSpace(x.Urn))
-                        .Select(x => new LocalizedAccessPackage(
-                            x.Urn!,
-                            new LocalizationDto
-                            {
-                                LanguageCode = language,
-                                Value = x.Name ?? x.Urn!
-                            }))]);
-            },
-            token: cancellationToken);
+        return new LocalizedAccessManagementMetadata(
+            [.. rolesTask.Result.SelectMany(x => ToLocalizedRoles(x, language))],
+            [
+                .. accessPackagesTask.Result
+                    .SelectMany(FlattenPackages)
+                    .Where(x => !string.IsNullOrWhiteSpace(x.Urn))
+                    .Select(x => new LocalizedAccessPackage(
+                        x.Urn!,
+                        new LocalizationDto
+                        {
+                            LanguageCode = language,
+                            Value = x.Name ?? x.Urn!
+                        }))
+            ]);
+    }
 
     private static IEnumerable<LocalizedRole> ToLocalizedRoles(RoleResponse role, string language)
     {

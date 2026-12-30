@@ -10,11 +10,16 @@ public interface ISubjectResourceRepository
         IReadOnlyCollection<string> resources,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> GetSubjectsForReferencedPartyResources(CancellationToken cancellationToken);
+    Task<SubjectsForReferencedPartyResources> GetSubjectsForReferencedPartyResources(CancellationToken cancellationToken);
 
     Task<int> Merge(List<MergableSubjectResource> subjectResource, CancellationToken cancellationToken = default);
     Task<DateTimeOffset> GetLastUpdatedAt(TimeSpan? timeSkew = null, CancellationToken cancellationToken = default);
 }
+
+public sealed record SubjectsForReferencedPartyResources(
+    IReadOnlyDictionary<string, IReadOnlyList<string>> RoleSubjectsByResource,
+    IReadOnlyDictionary<string, IReadOnlyList<string>> AccessPackageSubjectsByResource
+);
 
 public sealed class MergableSubjectResource : SubjectResource
 {

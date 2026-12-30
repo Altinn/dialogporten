@@ -10,4 +10,4 @@ internal sealed record IdentifierLookupServiceResourcePresentation(
     string Id,
     List<LocalizationDto> Name,
     bool IsDelegable,
-    MinimumAuthenticationLevels MinimumAuthenticationLevels);
+    MinimumAuthenticationLevel MinimumAuthenticationLevel);

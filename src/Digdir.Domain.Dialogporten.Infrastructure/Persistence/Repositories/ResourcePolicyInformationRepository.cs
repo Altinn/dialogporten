@@ -34,13 +34,13 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
         _minimumAuthenticationLevelsCache = minimumAuthenticationLevelsCache;
     }
 
-    public async Task<IReadOnlyDictionary<string, MinimumAuthenticationLevels>> GetMinimumAuthenticationLevels(CancellationToken cancellationToken) =>
-        await _minimumAuthenticationLevelsCache.GetOrSetAsync<Dictionary<string, MinimumAuthenticationLevels>>(
+    public async Task<MinimumAuthenticationLevels> GetMinimumAuthenticationLevels(CancellationToken cancellationToken) =>
+        new(await _minimumAuthenticationLevelsCache.GetOrSetAsync<Dictionary<string, MinimumAuthenticationLevel>>(
             MinimumAuthenticationLevelsCacheKey,
             FetchMinimumAuthenticationLevels,
-            token: cancellationToken);
+            token: cancellationToken));
 
-    private async Task<Dictionary<string, MinimumAuthenticationLevels>> FetchMinimumAuthenticationLevels(CancellationToken cancellationToken)
+    private async Task<Dictionary<string, MinimumAuthenticationLevel>> FetchMinimumAuthenticationLevels(CancellationToken cancellationToken)
     {
         // Use a dedicated scope rather than the injected (request-scoped) DbContext. The factory can run detached
         // from the caller (soft-timeout background completion / eager refresh), after the request scope has been
@@ -53,7 +53,7 @@ internal sealed class ResourcePolicyInformationRepository : IResourcePolicyInfor
             .Select(x => new { x.Resource, x.MinimumAuthenticationLevel, x.MinimumSystemUserAuthenticationLevel })
             .ToDictionaryAsync(
                 x => x.Resource,
-                x => new MinimumAuthenticationLevels(x.MinimumAuthenticationLevel, x.MinimumSystemUserAuthenticationLevel),
+                x => new MinimumAuthenticationLevel(x.MinimumAuthenticationLevel, x.MinimumSystemUserAuthenticationLevel),
                 StringComparer.OrdinalIgnoreCase,
                 cancellationToken);
     }

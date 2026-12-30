@@ -1,8 +1,4 @@
-﻿using System.Diagnostics;
-using System.Security.Claims;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using Altinn.Authorization.ABAC.Xacml.JsonProfile;
+﻿using Altinn.Authorization.ABAC.Xacml.JsonProfile;
 using Digdir.Domain.Dialogporten.Application;
 using Digdir.Domain.Dialogporten.Application.Common.Authorization;
 using Digdir.Domain.Dialogporten.Application.Common.Extensions;
@@ -24,53 +20,47 @@ using Constants = Digdir.Domain.Dialogporten.Domain.Common.Constants;
 
 namespace Digdir.Domain.Dialogporten.Infrastructure.Altinn.Authorization;
 
-internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
+internal sealed class AltinnAuthorizationClient : IAltinnAuthorization
 {
     private const string AuthorizeUrl = "authorization/api/v1/authorize";
     private const string AuthorizedPartiesBaseUrl = "/accessmanagement/api/v1/resourceowner/authorizedparties";
 
-    private readonly HttpClient _httpClient;
     private readonly IFusionCache _pdpCache;
     private readonly IFusionCache _partiesCache;
     private readonly IFusionCache _subjectResourcesCache;
     private readonly IUser _user;
     private readonly IDialogDbContext _db;
-    private readonly IServiceResourceMinimumAuthenticationLevelResolver _serviceResourceMinimumAuthenticationLevelResolver;
+    private readonly IResourcePolicyInformationRepository _resourcePolicyInformationRepository;
     private readonly IPartyResourceReferenceRepository _partyResourceReferenceRepository;
     private readonly ILogger _logger;
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly IOptionsMonitor<ApplicationSettings> _applicationSettings;
     private readonly IPartyNameRegistry _partyNameRegistry;
-
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
-    };
+    private readonly IAltinnAuthorizationTransport _altinnAuthorizationTransport;
 
     public AltinnAuthorizationClient(
-        HttpClient client,
         IFusionCacheProvider cacheProvider,
         IUser user,
         IDialogDbContext db,
-        IServiceResourceMinimumAuthenticationLevelResolver serviceResourceMinimumAuthenticationLevelResolver,
+        IResourcePolicyInformationRepository resourcePolicyInformationRepository,
         IPartyResourceReferenceRepository partyResourceReferenceRepository,
         ILogger<AltinnAuthorizationClient> logger,
         IServiceScopeFactory serviceScopeFactory,
         IOptionsMonitor<ApplicationSettings> applicationSettings,
-        IPartyNameRegistry partyNameRegistry
+        IPartyNameRegistry partyNameRegistry,
+        IAltinnAuthorizationTransport altinnAuthorizationTransport
     )
     {
-        ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(cacheProvider);
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(db);
-        ArgumentNullException.ThrowIfNull(serviceResourceMinimumAuthenticationLevelResolver);
+        ArgumentNullException.ThrowIfNull(resourcePolicyInformationRepository);
         ArgumentNullException.ThrowIfNull(partyResourceReferenceRepository);
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(serviceScopeFactory);
         ArgumentNullException.ThrowIfNull(applicationSettings);
         ArgumentNullException.ThrowIfNull(partyNameRegistry);
+        ArgumentNullException.ThrowIfNull(altinnAuthorizationTransport);
 
         var pdpCache = cacheProvider.GetCache(nameof(Authorization));
         ArgumentNullException.ThrowIfNull(pdpCache);
@@ -81,18 +71,18 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
         var subjectResourcesCache = cacheProvider.GetCache(nameof(SubjectResource));
         ArgumentNullException.ThrowIfNull(subjectResourcesCache);
 
-        _httpClient = client;
         _pdpCache = pdpCache;
         _partiesCache = partiesCache;
         _subjectResourcesCache = subjectResourcesCache;
         _user = user;
         _db = db;
-        _serviceResourceMinimumAuthenticationLevelResolver = serviceResourceMinimumAuthenticationLevelResolver;
+        _resourcePolicyInformationRepository = resourcePolicyInformationRepository;
         _partyResourceReferenceRepository = partyResourceReferenceRepository;
         _logger = logger;
         _serviceScopeFactory = serviceScopeFactory;
         _applicationSettings = applicationSettings;
         _partyNameRegistry = partyNameRegistry;
+        _altinnAuthorizationTransport = altinnAuthorizationTransport;
     }
 
     public async Task<DialogDetailsAuthorizationResult> GetDialogDetailsAuthorization(
@@ -212,10 +202,11 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
 
     public async Task<bool> UserHasRequiredAuthLevel(string serviceResource, CancellationToken cancellationToken)
     {
-        var minimumAuthenticationLevels = await _serviceResourceMinimumAuthenticationLevelResolver
-            .GetMinimumAuthenticationLevel(serviceResource, cancellationToken);
+        var minimumAuthenticationLevels = await _resourcePolicyInformationRepository
+            .GetMinimumAuthenticationLevels(cancellationToken);
+        var level = minimumAuthenticationLevels.GetMinimumAuthenticationLevel(serviceResource);
         var isSystemUser = _user.GetPrincipal().TryGetSystemUserId(out _);
-        return UserHasRequiredAuthLevel(minimumAuthenticationLevels.RequiredFor(isSystemUser));
+        return UserHasRequiredAuthLevel(level.RequiredFor(isSystemUser));
     }
 
     private async Task<AuthorizedPartiesResult> PerformAuthorizedPartiesRequest(
@@ -442,12 +433,12 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
 
     private async Task<XacmlJsonResponse?> SendPdpRequest(
         XacmlJsonRequestRoot xacmlJsonRequest, CancellationToken cancellationToken) =>
-        await SendRequest<XacmlJsonResponse>(
+        await _altinnAuthorizationTransport.SendRequest<XacmlJsonResponse>(
             AuthorizeUrl, xacmlJsonRequest, cancellationToken);
 
     private async Task<List<AuthorizedPartiesResultDto>?> SendAuthorizedPartiesRequest(
         AuthorizedPartiesRequest authorizedPartiesRequest, CancellationToken cancellationToken) =>
-        await SendRequest<List<AuthorizedPartiesResultDto>>(
+        await _altinnAuthorizationTransport.SendRequest<List<AuthorizedPartiesResultDto>>(
             BuildAuthorizedPartiesUrl(authorizedPartiesRequest), authorizedPartiesRequest, cancellationToken);
 
     private string BuildAuthorizedPartiesUrl(AuthorizedPartiesRequest request)
@@ -463,18 +454,4 @@ internal sealed partial class AltinnAuthorizationClient : IAltinnAuthorization
                $"&includeResources={(request.IncludeResources ? "true" : "false")}" +
                $"&includeInstances={(request.IncludeInstances ? "true" : "false")}";
     }
-
-    private async Task<T?> SendRequest<T>(string url, object request, CancellationToken cancellationToken)
-    {
-        if (_logger.IsEnabled(LogLevel.Debug))
-        {
-            var requestJson = JsonSerializer.Serialize(request, SerializerOptions);
-            LogAuthorizationRequest(url, requestJson);
-        }
-
-        return await _httpClient.PostAsJsonEnsuredAsync<T>(url, request, serializerOptions: SerializerOptions, cancellationToken: cancellationToken);
-    }
-
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Authorization request to {Url}: {RequestJson}")]
-    private partial void LogAuthorizationRequest(string url, string requestJson);
 }

@@ -29,10 +29,10 @@ public class ResourcePolicyInformationRepositoryTests(DialogApplication applicat
         var updated = await sut.GetMinimumAuthenticationLevels(cancellationToken);
 
         // Assert
-        inserted[FirstResource].Should().Be(new MinimumAuthenticationLevels(4, 3));
-        inserted[SecondResource].Should().Be(new MinimumAuthenticationLevels(4, null));
-        updated[FirstResource].Should().Be(new MinimumAuthenticationLevels(4, null));
-        updated[SecondResource].Should().Be(new MinimumAuthenticationLevels(4, 3));
+        inserted.GetMinimumAuthenticationLevel(FirstResource).Should().Be(new MinimumAuthenticationLevel(4, 3));
+        inserted.GetMinimumAuthenticationLevel(SecondResource).Should().Be(new MinimumAuthenticationLevel(4, null));
+        updated.GetMinimumAuthenticationLevel(FirstResource).Should().Be(new MinimumAuthenticationLevel(4, null));
+        updated.GetMinimumAuthenticationLevel(SecondResource).Should().Be(new MinimumAuthenticationLevel(4, 3));
     }
 
     private static ResourcePolicyInformation Create(

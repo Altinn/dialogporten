@@ -3,7 +3,7 @@ using Digdir.Domain.Dialogporten.Application.Externals;
 
 namespace Digdir.Domain.Dialogporten.Application.Unit.Tests.Externals;
 
-public class MinimumAuthenticationLevelsTests
+public class MinimumAuthenticationLevelTests
 {
     [Theory]
     [InlineData(4, null, false, 4)]
@@ -18,7 +18,7 @@ public class MinimumAuthenticationLevelsTests
         int? systemUserAuthenticationLevel,
         bool isSystemUser,
         int expected) =>
-        new MinimumAuthenticationLevels(authenticationLevel, systemUserAuthenticationLevel)
+        new MinimumAuthenticationLevel(authenticationLevel, systemUserAuthenticationLevel)
             .RequiredFor(isSystemUser)
             .Should().Be(expected);
 }

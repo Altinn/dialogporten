@@ -1,4 +1,5 @@
 using Digdir.Domain.Dialogporten.Application.Common.Authorization;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.GraphQL.EndUser.Common;
 
 namespace Digdir.Domain.Dialogporten.GraphQL.EndUser.DialogById;
@@ -381,10 +382,10 @@ public sealed class GuiAction
     public HttpVerb HttpMethod { get; set; }
 
     [GraphQLDescription("The title of the action, this should be short and in verb form.")]
-    public List<Localization> Title { get; set; } = [];
+    public List<LocalizationDto> Title { get; set; } = [];
 
     [GraphQLDescription("If there should be a prompt asking the user for confirmation before the action is executed, this field should contain the prompt text.")]
-    public List<Localization>? Prompt { get; set; } = [];
+    public List<LocalizationDto>? Prompt { get; set; } = [];
 }
 
 public enum GuiActionPriority
@@ -400,7 +401,7 @@ public sealed class Attachment
     public Guid Id { get; set; }
 
     [GraphQLDescription("The display name of the attachment that should be used in GUIs.")]
-    public List<Localization> DisplayName { get; set; } = [];
+    public List<LocalizationDto> DisplayName { get; set; } = [];
 
     [GraphQLDescription("The logical name of the attachment.")]
     public string? Name { get; set; }
@@ -437,7 +438,7 @@ public sealed class TransmissionNavigationalAction
     public Guid Id { get; set; }
 
     [GraphQLDescription("The title of the navigational action.")]
-    public List<Localization> Title { get; set; } = [];
+    public List<LocalizationDto> Title { get; set; } = [];
 
     [GraphQLDescription("The fully qualified URL of the navigational action. Will be set to 'urn:dialogporten:unauthorized' if the user is not authorized to access the transmission, or 'urn:dialogporten:expired' if the action has expired.")]
     public Uri Url { get; set; } = null!;

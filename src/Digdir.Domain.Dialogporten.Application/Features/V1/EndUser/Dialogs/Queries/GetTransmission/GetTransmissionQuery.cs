@@ -114,7 +114,7 @@ internal sealed class GetTransmissionQueryHandler : IRequestHandler<GetTransmiss
             return new EntityNotFound<DialogTransmission>(request.TransmissionId);
         }
 
-        transmission.FilterTransmissionLocalizations(request.AcceptedLanguages);
+        transmission.FilterTransmissionLocalizations(request.AcceptedLanguages?.GetPrioritizedLanguages());
         var dto = transmission.ToDto();
 
         var transmissionCheck = transmission.GetAuthorizationCheck(dialog);

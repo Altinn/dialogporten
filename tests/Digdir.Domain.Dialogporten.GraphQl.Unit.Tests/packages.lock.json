@@ -951,23 +951,23 @@
       },
       "MessagePack": {
         "type": "Transitive",
-        "resolved": "3.1.12",
-        "contentHash": "m1QEsd59gUj82ji5tEQbZiyjV6y0F7cYfGVhil6pAlNZpyzR7ze9TucMu4lPpi8cZAV8aNl3D9/T9J1HbFz15Q==",
+        "resolved": "3.1.13",
+        "contentHash": "OSq0bhPjJ7By7NUpEGAPfkS8/i+I9QaE5n6y8PidFla3qySaV1jqZ+JQclJbzUmTw7e8Qq4bj9wxIupsabBZeA==",
         "dependencies": {
-          "MessagePack.Annotations": "3.1.12",
-          "MessagePackAnalyzer": "3.1.12",
+          "MessagePack.Annotations": "3.1.13",
+          "MessagePackAnalyzer": "3.1.13",
           "Microsoft.NET.StringTools": "17.11.4"
         }
       },
       "MessagePack.Annotations": {
         "type": "Transitive",
-        "resolved": "3.1.12",
-        "contentHash": "LdI67sY7F3KK+JsrG02+DP1XFkowaZSoyfL2M88hjm1MOOsjf8amBLAJolV+zxoPUZf3uGbKzq1cMQD8PlpSpA=="
+        "resolved": "3.1.13",
+        "contentHash": "T8rY402Xp/krEJjCbwxaAPXXzXLRZPUyrg2ga66ZEx1loIUVLWVFO4kVYRc++dBQkmJAR3YSIgpHaKGFugbefg=="
       },
       "MessagePackAnalyzer": {
         "type": "Transitive",
-        "resolved": "3.1.12",
-        "contentHash": "iNSNatPh6bafRUbkQKlClExjpPpd8hiZgfZsodGf7bheIlkizGbMzsJ2mPui8jOHRe4Ky9eg5ou/fFzI7CT3fg=="
+        "resolved": "3.1.13",
+        "contentHash": "DRMlCsV0dxJDCsI+JYzu3cJn5093wuiDF9NT+C1ZBNHRx0zLiBNSQZDRTLoisQpZ1EPlI2lePAUXNGyVUsDF2Q=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -2100,7 +2100,7 @@
           "HotChocolate.Subscriptions.Redis": "[16.8.2, )",
           "MassTransit.Azure.ServiceBus.Core": "[8.5.7, 9.0.0)",
           "MassTransit.EntityFrameworkCore": "[8.5.7, 9.0.0)",
-          "MessagePack": "[3.1.12, )",
+          "MessagePack": "[3.1.13, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[10.0.16, )",
           "Microsoft.Extensions.Configuration.UserSecrets": "[10.0.16, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.16, )",

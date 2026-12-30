@@ -1,4 +1,5 @@
 using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Content;
+using Digdir.Domain.Dialogporten.Application.Features.V1.Common.Localizations;
 using Digdir.Domain.Dialogporten.Application.Features.V1.ServiceOwner.Dialogs.Commands.Update;
 using Digdir.Domain.Dialogporten.Domain.Actors;
 using Digdir.Domain.Dialogporten.Domain.Attachments;
@@ -94,9 +95,14 @@ internal static class UpdateDialogCommandExtensions
 
     public static UpdateDialogCommand ChangeTitle(this UpdateDialogCommand command, Action<ContentValueDto>? modify = null)
     {
+        // Prefixed because the generated title can equal the current one (both use DialogGenerator.DefaultSeed).
         var contentDto = new ContentValueDto
         {
-            Value = DialogGenerator.GenerateFakeLocalizations(3)
+            Value =
+            [
+                .. DialogGenerator.GenerateFakeLocalizations(3)
+                    .Select(x => new LocalizationDto { LanguageCode = x.LanguageCode, Value = $"Changed {x.Value}" })
+            ]
         };
 
         modify?.Invoke(contentDto);

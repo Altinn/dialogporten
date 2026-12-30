@@ -179,6 +179,110 @@ public class CreateTransmissionTests : ApplicationCollectionFixture
             .ExecuteAndAssert<DomainError>(result =>
                 result.ShouldHaveErrorWithText("depth violation"));
 
+    [Fact]
+    public Task Cannot_Create_Transmissions_With_Same_Id_In_One_Request()
+    {
+        var transmissionId = NewUuidV7();
+
+        return FlowBuilder.For(Application)
+            .CreateSimpleDialog()
+            .AssertResult<CreateDialogSuccess>()
+            .SendCommand((_, ctx) => new CreateTransmissionCommand
+            {
+                DialogId = ctx.GetDialogId(),
+                Transmissions =
+                [
+                    CreateInformationTransmission(transmissionId),
+                    CreateInformationTransmission(transmissionId)
+                ]
+            })
+            .ExecuteAndAssert<ValidationError>(result =>
+                result.ShouldHaveErrorWithText(transmissionId.ToString()));
+    }
+
+    [Fact]
+    public Task Can_Create_Transmissions_Without_Ids_In_One_Request() =>
+        FlowBuilder.For(Application)
+            .CreateSimpleDialog()
+            .AssertResult<CreateDialogSuccess>()
+            .SendCommand((_, ctx) => new CreateTransmissionCommand
+            {
+                DialogId = ctx.GetDialogId(),
+                Transmissions =
+                [
+                    CreateInformationTransmission(id: null),
+                    CreateInformationTransmission(id: null)
+                ]
+            })
+            .ExecuteAndAssert<CreateTransmissionSuccess>(result =>
+                result.TransmissionIds.Should().HaveCount(2).And.OnlyHaveUniqueItems());
+
+    [Fact]
+    public Task Cannot_Create_Transmission_With_Id_Of_Existing_Transmission_With_Same_Parent()
+    {
+        var parentId = NewUuidV7();
+        var transmissionId = NewUuidV7();
+
+        return FlowBuilder.For(Application)
+            .CreateSimpleDialog((x, _) => x.AddTransmission(transmission => transmission.Id = parentId))
+            .AssertResult<CreateDialogSuccess>()
+            .CreateTransmission((transmission, _) =>
+            {
+                transmission.Id = transmissionId;
+                transmission.RelatedTransmissionId = parentId;
+            })
+            .AssertResult<CreateTransmissionSuccess>()
+            .CreateTransmission((transmission, _) =>
+            {
+                transmission.Id = transmissionId;
+                transmission.RelatedTransmissionId = parentId;
+            })
+            .ExecuteAndAssert<DomainError>(result =>
+                result.ShouldHaveErrorWithText($"already exists: ({transmissionId})"));
+    }
+
+    [Fact]
+    public Task Cannot_Create_Transmission_With_Id_Of_Existing_Ancestor_Of_Parent()
+    {
+        var rootId = NewUuidV7();
+        var parentId = NewUuidV7();
+
+        return FlowBuilder.For(Application)
+            .CreateSimpleDialog((x, _) => x
+                .AddTransmission(transmission => transmission.Id = rootId)
+                .AddTransmission(transmission =>
+                {
+                    transmission.Id = parentId;
+                    transmission.RelatedTransmissionId = rootId;
+                }))
+            .AssertResult<CreateDialogSuccess>()
+            .CreateTransmission((transmission, _) =>
+            {
+                transmission.Id = rootId;
+                transmission.RelatedTransmissionId = parentId;
+            })
+            .ExecuteAndAssert<DomainError>(result =>
+                result.ShouldHaveErrorWithText($"already exists: ({rootId})"));
+    }
+
+    [Fact]
+    public Task Cannot_Create_Transmission_With_Id_Of_Existing_Transmission_Without_Parent()
+    {
+        var transmissionId = NewUuidV7();
+
+        return FlowBuilder.For(Application)
+            .CreateSimpleDialog()
+            .AssertResult<CreateDialogSuccess>()
+            .CreateTransmission((transmission, _) => transmission.Id = transmissionId)
+            .AssertResult<CreateTransmissionSuccess>()
+            .CreateTransmission((transmission, _) => transmission.Id = transmissionId)
+            .ExecuteAndAssert<DomainError>(result =>
+            {
+                result.ShouldHaveErrorWithText(transmissionId.ToString());
+                result.ShouldHaveErrorWithText("already exists");
+            });
+    }
+
     private const string TransmissionAttachmentName = "transmission-attachment";
 
     [Fact]
@@ -260,6 +364,18 @@ public class CreateTransmissionTests : ApplicationCollectionFixture
                 x.AddAttachment(x =>
                     x.Urls.First().MediaType = new string('a', TestConstants.DefaultMaxStringLength + 1)))
             .ExecuteAndAssert<ValidationError>();
+
+    private static CreateTransmissionDto CreateInformationTransmission(Guid? id) => new()
+    {
+        Id = id,
+        Type = DialogTransmissionType.Values.Information,
+        Sender = new() { ActorType = ActorType.Values.ServiceOwner },
+        Content = new()
+        {
+            Title = new() { Value = DialogGenerator.GenerateFakeLocalizations(1) },
+            Summary = new() { Value = DialogGenerator.GenerateFakeLocalizations(1) }
+        }
+    };
 
     private static List<CreateTransmissionDto> CreateLinkedTransmissions(int count)
     {

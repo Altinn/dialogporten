@@ -106,6 +106,7 @@
   },
   "fromServiceOwnerTransmissionsCount": 1,
   "fromPartyTransmissionsCount": 1,
+  "hasMoreTransmissions": false,
   "searchTags": [
     {
       "value": "get-dialog-search-primary"

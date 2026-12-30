@@ -89,6 +89,16 @@ public sealed class LimitsSettings
     public ServiceOwnerSearchQueryLimits ServiceOwnerSearch { get; init; } = new();
     public PartyResourcePruningLimits PartyResourcePruning { get; init; } = new();
     public AuthorizedServiceResourceLimits AuthorizedServiceResources { get; init; } = new();
+    public DialogAggregateLimits DialogAggregate { get; init; } = new();
+}
+
+public sealed class DialogAggregateLimits
+{
+    /// <summary>
+    /// The maximum number of transmissions returned in a dialog aggregate (GET dialog in the end user and
+    /// service owner APIs, and dialogById in GraphQL). When a dialog has more, only the latest are returned.
+    /// </summary>
+    public int MaxTransmissions { get; init; } = 100;
 }
 
 public sealed class PartyResourcePruningLimits
@@ -167,7 +177,8 @@ internal sealed class LimitsSettingsValidator : AbstractValidator<LimitsSettings
         IValidator<EndUserSearchQueryLimits> endUserSearchValidator,
         IValidator<ServiceOwnerSearchQueryLimits> serviceOwnerSearchValidator,
         IValidator<PartyResourcePruningLimits> partyResourcePruningValidator,
-        IValidator<AuthorizedServiceResourceLimits> authorizedServiceResourceValidator)
+        IValidator<AuthorizedServiceResourceLimits> authorizedServiceResourceValidator,
+        IValidator<DialogAggregateLimits> dialogAggregateValidator)
     {
         RuleFor(x => x.EndUserSearch)
             .NotEmpty()
@@ -185,6 +196,10 @@ internal sealed class LimitsSettingsValidator : AbstractValidator<LimitsSettings
             .NotEmpty()
             .SetValidator(authorizedServiceResourceValidator);
 
+        RuleFor(x => x.DialogAggregate)
+            .NotEmpty()
+            .SetValidator(dialogAggregateValidator);
+
         // Note: the relationship between AuthorizedServiceResources.MaxAuthorizedPartiesBeforeFullCatalogue and
         // PartyResourcePruning.MaxPartiesCachingThreshold is intentionally NOT validated here. The provider
         // reconciles them at runtime by clamping the fallback limit down to the (lower) caching threshold, so a
@@ -199,6 +214,14 @@ internal sealed class AuthorizedServiceResourceLimitsValidator : AbstractValidat
     {
         RuleFor(x => x.MaxAuthorizedPartiesBeforeFullCatalogue)
             .GreaterThanOrEqualTo(0);
+    }
+}
+
+internal sealed class DialogAggregateLimitsValidator : AbstractValidator<DialogAggregateLimits>
+{
+    public DialogAggregateLimitsValidator()
+    {
+        RuleFor(x => x.MaxTransmissions).GreaterThan(0).LessThanOrEqualTo(1000);
     }
 }
 

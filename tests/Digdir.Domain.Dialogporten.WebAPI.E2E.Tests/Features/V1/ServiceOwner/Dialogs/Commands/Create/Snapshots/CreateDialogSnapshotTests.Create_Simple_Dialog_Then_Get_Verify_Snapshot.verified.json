@@ -43,6 +43,7 @@
   },
   "fromServiceOwnerTransmissionsCount": 0,
   "fromPartyTransmissionsCount": 0,
+  "hasMoreTransmissions": false,
   "searchTags": [],
   "attachments": [],
   "transmissions": [],

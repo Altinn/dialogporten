@@ -182,6 +182,13 @@ public class Dialog
     public int FromPartyTransmissionsCount { get; set; }
 
     /// <summary>
+    /// Whether the dialog has more transmissions than are listed in "transmissions", which holds only the latest
+    /// ones when a dialog has many.
+    /// </summary>
+    [JsonPropertyName("hasMoreTransmissions")]
+    public bool HasMoreTransmissions { get; set; }
+
+    /// <summary>
     /// The list of words (tags) that will be used in dialog search queries. Not visible in end-user DTO.
     /// </summary>
     [JsonPropertyName("searchTags")]

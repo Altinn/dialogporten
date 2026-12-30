@@ -30,6 +30,7 @@ internal static class DialogByIdMapExtensions
         HasUnopenedContent = source.HasUnopenedContent,
         FromServiceOwnerTransmissionsCount = source.FromServiceOwnerTransmissionsCount,
         FromPartyTransmissionsCount = source.FromPartyTransmissionsCount,
+        HasMoreTransmissions = source.HasMoreTransmissions,
         IsApiOnly = source.IsApiOnly,
         Content = source.Content?.ToContent(),
         Attachments = source.Attachments.Select(ToAttachment).ToList(),

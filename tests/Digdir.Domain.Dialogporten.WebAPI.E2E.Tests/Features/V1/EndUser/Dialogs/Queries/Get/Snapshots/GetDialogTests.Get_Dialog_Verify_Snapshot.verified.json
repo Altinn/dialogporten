@@ -88,6 +88,7 @@
   "dialogToken": "***",
   "fromServiceOwnerTransmissionsCount": 3,
   "fromPartyTransmissionsCount": 0,
+  "hasMoreTransmissions": false,
   "attachments": [
     {
       "id": "00000000-0000-0000-0000-000000000000",

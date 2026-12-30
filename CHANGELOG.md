@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.129.5](https://github.com/Altinn/dialogporten/compare/v1.129.4...v1.129.5) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **deps:** align local grafana with Azure Managed Grafana 12.4.16 ([#4780](https://github.com/Altinn/dialogporten/issues/4780)) ([74ffa3e](https://github.com/Altinn/dialogporten/commit/74ffa3eb1a50e37ae86dff1c3fda396bf6eae360))
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#4773](https://github.com/Altinn/dialogporten/issues/4773)) ([7b89b23](https://github.com/Altinn/dialogporten/commit/7b89b23110e35a824abd9a9799f54a4aac39cf70))
+* **deps:** update azure/login action to v3.1.1 ([#4776](https://github.com/Altinn/dialogporten/issues/4776)) ([9831281](https://github.com/Altinn/dialogporten/commit/983128138e4ecec3cd318a6cbb37b3085f5e905f))
+* **deps:** update dependency microsoft.net.test.sdk to 18.13.0 ([#4762](https://github.com/Altinn/dialogporten/issues/4762)) ([909e19d](https://github.com/Altinn/dialogporten/commit/909e19dbb9ef649bfca5b69961145555adaaf61d))
+* **deps:** update dependency pyyaml to v6.0.5 ([#4759](https://github.com/Altinn/dialogporten/issues/4759)) ([ca86ae7](https://github.com/Altinn/dialogporten/commit/ca86ae7644d5da1c8bcbc179c8babdb168304ca7))
+* **deps:** update googleapis/release-please-action action to v5.0.3 ([#4760](https://github.com/Altinn/dialogporten/issues/4760)) ([7171f3b](https://github.com/Altinn/dialogporten/commit/7171f3b5d793d0013459668aa32efe7fa2033d0f))
+* **deps:** update googleapis/release-please-action action to v5.0.4 ([#4769](https://github.com/Altinn/dialogporten/issues/4769)) ([8c9a198](https://github.com/Altinn/dialogporten/commit/8c9a1983dd75cd04791ede355eb5ecb6b95f9118))
+* **deps:** update nginx docker tag to v1.31.11 ([#4771](https://github.com/Altinn/dialogporten/issues/4771)) ([fe01761](https://github.com/Altinn/dialogporten/commit/fe01761d9a01f0e632748f8cc3ce5b5c67d71af5))
+* **deps:** update otel/opentelemetry-collector-contrib docker tag to v0.167.0 ([#4774](https://github.com/Altinn/dialogporten/issues/4774)) ([2d41454](https://github.com/Altinn/dialogporten/commit/2d41454ebc194e8451f58da268e85be3cb7fde04))
+* **deps:** update prom/prometheus docker tag to v3.17.0 ([#4775](https://github.com/Altinn/dialogporten/issues/4775)) ([c731bd8](https://github.com/Altinn/dialogporten/commit/c731bd800a99b5d2fa3fd9db71fd717f660c362d))
+* **deps:** update step-security/changed-files action to v47.0.6 ([#4761](https://github.com/Altinn/dialogporten/issues/4761)) ([c5f5fe5](https://github.com/Altinn/dialogporten/commit/c5f5fe54da558e0238a196587e3eacad3d375c20))
+* **deps:** update step-security/harden-runner action to v2.24.1 ([#4772](https://github.com/Altinn/dialogporten/issues/4772)) ([5b5c969](https://github.com/Altinn/dialogporten/commit/5b5c969f1ee0fdec26072e33ebb67cc9b6631e89))
+
 ## [1.129.4](https://github.com/Altinn/dialogporten/compare/v1.129.3...v1.129.4) (2026-12-22)
 
 
